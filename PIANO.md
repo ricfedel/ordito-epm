@@ -22,8 +22,9 @@ anche sulla porta che prima era di Tomcat.
 | Versioni come differenza, promozione | `ordito-dati` (`versioni.rs`) | la **variazione** (piano di Ordito, A6) |
 | Registro delle modifiche nella transazione | `ordito-dati` (`registro.rs`) | revisione, `Lavoro`, stato completo, contratto della storia (piano di Ordito, A1–A8) |
 | Primo avvio da file, `ordito nuovo` | `progetto.rs` | il pacchetto è un progetto di Ordito con qualche file in più (§5) |
-| Ente ed esercizio, organizzazione annuale storicizzata, persone e incarichi, profili per esercizio, calendario a fasi | — | **qui** (crate `ordito-ente`), o in Ordito se serve anche al CRM (da decidere in R1) |
-| Albero del piano, indicatori, consuntivi | — | **qui** (crate `ordito-piano`) |
+| Ente ed esercizio, persone e incarichi, profili per esercizio, calendario a fasi | — | **qui** (crate `ordito-ente`) |
+| Albero generico per esercizio: organigramma, piano e ogni altra gerarchia (§4) | — | **qui** (crate `ordito-albero`) |
+| Indicatori, valori, consuntivi | — | **qui** (crate `ordito-piano`) |
 
 ## 3. La struttura del repository
 
@@ -32,8 +33,9 @@ ordito-epm/
 ├── Cargo.toml          workspace; dipende da ordito-base e ordito-dati per path
 │                       (../AI/NUCLEO/ordito/crates/…), poi per git con un tag
 ├── crates/
-│   ├── ente/           ente, esercizio, organizzazione storicizzata, persone, profili, calendario
-│   ├── piano/          motore del piano e indicatori
+│   ├── ente/           ente, esercizio, persone, profili, calendario
+│   ├── albero/         l'albero generico per esercizio (organigramma, piano, …)
+│   ├── piano/          indicatori, valori, consuntivi
 │   └── epm/            il binario del prodotto (come crates/cms di Ordito)
 ├── app/
 │   └── programmazione/ l'app Nucleo; dichiara le librerie ordito-base-ui e ordito-dati-ui
@@ -44,19 +46,34 @@ ordito-epm/
 ├── Makefile  compose.yaml  CLAUDE.md  PIANO.md
 ```
 
-## 4. Il motore del piano: la decisione da prendere in R1
+## 4. Alberi ed elementi (deciso il 7 dicembre 2026)
 
-Due strade, da provare con un esperimento piccolo prima di scegliere:
+Gli oggetti sono di due tipi: **l'albero**, che porta solo la gerarchia, e **gli elementi**, che portano il contenuto.
 
-- **A. I nodi sono elementi del motore dei dati.** Una collezione per livello (o una sola con il livello come
-  campo), il padre come m2o. Campi estesi, versioni, flussi, registro e ricerca vengono gratis.
-- **B. I nodi sono tabelle tipizzate** del crate `piano`, con i campi estesi in `jsonb`.
-
-In entrambi i casi **gli indicatori e i valori sono tipizzati** nel crate `piano` (numeri, periodi, base, target,
-consuntivo, scostamento calcolato secondo l'andamento, motivazione fuori target), con lo **stato sul valore**:
-in lavorazione, proposto, validato, respinto; transizioni in un posto solo; motivo obbligatorio per respingere; un
-valore validato riscritto torna in lavorazione. La consigliata è **A**, se l'esperimento mostra che l'albero di un
-piano vero (qualche migliaio di nodi) si legge e si filtra con i tempi di oggi.
+- **L'albero** è uno solo per forma e serve all'organigramma, al piano e a ogni altra gerarchia. Ha un tipo e un
+  esercizio: l'organigramma del 2027 è quello del 2027, e riorganizzare non riscrive gli anni prima. È tipizzato nel
+  crate `albero`, perché è la parte che si legge di più. Il nodo porta padre, percorso dei codici, profondità e ordine,
+  così che un albero intero si legga con una query sola e un diritto dato su un nodo valga sul suo sottoalbero.
+- **Due codici.** Quello interno è l'identità del nodo: si può scegliere alla nascita, poi non cambia, perché le regole
+  e le espressioni lo citano. Quello completo (`001.002`) è la posizione: si ricava dall'albero e si ricalcola dopo un
+  riordino.
+- **Ogni nodo porta un elemento, uno solo**; non ci sono nodi vuoti, e un elemento sta in un punto solo di un solo
+  albero. **Un nodo non si cancella, si chiude**: i dati raccolti sotto restano e i documenti continuano a citarlo.
+- **Gli elementi sono elementi del motore dei dati**, una collezione per tipo dichiarata nel pacchetto: della
+  programmazione (obiettivi strategici, operativi, gestionali, azioni…) e delle strutture (settori, uffici,
+  servizi…). Campi del cliente, stati, storia e permessi vengono dal motore. I legami fra alberi passano dagli
+  elementi: un obiettivo ha la sua struttura responsabile, che è un elemento dell'organigramma.
+- **I tipi stanno su una scala**, dichiarata nel pacchetto per ogni albero: per ogni tipo la collezione, il gradino e
+  se porta il flusso di proposta e validazione e gli indicatori. Un figlio sta sotto un padre dello stesso gradino o
+  di uno più alto, mai di uno più basso: il gradino si può saltare e ripetere, ed è la ripetizione che dà la
+  profondità.
+- **Il nuovo esercizio** clona l'albero e una parte dei campi di ogni elemento (quali, lo dice il pacchetto per
+  tipo). Le copie nascono indipendenti: nessun legame con l'elemento dell'anno prima.
+- **Gli indicatori e i valori sono tipizzati** nel crate `piano` (numeri, periodi, base, target, consuntivo,
+  scostamento calcolato secondo l'andamento, motivazione fuori target), con lo **stato sul valore**: in lavorazione,
+  proposto, validato, respinto; transizioni in un posto solo; motivo obbligatorio per respingere; un valore validato
+  riscritto torna in lavorazione.
+- **Da misurare in R1**: la lettura degli elementi di un albero di qualche migliaio di nodi, con i tempi di oggi.
 
 ## 5. Il pacchetto d'installazione
 
@@ -81,8 +98,8 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
 | Fase | Contenuto | Finita quando |
 | --- | --- | --- |
 | **R0** | Workspace, dipendenze da Ordito per path, binario `ordito-epm` con la redazione dentro, app Nucleo con `nucleo nuova`, `Makefile`, `compose.yaml`, porte | `make test` verde; il binario parte e risponde a `salute`; l'app mostra accesso e guscio di `ordito-base-ui` |
-| **R1** | Crate `ente` (ente, esercizio, organizzazione storicizzata, persone, profili per esercizio, calendario a fasi che blocca la scrittura con un 409); l'esperimento di §4 e la decisione scritta in `PIANO.md` | prove su storicizzazione ripetuta e periodi che non si sovrappongono; scrivere in una fase chiusa dà 409 |
-| **R2** | Crate `piano`: albero, indicatori, valori con il loro stato, consuntivazione; pagine Nucleo di programmazione e consuntivazione | un piano di cento nodi del Comune d'esempio si scrive, si consuntiva e si valida a schermo |
+| **R1** | Crate `ente` (ente, esercizio, persone e incarichi, profili per esercizio, calendario a fasi che blocca la scrittura con un 409) e crate `albero` (§4) con l'organigramma e le strutture; la misura di §4 | la scala dei tipi, i codici, la chiusura e il riporto all'esercizio nuovo provati; periodi che non si sovrappongono; scrivere in una fase chiusa dà 409; l'albero di qualche migliaio di nodi si legge nei tempi |
+| **R2** | Crate `piano`: il piano sull'albero, indicatori, valori con il loro stato, consuntivazione; pagine Nucleo di programmazione e consuntivazione | un piano di cento nodi del Comune d'esempio si scrive, si consuntiva e si valida a schermo |
 | **R3** | Variazione, relazione, forzature; pagine della storia e del confronto | le prove di §8 |
 | **R4** | I due pacchetti d'esempio completi, ciascuno da un database vuoto | le loro prove end-to-end verdi |
 | **R5** | Deploy su VM: binario Linux statico, systemd, nginx sulla porta di Tomcat, runbook (dalla parte C del piano di Ordito) | la prova in contenitore che fa il giro del runbook |
