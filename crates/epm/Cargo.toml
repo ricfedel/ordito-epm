@@ -1,0 +1,24 @@
+# Il binario di Ordito EPM: la base comune e il motore dei dati di Ordito, con l'interfaccia di programmazione dentro.
+[package]
+name = "ordito-epm"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ordito-base.workspace = true
+ordito-dati.workspace = true
+anyhow.workspace = true
+axum.workspace = true
+rust-embed.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+utoipa.workspace = true
+utoipa-axum.workspace = true
+
+[dev-dependencies]
+ordito-dati = { workspace = true, features = ["banco"] }
+http-body-util.workspace = true
+tower.workspace = true

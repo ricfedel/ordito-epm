@@ -5,8 +5,8 @@ risultati, per enti pubblici e aziende. Lo stesso disegno di `performplus-framew
 con il frontend Nucleo**, per altri clienti. È un prodotto di Ordito, come il CMS e il CRM: usa le sue librerie
 (`ordito-base`, `ordito-dati`, `ordito-base-ui`, `ordito-dati-ui`) e aggiunge il motore del piano.
 
-Si comincia **dopo** `performplus-framework` (F3 almeno), e dopo che in Ordito è fatto
-`/Volumes/T7/progetti/AI/NUCLEO/ordito/PIANO-STORIA-E-DEPLOY.md`. Prima di lavorare leggere `PIANO.md`, poi
+Si parte senza aspettare `performplus-framework` (decisione del 7 dicembre 2026); in Ordito
+`/Volumes/T7/progetti/AI/NUCLEO/ordito/PIANO-STORIA-E-DEPLOY.md` è fatto. Prima di lavorare leggere `PIANO.md`, poi
 `CLAUDE.md` e `ORDITO-SPEC.md` di Ordito, e la skill `nucleo`.
 
 ## Regole vincolanti
@@ -24,6 +24,7 @@ Si comincia **dopo** `performplus-framework` (F3 almeno), e dopo che in Ordito �
 7. **Compilazione**: la cartella di compilazione sta fuori dal T7 (`CARGO_TARGET_DIR`), come in Ordito. Il T7 è
    stato rifatto a novembre 2026 e non crea più i file `._*`; se ne compaiono (una copia da un altro disco),
    `find . -name '._*' -delete`.
-8. **Porte**: da fissare in R0, diverse da quelle di Ordito (5438, 8095, 4207, 4208) e di Perform+. I proxy puntano
-   a `127.0.0.1`, mai a `localhost`.
-9. Commit solo su richiesta; push mai di iniziativa.
+8. **Porte** (fissate in R0): il server sulla **8110**, l'app di programmazione sulla **4220**, Postgres di sviluppo
+   sulla **5440**. Ordito usa 5438, 8095–8104 e 4207–4213. I proxy puntano a `127.0.0.1`, mai a `localhost`.
+9. **Commit e push alla fine di ogni richiesta**, del suo ramo (decisione del 7 dicembre 2026, come in Ordito); su
+   `main` si unisce solo su richiesta.

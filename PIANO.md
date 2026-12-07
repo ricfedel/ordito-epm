@@ -87,6 +87,14 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
 | **R4** | I due pacchetti d'esempio completi, ciascuno da un database vuoto | le loro prove end-to-end verdi |
 | **R5** | Deploy su VM: binario Linux statico, systemd, nginx sulla porta di Tomcat, runbook (dalla parte C del piano di Ordito) | la prova in contenitore che fa il giro del runbook |
 
+## Stato
+
+- **R0 fatta** (7 dicembre 2026). Workspace con le librerie di Ordito per percorso, binario `ordito-epm` (schema
+  `epm`, comandi della base e del motore dei dati, `contratto`), app `app/programmazione` creata con `nucleo nuova` e
+  portata sul guscio di `ordito-base-ui` e `ordito-dati-ui` come il CRM, `Makefile`, `compose.yaml`. Porte: 8110,
+  4220, 5440. La storia e il deploy su VM di Ordito (`PIANO-STORIA-E-DEPLOY.md`) sono già fatti; si parte senza
+  aspettare `performplus-framework` (decisione del 7 dicembre 2026).
+
 ## 8. Le prove che non si saltano
 
 1. Ogni scrittura del prodotto passa da un `Lavoro` e lascia la sua revisione.

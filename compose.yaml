@@ -1,0 +1,16 @@
+# Il Postgres di Ordito EPM in sviluppo, sulla 5440: la 5438 è di Ordito, la 5437 di vsme-comm-rust. Il nome del
+# progetto è suo, perché «down -v» non tocchi i volumi di un altro.
+name: ordito-epm
+services:
+  postgres:
+    image: postgres:18-trixie
+    container_name: ordito-epm-pg
+    environment:
+      POSTGRES_DB: epm
+      POSTGRES_USER: epm
+      POSTGRES_PASSWORD: epm
+    ports: ["5440:5432"]
+    volumes: [dati:/var/lib/postgresql]
+
+volumes:
+  dati:
