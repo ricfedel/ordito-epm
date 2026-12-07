@@ -7,6 +7,7 @@ edition.workspace = true
 [dependencies]
 ordito-base.workspace = true
 ordito-dati.workspace = true
+ordito-ente.workspace = true
 anyhow.workspace = true
 axum.workspace = true
 rust-embed.workspace = true
@@ -19,6 +20,7 @@ utoipa.workspace = true
 utoipa-axum.workspace = true
 
 [dev-dependencies]
+chrono.workspace = true
 ordito-dati = { workspace = true, features = ["banco"] }
 http-body-util.workspace = true
 tower.workspace = true

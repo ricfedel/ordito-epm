@@ -2855,14 +2855,30 @@ dependencies = [
 ]
 
 [[package]]
+name = "ordito-ente"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "chrono",
+ "ordito-base",
+ "ordito-dati",
+ "rust-embed",
+ "serde_json",
+ "sqlx",
+ "uuid",
+]
+
+[[package]]
 name = "ordito-epm"
 version = "0.1.0"
 dependencies = [
  "anyhow",
  "axum",
+ "chrono",
  "http-body-util",
  "ordito-base",
  "ordito-dati",
+ "ordito-ente",
  "rust-embed",
  "serde_json",
  "sqlx",

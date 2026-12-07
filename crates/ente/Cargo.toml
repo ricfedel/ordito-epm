@@ -1,0 +1,16 @@
+# L'ente, gli esercizi e il calendario a fasi di EPM: il modulo del motore dei dati compilato dentro, e le regole che
+# fermano le scritture fuori dalle fasi aperte.
+[package]
+name = "ordito-ente"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ordito-base.workspace = true
+ordito-dati.workspace = true
+anyhow.workspace = true
+chrono.workspace = true
+rust-embed.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+uuid.workspace = true

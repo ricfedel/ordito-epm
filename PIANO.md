@@ -112,6 +112,13 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
   4220, 5440. La storia e il deploy su VM di Ordito (`PIANO-STORIA-E-DEPLOY.md`) sono già fatti; si parte senza
   aspettare `performplus-framework` (decisione del 7 dicembre 2026).
 
+- **R1a fatta** (7 dicembre 2026). Crate `ente`: il modulo `ente` del motore dei dati (ente, esercizi col flusso
+  in preparazione, aperto, chiuso; fasi dell'esercizio; fasi tipo da cui «Prepara il calendario» le scrive, con lo
+  scarto d'anno), compilato nel binario e allineato a ogni avvio prima dei moduli del pacchetto; il calendario come
+  `Regole` del prodotto. Un elemento appartiene a un esercizio col campo `esercizio`; una collezione che una fase
+  elenca si scrive, si modifica e si elimina solo mentre una di quelle fasi è aperta, se no 409 col perché; un
+  esercizio chiuso non si scrive. Vuole R-128 di Ordito (il 409 e le regole sull'eliminazione).
+
 ## 8. Le prove che non si saltano
 
 1. Ogni scrittura del prodotto passa da un `Lavoro` e lascia la sua revisione.

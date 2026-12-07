@@ -1,6 +1,8 @@
 //! Ordito EPM: piano, indicatori e rendicontazione per enti pubblici e aziende (vedi `PIANO.md`). Sta sopra
 //! `ordito-base` (accesso, utenti, ruoli, file, token, webhook) e il motore dei dati (`ordito-dati`), nello schema
-//! `epm` del suo database; ente, esercizio e motore del piano arrivano con le fasi R1 e R2.
+//! `epm` del suo database. Ha il modulo dell'ente (ente, esercizi, calendario a fasi, `ordito-ente`), che allinea a
+//! ogni avvio, e le sue regole: una fase chiusa ferma le scritture delle collezioni che apre. L'albero e il piano
+//! arrivano con R1b e R2.
 //!
 //! - `ordito-epm` avvia il server: l'API su `/api`, l'interfaccia di programmazione su tutto il resto;
 //! - `ordito-epm contratto` stampa il contratto OpenAPI;
@@ -42,6 +44,11 @@ pub fn app(stato: Stato) -> axum::Router {
     api.with_state(stato).fallback(ordito_base::interfaccia::servi::<Interfaccia>)
 }
 
+/// Lo stato con le regole di EPM: il calendario a fasi (`ordito-ente`).
+pub fn con_le_regole(stato: Stato) -> Stato {
+    stato.con_regole(std::sync::Arc::new(ordito_ente::Calendario::default()))
+}
+
 /// Lo schema Postgres di EPM: per ora le tabelle del motore dei dati.
 pub const SCHEMA: &str = "epm";
 
@@ -80,7 +87,9 @@ async fn main() -> anyhow::Result<()> {
 
     let db = avvio::connetti(SCHEMA, &migrazioni).await?;
     PrimoAvvio::da_ambiente(leggi_modello).prepara(&db, &avvio::cartella_file()).await?;
-    let stato = Stato::nuovo(db, avvio::base)?;
+    let stato = con_le_regole(Stato::nuovo(db, avvio::base)?);
+    // Il modulo dell'ente prima di quelli del pacchetto, che possono dipenderne.
+    ordito_dati::moduli::allinea(&stato, vec![ordito_ente::pacchetto()?]).await?;
     ordito_dati::moduli::allinea_dalla_cartella(&stato).await?;
     ordito_dati::pianificate::avvia(&stato);
     ordito_dati::indici::avvia(&stato);

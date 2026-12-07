@@ -2,7 +2,7 @@
 # Ordito si prendono per percorso, dal repository accanto (../AI/NUCLEO/ordito); poi per git, con un tag.
 [workspace]
 resolver = "3"
-members = ["crates/epm"]
+members = ["crates/ente", "crates/epm"]
 
 [workspace.package]
 version = "0.1.0"
@@ -11,7 +11,10 @@ edition = "2024"
 [workspace.dependencies]
 ordito-base = { path = "../AI/NUCLEO/ordito/crates/base" }
 ordito-dati = { path = "../AI/NUCLEO/ordito/crates/dati" }
+ordito-ente = { path = "crates/ente" }
 anyhow = "1.0.104"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+uuid = { version = "1", features = ["v4"] }
 axum = { version = "0.8", features = ["multipart"] }
 rust-embed = { version = "8.13.0", features = ["mime-guess"] }
 serde_json = "1.0.154"

@@ -1,0 +1,339 @@
+{
+  "cartelle": [
+    {
+      "nome": "ente",
+      "etichetta": "Ente",
+      "icona": "account_balance",
+      "ordine": 1
+    }
+  ],
+  "flussi": [
+    {
+      "nome": "esercizio",
+      "etichetta": "Esercizio",
+      "stati": [
+        {
+          "nome": "in_preparazione",
+          "etichetta": "In preparazione",
+          "iniziale": true
+        },
+        {
+          "nome": "aperto",
+          "etichetta": "Aperto"
+        },
+        {
+          "nome": "chiuso",
+          "etichetta": "Chiuso"
+        }
+      ],
+      "transizioni": [
+        {
+          "nome": "apri",
+          "etichetta": "Apri",
+          "da": [
+            "in_preparazione"
+          ],
+          "a": "aperto"
+        },
+        {
+          "nome": "chiudi",
+          "etichetta": "Chiudi",
+          "da": [
+            "aperto"
+          ],
+          "a": "chiuso"
+        },
+        {
+          "nome": "riapri",
+          "etichetta": "Riapri",
+          "da": [
+            "chiuso"
+          ],
+          "a": "aperto"
+        }
+      ]
+    }
+  ],
+  "collezioni": [
+    {
+      "nome": "ente",
+      "etichetta": "Ente",
+      "singolare": "Ente",
+      "icona": "account_balance",
+      "cartella": "ente",
+      "modello": "{{denominazione}}",
+      "colonne": [
+        "denominazione",
+        "tipo",
+        "codice_fiscale"
+      ],
+      "campi": [
+        {
+          "nome": "denominazione",
+          "tipo": "stringa",
+          "etichetta": "Denominazione",
+          "obbligatorio": true
+        },
+        {
+          "nome": "tipo",
+          "tipo": "scelta",
+          "etichetta": "Tipo",
+          "obbligatorio": true,
+          "predefinito": "pubblico",
+          "scelte": [
+            {
+              "valore": "pubblico",
+              "testo": "Ente pubblico"
+            },
+            {
+              "valore": "azienda",
+              "testo": "Azienda"
+            }
+          ]
+        },
+        {
+          "nome": "codice_fiscale",
+          "tipo": "stringa",
+          "etichetta": "Codice fiscale"
+        },
+        {
+          "nome": "indirizzo",
+          "tipo": "indirizzo",
+          "etichetta": "Indirizzo"
+        },
+        {
+          "nome": "note",
+          "tipo": "testo",
+          "etichetta": "Note"
+        }
+      ]
+    },
+    {
+      "nome": "esercizi",
+      "etichetta": "Esercizi",
+      "singolare": "Esercizio",
+      "icona": "event",
+      "cartella": "ente",
+      "flusso": "esercizio",
+      "modello": "{{anno}}",
+      "colonne": [
+        "anno",
+        "dal",
+        "al"
+      ],
+      "regole": [
+        {
+          "nome": "periodo",
+          "condizione": "!presente(dal) || !presente(al) || al >= dal",
+          "messaggio": "La fine viene dopo l'inizio",
+          "campo": "al"
+        }
+      ],
+      "campi": [
+        {
+          "nome": "anno",
+          "tipo": "intero",
+          "etichetta": "Anno",
+          "obbligatorio": true,
+          "univoco": true,
+          "minimo": 2000,
+          "massimo": 2100
+        },
+        {
+          "nome": "dal",
+          "tipo": "data",
+          "etichetta": "Dal"
+        },
+        {
+          "nome": "al",
+          "tipo": "data",
+          "etichetta": "Al"
+        },
+        {
+          "nome": "fasi",
+          "tipo": "o2m",
+          "etichetta": "Calendario",
+          "collezione": "fasi_esercizio",
+          "inverso": "dell_esercizio",
+          "inLinea": true,
+          "colonne": [
+            "codice",
+            "etichetta",
+            "dal",
+            "al",
+            "chiusa",
+            "collezioni"
+          ]
+        },
+        {
+          "nome": "note",
+          "tipo": "testo",
+          "etichetta": "Note"
+        }
+      ],
+      "azioni": [
+        {
+          "nome": "iniziali",
+          "etichetta": "Valori iniziali",
+          "quando": "primaDiSalvare",
+          "script": "// L'esercizio va dal primo gennaio al 31 dicembre del suo anno, se non è detto altrimenti.\nif dati.anno != () {\n  if dati.dal == () { imposta(\"dal\", `${dati.anno}-01-01`); }\n  if dati.al == () { imposta(\"al\", `${dati.anno}-12-31`); }\n}"
+        },
+        {
+          "nome": "prepara",
+          "etichetta": "Prepara il calendario",
+          "quando": "aComando",
+          "script": "// Le fasi dell'esercizio dalle fasi tipo del calendario: giorno e mese dalla fase tipo, l'anno dall'esercizio più lo\n// scarto (la programmazione del 2027 si fa nel 2026). Le fasi che ci sono già restano.\nfn data_di(anno, scarto, mese, giorno) {\n  let a = anno + (if scarto == () { 0 } else { scarto });\n  let m = if mese < 10 { `0${mese}` } else { `${mese}` };\n  let g = if giorno < 10 { `0${giorno}` } else { `${giorno}` };\n  `${a}-${m}-${g}`\n}\nif stato == \"chiuso\" {\n  rifiuta(\"L'esercizio è chiuso\");\n} else {\n  let gia = #{};\n  for f in leggi(\"fasi_esercizio\", #{ dell_esercizio: id }) { gia[f.codice] = true; }\n  let righe = [];\n  for t in leggi(\"fasi_tipo\", #{}) {\n    if !(t.codice in gia) {\n      righe.push(#{ codice: t.codice, etichetta: t.etichetta, collezioni: t.collezioni,\n        dal: data_di(dati.anno, t.anno_inizio, t.mese_inizio, t.giorno_inizio),\n        al: data_di(dati.anno, t.anno_fine, t.mese_fine, t.giorno_fine) });\n    }\n  }\n  if righe.len() == 0 { rifiuta(\"Le fasi tipo ci sono già tutte\"); }\n  else { modifica(id, #{}, #{ fasi: righe }); }\n}"
+        }
+      ]
+    },
+    {
+      "nome": "fasi_esercizio",
+      "etichetta": "Fasi dell'esercizio",
+      "singolare": "Fase",
+      "icona": "event",
+      "nascosta": true,
+      "ordinabile": true,
+      "modello": "{{etichetta}}",
+      "regole": [
+        {
+          "nome": "periodo",
+          "condizione": "!presente(dal) || !presente(al) || al >= dal",
+          "messaggio": "La fine viene dopo l'inizio",
+          "campo": "al"
+        }
+      ],
+      "campi": [
+        {
+          "nome": "dell_esercizio",
+          "tipo": "m2o",
+          "etichetta": "Esercizio",
+          "collezione": "esercizi"
+        },
+        {
+          "nome": "codice",
+          "tipo": "stringa",
+          "etichetta": "Codice",
+          "obbligatorio": true
+        },
+        {
+          "nome": "etichetta",
+          "tipo": "stringa",
+          "etichetta": "Fase",
+          "obbligatorio": true
+        },
+        {
+          "nome": "dal",
+          "tipo": "data",
+          "etichetta": "Dal",
+          "obbligatorio": true
+        },
+        {
+          "nome": "al",
+          "tipo": "data",
+          "etichetta": "Al",
+          "obbligatorio": true
+        },
+        {
+          "nome": "chiusa",
+          "tipo": "booleano",
+          "etichetta": "Chiusa prima della fine"
+        },
+        {
+          "nome": "collezioni",
+          "tipo": "stringa",
+          "etichetta": "Collezioni che apre",
+          "nota": "I nomi delle collezioni che si scrivono solo in questa fase, separati da virgole"
+        }
+      ],
+      "indici": [
+        [
+          "dell_esercizio"
+        ]
+      ]
+    },
+    {
+      "nome": "fasi_tipo",
+      "etichetta": "Fasi tipo del calendario",
+      "singolare": "Fase tipo",
+      "icona": "event",
+      "cartella": "ente",
+      "ordinabile": true,
+      "modello": "{{etichetta}}",
+      "colonne": [
+        "codice",
+        "etichetta",
+        "collezioni"
+      ],
+      "campi": [
+        {
+          "nome": "codice",
+          "tipo": "stringa",
+          "etichetta": "Codice",
+          "obbligatorio": true,
+          "univoco": true
+        },
+        {
+          "nome": "etichetta",
+          "tipo": "stringa",
+          "etichetta": "Fase",
+          "obbligatorio": true
+        },
+        {
+          "nome": "collezioni",
+          "tipo": "stringa",
+          "etichetta": "Collezioni che apre",
+          "nota": "I nomi delle collezioni, separati da virgole"
+        },
+        {
+          "nome": "anno_inizio",
+          "tipo": "intero",
+          "etichetta": "Inizio: anno rispetto all'esercizio",
+          "minimo": -1,
+          "massimo": 1,
+          "predefinito": 0,
+          "nota": "-1 l'anno prima, 0 lo stesso, 1 quello dopo"
+        },
+        {
+          "nome": "mese_inizio",
+          "tipo": "intero",
+          "etichetta": "Inizio: mese",
+          "obbligatorio": true,
+          "minimo": 1,
+          "massimo": 12
+        },
+        {
+          "nome": "giorno_inizio",
+          "tipo": "intero",
+          "etichetta": "Inizio: giorno",
+          "obbligatorio": true,
+          "minimo": 1,
+          "massimo": 31
+        },
+        {
+          "nome": "anno_fine",
+          "tipo": "intero",
+          "etichetta": "Fine: anno rispetto all'esercizio",
+          "minimo": -1,
+          "massimo": 1,
+          "predefinito": 0
+        },
+        {
+          "nome": "mese_fine",
+          "tipo": "intero",
+          "etichetta": "Fine: mese",
+          "obbligatorio": true,
+          "minimo": 1,
+          "massimo": 12
+        },
+        {
+          "nome": "giorno_fine",
+          "tipo": "intero",
+          "etichetta": "Fine: giorno",
+          "obbligatorio": true,
+          "minimo": 1,
+          "massimo": 31
+        }
+      ]
+    }
+  ]
+}
