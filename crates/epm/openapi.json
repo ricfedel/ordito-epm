@@ -4149,6 +4149,124 @@
         }
       }
     },
+    "/api/piano/alberi/{albero}/variazioni": {
+      "get": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Le variazioni del piano di un albero, dalla più recente.",
+        "operationId": "pianoVariazioni",
+        "parameters": [
+          {
+            "name": "albero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VariazioneDelPiano"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Una variazione nuova, aperta e senza proposte, col numero che segue nell'albero.",
+        "operationId": "pianoVariazioneCrea",
+        "parameters": [
+          {
+            "name": "albero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuovaVariazioneDelPiano"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VariazioneDelPiano"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/piano/indicatori/{id}": {
       "patch": {
         "tags": [
@@ -4683,6 +4801,444 @@
             }
           },
           "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/variazioni/{id}": {
+      "get": {
+        "tags": [
+          "piano"
+        ],
+        "operationId": "pianoVariazione",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VariazioneDelPiano"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Il nome e l'atto di una variazione aperta.",
+        "operationId": "pianoVariazioneModifica",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModificaVariazioneDelPiano"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VariazioneDelPiano"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/variazioni/{id}/approva": {
+      "post": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Approva la variazione: tutte le proposte in una revisione col nome e l'atto, o nessuna.",
+        "operationId": "pianoVariazioneApprova",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VariazioneDelPiano"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/variazioni/{id}/proposte": {
+      "post": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Aggiunge una proposta in fondo; prima la prova con tutte le altre.",
+        "operationId": "pianoVariazioneProponi",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PropostaDiVariazione"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VariazioneDelPiano"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/variazioni/{id}/proposte/{proposta}": {
+      "delete": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Toglie una proposta; quelle che restano si provano ancora (una può nominare quella tolta).",
+        "operationId": "pianoVariazioneTogli",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "proposta",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VariazioneDelPiano"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/variazioni/{id}/respingi": {
+      "post": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Respinge la variazione, col motivo: il piano resta com'è.",
+        "operationId": "pianoVariazioneRespingi",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RifiutoDellaVariazione"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VariazioneDelPiano"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
             "content": {
               "application/json": {
                 "schema": {
@@ -9660,6 +10216,25 @@
         },
         "additionalProperties": false
       },
+      "ModificaVariazioneDelPiano": {
+        "type": "object",
+        "properties": {
+          "atto": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Vuoto, l'atto si toglie."
+          },
+          "nome": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "ModificaVersione": {
         "type": "object",
         "required": [
@@ -9982,6 +10557,26 @@
             },
             "description": "Le versioni da promuovere insieme.",
             "minItems": 1
+          }
+        },
+        "additionalProperties": false
+      },
+      "NuovaVariazioneDelPiano": {
+        "type": "object",
+        "required": [
+          "nome"
+        ],
+        "properties": {
+          "atto": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "L'atto che la adotta (una delibera)."
+          },
+          "nome": {
+            "type": "string",
+            "description": "Unico: diventa il nome della revisione."
           }
         },
         "additionalProperties": false
@@ -10833,6 +11428,117 @@
         },
         "additionalProperties": false
       },
+      "PropostaDiVariazione": {
+        "type": "object",
+        "description": "Una proposta di una variazione. `bersaglio` e `padre` possono nominare l'id di una proposta che viene prima, al\nposto del nodo o dell'indicatore che quella fa nascere (o, per `elemento`, dell'elemento del suo nodo).",
+        "required": [
+          "tipo"
+        ],
+        "properties": {
+          "bersaglio": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "codice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "collezione": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dati": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "indicatore": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/NuovoIndicatore"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "modifica": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ModificaIndicatore"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ordine": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "padre": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "periodo": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "target": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoDiProposta"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PropostaNellaVariazione": {
+        "type": "object",
+        "required": [
+          "id",
+          "ordine",
+          "proposta"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ordine": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "proposta": {
+            "$ref": "#/components/schemas/PropostaDiVariazione"
+          }
+        }
+      },
       "ProvaCollegamento": {
         "type": "object",
         "description": "L'esito della prova di collegamento.",
@@ -11219,6 +11925,18 @@
           "testo": {
             "type": "string",
             "description": "Il file CSV, con la riga delle intestazioni."
+          }
+        },
+        "additionalProperties": false
+      },
+      "RifiutoDellaVariazione": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "additionalProperties": false
@@ -11887,6 +12605,14 @@
           "respinto"
         ]
       },
+      "StatoDellaVariazione": {
+        "type": "string",
+        "enum": [
+          "aperta",
+          "approvata",
+          "respinta"
+        ]
+      },
       "Suggerimenti": {
         "type": "string",
         "description": "Da dove vengono i valori che un campo stringa propone.",
@@ -12021,6 +12747,18 @@
             "description": "I valori dei loro indicatori passano dalla proposta e dalla validazione; senza, scritti sono validati."
           }
         }
+      },
+      "TipoDiProposta": {
+        "type": "string",
+        "enum": [
+          "elemento",
+          "nodo_nuovo",
+          "nodo_chiuso",
+          "indicatore_nuovo",
+          "indicatore_modifica",
+          "indicatore_chiuso",
+          "target"
+        ]
       },
       "TipoIntermediario": {
         "type": "object",
@@ -12470,6 +13208,87 @@
             "type": "string"
           }
         ]
+      },
+      "VariazioneDelPiano": {
+        "type": "object",
+        "description": "Una variazione del piano di un albero, con le sue proposte.",
+        "required": [
+          "id",
+          "albero",
+          "numero",
+          "nome",
+          "stato",
+          "creataIl",
+          "proposte"
+        ],
+        "properties": {
+          "albero": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "atto": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chiusaDa": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chiusaIl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "creataDa": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "creataIl": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Perché è stata respinta."
+          },
+          "nome": {
+            "type": "string"
+          },
+          "numero": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "proposte": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropostaNellaVariazione"
+            }
+          },
+          "revisione": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int64",
+            "description": "La revisione che l'ha applicata."
+          },
+          "stato": {
+            "$ref": "#/components/schemas/StatoDellaVariazione"
+          }
+        }
       },
       "VariazioneFatta": {
         "type": "object",

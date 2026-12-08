@@ -557,13 +557,17 @@ async fn crea_nodo(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>, C
     chi.ruolo.esigi(Azione::Modificare, RISORSA, ETICHETTA)?;
     let modello = stato.modello().await?;
     let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
-    let nodo = aggiungi(&mut lavoro, &modello, id, n).await?;
+    let nodo = aggiungi_nodo(&mut lavoro, &modello, &chi, id, n).await?;
     lavoro.chiudi().await?;
     un_nodo(&stato, &chi, id, nodo).await.map(Json)
 }
 
-async fn aggiungi(lavoro: &mut Lavoro<'_>, modello: &Modello, albero: Uuid, n: NuovoNodo) -> Esito<Uuid> {
+/// Un nodo nuovo nel lavoro di chi lo chiede (anche una variazione del piano); il suo id. Si scrive nelle fasi
+/// dell'esercizio che aprono `_alberi`.
+pub async fn aggiungi_nodo(lavoro: &mut Lavoro<'_>, modello: &Modello, chi: &Chi, albero: Uuid, n: NuovoNodo) -> Esito<Uuid> {
+    chi.ruolo.esigi(Azione::Modificare, RISORSA, ETICHETTA)?;
     let a = blocca(lavoro.tx(), albero).await?;
+    esigi_fase(lavoro.tx(), a.esercizio).await?;
     let tipo = tipo_di(lavoro.tx(), &a.tipo).await?;
     let collezione: Option<(String,)> = sqlx::query_as("select collezione from elemento where id = $1 for share").bind(n.elemento).fetch_optional(&mut **lavoro.tx()).await?;
     let (collezione,) = collezione.ok_or_else(|| Errore::regola("albero.elemento", "L'elemento non c'è"))?;
@@ -645,6 +649,7 @@ async fn sposta(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>, Corp
     let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
     let albero = nodo(lavoro.tx(), id).await?.albero;
     let a = blocca(lavoro.tx(), albero).await?;
+    esigi_fase(lavoro.tx(), a.esercizio).await?;
     let tipo = tipo_di(lavoro.tx(), &a.tipo).await?;
     let n = nodo(lavoro.tx(), id).await?;
     if n.chiuso {
@@ -686,10 +691,18 @@ async fn sposta(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>, Corp
     responses((status = 200, body = NodoAlbero), (status = 403, body = ordito_base::errore::ProblemDetail),
         (status = 404, body = ordito_base::errore::ProblemDetail), (status = 422, body = ordito_base::errore::ProblemDetail)))]
 async fn chiudi(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>) -> Esito<Json<NodoAlbero>> {
-    chi.ruolo.esigi(Azione::Modificare, RISORSA, ETICHETTA)?;
     let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
+    let albero = chiudi_nodo(&mut lavoro, &chi, id).await?;
+    lavoro.chiudi().await?;
+    un_nodo(&stato, &chi, albero, id).await.map(Json)
+}
+
+/// La chiusura di un nodo e del suo sottoalbero nel lavoro di chi la chiede; l'albero del nodo.
+pub async fn chiudi_nodo(lavoro: &mut Lavoro<'_>, chi: &Chi, id: Uuid) -> Esito<Uuid> {
+    chi.ruolo.esigi(Azione::Modificare, RISORSA, ETICHETTA)?;
     let albero = nodo(lavoro.tx(), id).await?.albero;
-    blocca(lavoro.tx(), albero).await?;
+    let a = blocca(lavoro.tx(), albero).await?;
+    esigi_fase(lavoro.tx(), a.esercizio).await?;
     if nodo(lavoro.tx(), id).await?.chiuso {
         return Err(Errore::regola("albero.chiuso", "Il nodo è già chiuso"));
     }
@@ -699,9 +712,13 @@ async fn chiudi(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>) -> E
         .await?;
     let prima = foto(lavoro.tx(), &toccati).await?;
     sqlx::query("update albero_nodo set chiuso_il = now() where id = any($1)").bind(&toccati).execute(&mut **lavoro.tx()).await?;
-    registra(&mut lavoro, &prima, &toccati).await?;
-    lavoro.chiudi().await?;
-    un_nodo(&stato, &chi, albero, id).await.map(Json)
+    registra(lavoro, &prima, &toccati).await?;
+    Ok(albero)
+}
+
+/// I nodi si scrivono nelle fasi dell'esercizio che aprono `_alberi` (dove nessuna fase lo elenca, sempre).
+async fn esigi_fase(tx: &mut Transaction<'static, Postgres>, esercizio: Uuid) -> Esito<()> {
+    ordito_ente::Calendario::default().esigi_risorsa(tx, RISORSA, ETICHETTA, esercizio).await
 }
 
 /// Riporta l'albero in un esercizio nuovo: i nodi aperti, con gli stessi codici interni, ciascuno con un elemento nuovo

@@ -738,6 +738,13 @@ export const schema = {
       'societa': { type: 'array' },
     },
   } as FormSchema<T.ModificaUtente>,
+  'ModificaVariazioneDelPiano': {
+    name: 'ModificaVariazioneDelPiano',
+    fields: {
+      'atto': { type: 'string' },
+      'nome': { type: 'string' },
+    },
+  } as FormSchema<T.ModificaVariazioneDelPiano>,
   'ModificaVersione': {
     name: 'ModificaVersione',
     fields: {
@@ -820,6 +827,13 @@ export const schema = {
       'versioni': { type: 'array', required: true, minItems: 1 },
     },
   } as FormSchema<T.NuovaVariazione>,
+  'NuovaVariazioneDelPiano': {
+    name: 'NuovaVariazioneDelPiano',
+    fields: {
+      'atto': { type: 'string' },
+      'nome': { type: 'string', required: true },
+    },
+  } as FormSchema<T.NuovaVariazioneDelPiano>,
   'NuovaVersione': {
     name: 'NuovaVersione',
     fields: {
@@ -1055,6 +1069,30 @@ export const schema = {
       'nome': { type: 'string', required: true },
     },
   } as FormSchema<T.Progetto>,
+  'PropostaDiVariazione': {
+    name: 'PropostaDiVariazione',
+    fields: {
+      'bersaglio': { type: 'string' },
+      'codice': { type: 'string' },
+      'collezione': { type: 'string' },
+      'dati': { type: 'object' },
+      'indicatore': { type: 'object' },
+      'modifica': { type: 'object' },
+      'ordine': { type: 'integer' },
+      'padre': { type: 'string' },
+      'periodo': { type: 'integer' },
+      'target': { type: 'number' },
+      'tipo': { type: 'object', required: true },
+    },
+  } as FormSchema<T.PropostaDiVariazione>,
+  'PropostaNellaVariazione': {
+    name: 'PropostaNellaVariazione',
+    fields: {
+      'id': { type: 'string', required: true },
+      'ordine': { type: 'integer', required: true },
+      'proposta': { type: 'object', required: true },
+    },
+  } as FormSchema<T.PropostaNellaVariazione>,
   'ProvaCollegamento': {
     name: 'ProvaCollegamento',
     fields: {
@@ -1150,6 +1188,12 @@ export const schema = {
       'testo': { type: 'string', required: true },
     },
   } as FormSchema<T.RichiestaImportazione>,
+  'RifiutoDellaVariazione': {
+    name: 'RifiutoDellaVariazione',
+    fields: {
+      'motivo': { type: 'string' },
+    },
+  } as FormSchema<T.RifiutoDellaVariazione>,
   'RigaDelDocumento': {
     name: 'RigaDelDocumento',
     fields: {
@@ -1463,6 +1507,24 @@ export const schema = {
       'valore': { type: 'string', required: true },
     },
   } as FormSchema<T.ValoreProposto>,
+  'VariazioneDelPiano': {
+    name: 'VariazioneDelPiano',
+    fields: {
+      'albero': { type: 'string', required: true },
+      'atto': { type: 'string' },
+      'chiusaDa': { type: 'string' },
+      'chiusaIl': { type: 'string' },
+      'creataDa': { type: 'string' },
+      'creataIl': { type: 'string', required: true },
+      'id': { type: 'string', required: true },
+      'motivo': { type: 'string' },
+      'nome': { type: 'string', required: true },
+      'numero': { type: 'integer', required: true },
+      'proposte': { type: 'array', required: true },
+      'revisione': { type: 'integer' },
+      'stato': { type: 'object', required: true },
+    },
+  } as FormSchema<T.VariazioneDelPiano>,
   'VariazioneFatta': {
     name: 'VariazioneFatta',
     fields: {

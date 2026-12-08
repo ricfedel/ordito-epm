@@ -84,6 +84,7 @@ export type ModificaElemento = components['schemas']['ModificaElemento'];
 export type ModificaFile = components['schemas']['ModificaFile'];
 export type ModificaIndicatore = components['schemas']['ModificaIndicatore'];
 export type ModificaUtente = components['schemas']['ModificaUtente'];
+export type ModificaVariazioneDelPiano = components['schemas']['ModificaVariazioneDelPiano'];
 export type ModificaVersione = components['schemas']['ModificaVersione'];
 export type ModoAccesso = components['schemas']['ModoAccesso'];
 export type ModuloInstallato = components['schemas']['ModuloInstallato'];
@@ -91,6 +92,7 @@ export type NodoAlbero = components['schemas']['NodoAlbero'];
 export type NodoAllaRevisione = components['schemas']['NodoAllaRevisione'];
 export type NodoNelConfronto = components['schemas']['NodoNelConfronto'];
 export type NuovaVariazione = components['schemas']['NuovaVariazione'];
+export type NuovaVariazioneDelPiano = components['schemas']['NuovaVariazioneDelPiano'];
 export type NuovaVersione = components['schemas']['NuovaVersione'];
 export type NuovaVista = components['schemas']['NuovaVista'];
 export type NuovoAlbero = components['schemas']['NuovoAlbero'];
@@ -118,6 +120,8 @@ export type ProblemDetail = components['schemas']['ProblemDetail'];
 export type ProblemaDiRiga = components['schemas']['ProblemaDiRiga'];
 export type ProcessoDelModulo = components['schemas']['ProcessoDelModulo'];
 export type Progetto = components['schemas']['Progetto'];
+export type PropostaDiVariazione = components['schemas']['PropostaDiVariazione'];
+export type PropostaNellaVariazione = components['schemas']['PropostaNellaVariazione'];
 export type ProvaCollegamento = components['schemas']['ProvaCollegamento'];
 export type Quando = components['schemas']['Quando'];
 export type RegolaDellaCollezione = components['schemas']['RegolaDellaCollezione'];
@@ -129,6 +133,7 @@ export type RevisioneDiRisorsa = components['schemas']['RevisioneDiRisorsa'];
 export type RichiestaDiAssociazione = components['schemas']['RichiestaDiAssociazione'];
 export type RichiestaDiTransizione = components['schemas']['RichiestaDiTransizione'];
 export type RichiestaImportazione = components['schemas']['RichiestaImportazione'];
+export type RifiutoDellaVariazione = components['schemas']['RifiutoDellaVariazione'];
 export type RigaDelDocumento = components['schemas']['RigaDelDocumento'];
 export type RigaDiRevisione = components['schemas']['RigaDiRevisione'];
 export type RiportoAlbero = components['schemas']['RiportoAlbero'];
@@ -147,11 +152,13 @@ export type StampaDellaCollezione = components['schemas']['StampaDellaCollezione
 export type StatoCambiato = components['schemas']['StatoCambiato'];
 export type StatoDelFlusso = components['schemas']['StatoDelFlusso'];
 export type StatoDelValore = components['schemas']['StatoDelValore'];
+export type StatoDellaVariazione = components['schemas']['StatoDellaVariazione'];
 export type Suggerimenti = components['schemas']['Suggerimenti'];
 export type TestataScheda = components['schemas']['TestataScheda'];
 export type TipoAlbero = components['schemas']['TipoAlbero'];
 export type TipoCampo = components['schemas']['TipoCampo'];
 export type TipoDiNodo = components['schemas']['TipoDiNodo'];
+export type TipoDiProposta = components['schemas']['TipoDiProposta'];
 export type TipoIntermediario = components['schemas']['TipoIntermediario'];
 export type TipoRiquadro = components['schemas']['TipoRiquadro'];
 export type Titolo = components['schemas']['Titolo'];
@@ -167,6 +174,7 @@ export type Utente = components['schemas']['Utente'];
 export type ValoreDelPeriodo = components['schemas']['ValoreDelPeriodo'];
 export type ValoreProposto = components['schemas']['ValoreProposto'];
 export type ValoreScelta = components['schemas']['ValoreScelta'];
+export type VariazioneDelPiano = components['schemas']['VariazioneDelPiano'];
 export type VariazioneFatta = components['schemas']['VariazioneFatta'];
 export type Versione = components['schemas']['Versione'];
 export type VersioneLetta = components['schemas']['VersioneLetta'];
@@ -597,6 +605,12 @@ export const pianoApi = {
   /** Il piano di un albero com'era subito dopo la revisione `alla`. — GET /api/piano/alberi/{albero}/stato */
   pianoAllaRevisione: (params: operations['pianoAllaRevisione']['parameters']['path'] & NonNullable<operations['pianoAllaRevisione']['parameters']['query']>, options?: RequestOptions) =>
     request<operations['pianoAllaRevisione']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/piano/alberi/{albero}/stato', params), query: { 'alla': params['alla'] } }, options),
+  /** Le variazioni del piano di un albero, dalla più recente. — GET /api/piano/alberi/{albero}/variazioni */
+  pianoVariazioni: (params: operations['pianoVariazioni']['parameters']['path'], options?: RequestOptions) =>
+    request<operations['pianoVariazioni']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/piano/alberi/{albero}/variazioni', params) }, options),
+  /** Una variazione nuova, aperta e senza proposte, col numero che segue nell'albero. — POST /api/piano/alberi/{albero}/variazioni */
+  pianoVariazioneCrea: (params: operations['pianoVariazioneCrea']['parameters']['path'] & { body: NonNullable<operations['pianoVariazioneCrea']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['pianoVariazioneCrea']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/piano/alberi/{albero}/variazioni', params), body: params.body }, options),
   /** Cambia la definizione di un indicatore. La periodicità cambia solo finché i valori sono vuoti. — PATCH /api/piano/indicatori/{id} */
   pianoIndicatoreModifica: (params: operations['pianoIndicatoreModifica']['parameters']['path'] & { body: NonNullable<operations['pianoIndicatoreModifica']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
     request<operations['pianoIndicatoreModifica']['responses'][200]['content']['application/json']>({ method: 'PATCH', path: fillPath('/api/piano/indicatori/{id}', params), body: params.body }, options),
@@ -621,6 +635,24 @@ interno che portano indicatori e non hanno già un indicatore con lo stesso codi
 è l'ultimo consuntivo, se c'è. — POST /api/piano/riporta */
   pianoRiporta: (params: { body: NonNullable<operations['pianoRiporta']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
     request<operations['pianoRiporta']['responses'][200]['content']['application/json']>({ method: 'POST', path: '/api/piano/riporta', body: params.body }, options),
+  /** GET /api/piano/variazioni/{id} */
+  pianoVariazione: (params: operations['pianoVariazione']['parameters']['path'], options?: RequestOptions) =>
+    request<operations['pianoVariazione']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/piano/variazioni/{id}', params) }, options),
+  /** Il nome e l'atto di una variazione aperta. — PATCH /api/piano/variazioni/{id} */
+  pianoVariazioneModifica: (params: operations['pianoVariazioneModifica']['parameters']['path'] & { body: NonNullable<operations['pianoVariazioneModifica']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['pianoVariazioneModifica']['responses'][200]['content']['application/json']>({ method: 'PATCH', path: fillPath('/api/piano/variazioni/{id}', params), body: params.body }, options),
+  /** Approva la variazione: tutte le proposte in una revisione col nome e l'atto, o nessuna. — POST /api/piano/variazioni/{id}/approva */
+  pianoVariazioneApprova: (params: operations['pianoVariazioneApprova']['parameters']['path'], options?: RequestOptions) =>
+    request<operations['pianoVariazioneApprova']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/piano/variazioni/{id}/approva', params) }, options),
+  /** Aggiunge una proposta in fondo; prima la prova con tutte le altre. — POST /api/piano/variazioni/{id}/proposte */
+  pianoVariazioneProponi: (params: operations['pianoVariazioneProponi']['parameters']['path'] & { body: NonNullable<operations['pianoVariazioneProponi']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['pianoVariazioneProponi']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/piano/variazioni/{id}/proposte', params), body: params.body }, options),
+  /** Toglie una proposta; quelle che restano si provano ancora (una può nominare quella tolta). — DELETE /api/piano/variazioni/{id}/proposte/{proposta} */
+  pianoVariazioneTogli: (params: operations['pianoVariazioneTogli']['parameters']['path'], options?: RequestOptions) =>
+    request<operations['pianoVariazioneTogli']['responses'][200]['content']['application/json']>({ method: 'DELETE', path: fillPath('/api/piano/variazioni/{id}/proposte/{proposta}', params) }, options),
+  /** Respinge la variazione, col motivo: il piano resta com'è. — POST /api/piano/variazioni/{id}/respingi */
+  pianoVariazioneRespingi: (params: operations['pianoVariazioneRespingi']['parameters']['path'] & { body: NonNullable<operations['pianoVariazioneRespingi']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['pianoVariazioneRespingi']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/piano/variazioni/{id}/respingi', params), body: params.body }, options),
 };
 
 export const sdiApi = {

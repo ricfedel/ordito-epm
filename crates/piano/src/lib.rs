@@ -51,10 +51,12 @@ pub fn migrazioni(schema: &'static str) -> Migrator {
 }
 
 mod storia;
+mod variazioni;
 
 pub fn rotte() -> OpenApiRouter<Stato> {
     OpenApiRouter::new()
         .merge(storia::rotte())
+        .merge(variazioni::rotte())
         .routes(routes!(del_nodo, crea))
         .routes(routes!(modifica))
         .routes(routes!(chiudi))
@@ -208,7 +210,7 @@ pub struct ValoreDelPeriodo {
     pub motivo: Option<String>,
 }
 
-#[derive(Debug, Deserialize, ToSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct NuovoIndicatore {
     /// Senza, lo dà il server: `I1`, `I2`…
@@ -226,15 +228,22 @@ pub struct NuovoIndicatore {
 }
 
 /// Quello che cambia di un indicatore; ciò che manca resta com'è.
-#[derive(Debug, Deserialize, ToSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ModificaIndicatore {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nome: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unita: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub andamento: Option<Andamento>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub periodicita: Option<Periodicita>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub decimali: Option<i16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub base: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tolleranza: Option<f64>,
 }
 
@@ -486,14 +495,21 @@ fn esigi_numeri(decimali: i16, tolleranza: f64) -> Esito<()> {
         (status = 404, body = ordito_base::errore::ProblemDetail), (status = 409, body = ordito_base::errore::ProblemDetail),
         (status = 422, body = ordito_base::errore::ProblemDetail)))]
 async fn crea(State(stato): State<Stato>, chi: Chi, Path(nodo): Path<Uuid>, Corpo(n): Corpo<NuovoIndicatore>) -> Esito<Json<IndicatoreDelPiano>> {
+    let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
+    let id = crea_in(&mut lavoro, &chi, nodo, n).await?;
+    lavoro.chiudi().await?;
+    uno(&mut *stato.db.acquire().await?, id).await.map(Json)
+}
+
+/// Un indicatore nuovo nel lavoro di chi lo chiede (anche una variazione); il suo id.
+pub(crate) async fn crea_in(lavoro: &mut Lavoro<'_>, chi: &Chi, nodo: Uuid, n: NuovoIndicatore) -> Esito<Uuid> {
     chi.ruolo.esigi(Azione::Modificare, RISORSA, ETICHETTA)?;
     if n.nome.trim().is_empty() {
         return Err(Errore::campo("nome", "Manca il nome"));
     }
     esigi_numeri(n.decimali, n.tolleranza)?;
-    let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
     let (nd, _) = nodo_aperto(lavoro.tx(), nodo).await?;
-    esigi_quando_e_chi(lavoro.tx(), &chi, nd.esercizio, &[TARGET], Azione::Modificare).await?;
+    esigi_quando_e_chi(lavoro.tx(), chi, nd.esercizio, &[TARGET], Azione::Modificare).await?;
     // Gli indicatori di uno stesso nodo nascono in fila.
     sqlx::query("select 1 from albero_nodo where id = $1 for update").bind(nodo).execute(&mut **lavoro.tx()).await?;
     let (quanti,): (i64,) = sqlx::query_as("select count(*) from indicatore where nodo = $1").bind(nodo).fetch_one(&mut **lavoro.tx()).await?;
@@ -537,8 +553,7 @@ async fn crea(State(stato): State<Stato>, chi: Chi, Path(nodo): Path<Uuid>, Corp
     nascono_i_valori(lavoro.tx(), id, n.periodicita).await?;
     let dopo = foto_indicatore(lavoro.tx(), id).await?;
     lavoro.storia_risorsa("indicatore", &id.to_string(), None, dopo.as_ref()).await?;
-    lavoro.chiudi().await?;
-    uno(&mut *stato.db.acquire().await?, id).await.map(Json)
+    Ok(id)
 }
 
 async fn nascono_i_valori(tx: &mut Transaction<'static, Postgres>, id: Uuid, p: Periodicita) -> Esito<()> {
@@ -563,18 +578,25 @@ async fn blocca(tx: &mut Transaction<'static, Postgres>, id: Uuid) -> Esito<(Uui
         (status = 404, body = ordito_base::errore::ProblemDetail), (status = 409, body = ordito_base::errore::ProblemDetail),
         (status = 422, body = ordito_base::errore::ProblemDetail)))]
 async fn modifica(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>, Corpo(m): Corpo<ModificaIndicatore>) -> Esito<Json<IndicatoreDelPiano>> {
+    let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
+    modifica_in(&mut lavoro, &chi, id, m).await?;
+    lavoro.chiudi().await?;
+    uno(&mut *stato.db.acquire().await?, id).await.map(Json)
+}
+
+/// La modifica di un indicatore nel lavoro di chi la chiede.
+pub(crate) async fn modifica_in(lavoro: &mut Lavoro<'_>, chi: &Chi, id: Uuid, m: ModificaIndicatore) -> Esito<()> {
     chi.ruolo.esigi(Azione::Modificare, RISORSA, ETICHETTA)?;
     if m.nome.as_deref().is_some_and(|n| n.trim().is_empty()) {
         return Err(Errore::campo("nome", "Manca il nome"));
     }
     esigi_numeri(m.decimali.unwrap_or(0), m.tolleranza.unwrap_or(0.0))?;
-    let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
     let (nodo, chiuso, periodicita) = blocca(lavoro.tx(), id).await?;
     if chiuso {
         return Err(Errore::regola("piano.chiuso", "L'indicatore è chiuso"));
     }
     let (nd, _) = nodo_aperto(lavoro.tx(), nodo).await?;
-    esigi_quando_e_chi(lavoro.tx(), &chi, nd.esercizio, &[TARGET], Azione::Modificare).await?;
+    esigi_quando_e_chi(lavoro.tx(), chi, nd.esercizio, &[TARGET], Azione::Modificare).await?;
     let prima = foto_indicatore(lavoro.tx(), id).await?;
     if let Some(p) = m.periodicita.filter(|p| *p != periodicita) {
         let (pieni,): (i64,) = sqlx::query_as("select count(*) from valore where indicatore = $1 and (target is not null or consuntivo is not null or motivazione is not null)")
@@ -604,9 +626,7 @@ async fn modifica(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>, Co
     .execute(&mut **lavoro.tx())
     .await?;
     let dopo = foto_indicatore(lavoro.tx(), id).await?;
-    lavoro.storia_risorsa("indicatore", &id.to_string(), prima.as_ref(), dopo.as_ref()).await?;
-    lavoro.chiudi().await?;
-    uno(&mut *stato.db.acquire().await?, id).await.map(Json)
+    lavoro.storia_risorsa("indicatore", &id.to_string(), prima.as_ref(), dopo.as_ref()).await
 }
 
 /// Chiude un indicatore: resta coi suoi valori, ma non si scrive più e non si riporta.
@@ -614,20 +634,25 @@ async fn modifica(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>, Co
     responses((status = 200, body = IndicatoreDelPiano), (status = 403, body = ordito_base::errore::ProblemDetail), (status = 404, body = ordito_base::errore::ProblemDetail),
         (status = 409, body = ordito_base::errore::ProblemDetail), (status = 422, body = ordito_base::errore::ProblemDetail)))]
 async fn chiudi(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>) -> Esito<Json<IndicatoreDelPiano>> {
-    chi.ruolo.esigi(Azione::Modificare, RISORSA, ETICHETTA)?;
     let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
+    chiudi_in(&mut lavoro, &chi, id).await?;
+    lavoro.chiudi().await?;
+    uno(&mut *stato.db.acquire().await?, id).await.map(Json)
+}
+
+/// La chiusura di un indicatore nel lavoro di chi la chiede.
+pub(crate) async fn chiudi_in(lavoro: &mut Lavoro<'_>, chi: &Chi, id: Uuid) -> Esito<()> {
+    chi.ruolo.esigi(Azione::Modificare, RISORSA, ETICHETTA)?;
     let (nodo, chiuso, _) = blocca(lavoro.tx(), id).await?;
     if chiuso {
         return Err(Errore::regola("piano.chiuso", "L'indicatore è già chiuso"));
     }
     let nd = ordito_albero::nodo_di_esercizio(lavoro.tx(), nodo).await?.ok_or_else(|| Errore::NonTrovato("Il nodo non c'è".into()))?;
-    esigi_quando_e_chi(lavoro.tx(), &chi, nd.esercizio, &[TARGET], Azione::Modificare).await?;
+    esigi_quando_e_chi(lavoro.tx(), chi, nd.esercizio, &[TARGET], Azione::Modificare).await?;
     let prima = foto_indicatore(lavoro.tx(), id).await?;
     sqlx::query("update indicatore set chiuso_il = now() where id = $1").bind(id).execute(&mut **lavoro.tx()).await?;
     let dopo = foto_indicatore(lavoro.tx(), id).await?;
-    lavoro.storia_risorsa("indicatore", &id.to_string(), prima.as_ref(), dopo.as_ref()).await?;
-    lavoro.chiudi().await?;
-    uno(&mut *stato.db.acquire().await?, id).await.map(Json)
+    lavoro.storia_risorsa("indicatore", &id.to_string(), prima.as_ref(), dopo.as_ref()).await
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -690,17 +715,37 @@ fn non_vuoto(s: Option<String>) -> Option<String> {
         (status = 404, body = ordito_base::errore::ProblemDetail), (status = 409, body = ordito_base::errore::ProblemDetail),
         (status = 422, body = ordito_base::errore::ProblemDetail)))]
 async fn scrivi_valore(State(stato): State<Stato>, chi: Chi, Path((id, periodo)): Path<(Uuid, i16)>, Corpo(v): Corpo<ScritturaValore>) -> Esito<Json<IndicatoreDelPiano>> {
+    let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
+    scrivi_valore_in(&mut lavoro, &chi, id, periodo, Some(v.target), v.consuntivo, v.motivazione).await?;
+    lavoro.chiudi().await?;
+    uno(&mut *stato.db.acquire().await?, id).await.map(Json)
+}
+
+/// La scrittura di un valore nel lavoro di chi la chiede. Senza `target` (`None`), il target resta com'è: così lo
+/// lascia una variazione che cambia altro; col target e niente consuntivo, consuntivo e motivazione restano com'erano
+/// solo se `consuntivo` e `motivazione` lo ripetono.
+pub(crate) async fn scrivi_valore_in(
+    lavoro: &mut Lavoro<'_>,
+    chi: &Chi,
+    id: Uuid,
+    periodo: i16,
+    target: Option<Option<f64>>,
+    consuntivo: Option<f64>,
+    motivazione: Option<String>,
+) -> Esito<()> {
     chi.ruolo.esigi(Azione::Modificare, RISORSA, ETICHETTA)?;
-    for (campo, x) in [("target", v.target), ("consuntivo", v.consuntivo)] {
+    for (campo, x) in [("target", target.flatten()), ("consuntivo", consuntivo)] {
         if x.is_some_and(|x| !x.is_finite()) {
             return Err(Errore::campo(campo, "Non è un numero"));
         }
     }
-    let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
     let c = contesto(lavoro.tx(), id, periodo).await?;
-    let target = v.target.map(|x| arrotonda(x, c.decimali));
-    let consuntivo = v.consuntivo.map(|x| arrotonda(x, c.decimali));
-    let motivazione = non_vuoto(v.motivazione);
+    let target = match target {
+        Some(t) => t.map(|x| arrotonda(x, c.decimali)),
+        None => c.target,
+    };
+    let consuntivo = consuntivo.map(|x| arrotonda(x, c.decimali));
+    let motivazione = non_vuoto(motivazione);
     let mut risorse = Vec::new();
     if target != c.target {
         risorse.push(TARGET);
@@ -709,10 +754,9 @@ async fn scrivi_valore(State(stato): State<Stato>, chi: Chi, Path((id, periodo))
         risorse.push(CONSUNTIVI);
     }
     if risorse.is_empty() {
-        lavoro.chiudi().await?;
-        return uno(&mut *stato.db.acquire().await?, id).await.map(Json);
+        return Ok(());
     }
-    esigi_quando_e_chi(lavoro.tx(), &chi, c.nodo.esercizio, &risorse, Azione::Modificare).await?;
+    esigi_quando_e_chi(lavoro.tx(), chi, c.nodo.esercizio, &risorse, Azione::Modificare).await?;
     let nuovo = if c.tipo.validazione {
         StatoDelValore::InLavorazione
     } else {
@@ -734,9 +778,7 @@ async fn scrivi_valore(State(stato): State<Stato>, chi: Chi, Path((id, periodo))
     .execute(&mut **lavoro.tx())
     .await?;
     let dopo = foto_valore(lavoro.tx(), id, periodo).await?;
-    lavoro.storia_risorsa("valore", &format!("{id}:{periodo}"), prima.as_ref(), dopo.as_ref()).await?;
-    lavoro.chiudi().await?;
-    uno(&mut *stato.db.acquire().await?, id).await.map(Json)
+    lavoro.storia_risorsa("valore", &format!("{id}:{periodo}"), prima.as_ref(), dopo.as_ref()).await
 }
 
 /// Le transizioni del valore, tutte qui: `proponi` (da in lavorazione o respinto, con la motivazione se fuori

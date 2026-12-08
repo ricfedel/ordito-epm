@@ -83,6 +83,23 @@ fn esercizio_di(dati: &Map<String, Value>) -> Option<Uuid> {
     dati.get("esercizio").and_then(Value::as_str).and_then(|s| Uuid::parse_str(s).ok())
 }
 
+/// La risorsa del calendario che apre le variazioni del piano: dentro una variazione approvata vale lei, al posto
+/// delle collezioni, dei target e degli alberi che la variazione cambia.
+pub const VARIAZIONI: &str = "_variazioni";
+const ETICHETTA_VARIAZIONI: &str = "Variazioni del piano";
+
+/// Segna la transazione come l'applicazione di una variazione: fino alla fine, il calendario guarda `_variazioni`.
+pub async fn entra_in_variazione(db: &mut PgConnection, variazione: Uuid) -> Esito<()> {
+    sqlx::query("select set_config('epm.variazione', $1, true)").bind(variazione.to_string()).execute(&mut *db).await?;
+    Ok(())
+}
+
+/// La transazione applica una variazione?
+pub async fn in_variazione(db: &mut PgConnection) -> Esito<bool> {
+    let v: Option<String> = sqlx::query_scalar("select nullif(current_setting('epm.variazione', true), '')").fetch_one(&mut *db).await?;
+    Ok(v.is_some())
+}
+
 impl Calendario {
     /// Si può scrivere adesso un elemento di `c` dell'esercizio `esercizio`? Le righe lette restano lette fino alla
     /// fine della transazione: chi intanto chiude la fase aspetta, e poi vede questa scrittura.
@@ -93,6 +110,8 @@ impl Calendario {
     /// Come per una collezione, per una risorsa che non è una collezione (i target e i consuntivi del piano, `_target`
     /// e `_consuntivi`): le fasi la aprono se la elencano col suo nome.
     pub async fn esigi_risorsa(&self, db: &mut PgConnection, nome: &str, etichetta: &str, esercizio: Uuid) -> Esito<()> {
+        // Dentro una variazione del piano vale la fase che apre le variazioni, per tutto ciò che la variazione scrive.
+        let (nome, etichetta) = if nome != VARIAZIONI && in_variazione(&mut *db).await? { (VARIAZIONI, ETICHETTA_VARIAZIONI) } else { (nome, etichetta) };
         // I dati stanno nelle tabelle delle collezioni (Ordito R-132); le righe si leggono e restano lette nel catalogo.
         let Some(schema) = ordito_dati::tabelle::schema_del_prodotto(&mut *db).await? else { return Ok(()) };
         let s = ordito_dati::tabelle::q(&schema);

@@ -179,6 +179,16 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
   `…/revisioni` (quelle che hanno toccato l'albero, i suoi nodi, i loro elementi, indicatori e valori). La prova §8.2,
   `il_piano_com_era`: tre cambi di titolo e target, uno spostamento e una chiusura, ciascuno com'era.
 
+- **R3b fatta** (8 dicembre 2026). Il modulo `variazioni` del crate `piano` (tabelle `variazione` e
+  `variazione_proposta`): una variazione ha numero, nome unico, atto, stato (aperta, approvata, respinta) e proposte
+  in ordine (campi di un elemento, nodo nuovo col suo elemento, nodo chiuso, indicatore nuovo, cambiato o chiuso,
+  target); una proposta può nominare il nodo o l'indicatore nato in una proposta di prima. Ogni proposta si prova
+  applicando tutta la variazione in una transazione che si annulla; approvare applica tutto in una revisione
+  `variazione` col nome e l'atto, o niente, e l'errore dice quale proposta; respingere vuole il motivo. Le variazioni
+  si scrivono nelle fasi che aprono `_variazioni`, e dentro una variazione il calendario guarda solo quella fase. I
+  nodi ora si scrivono nelle fasi che aprono `_alberi`. In Ordito (R-136) `crea_con_righe` e `modifica_con_righe` sono
+  pubbliche, per scrivere elementi nel lavoro della variazione. Prova `la_variazione_del_piano` (§8.3, §8.4).
+
 ## 8. Le prove che non si saltano
 
 1. Ogni scrittura del prodotto passa da un `Lavoro` e lascia la sua revisione.

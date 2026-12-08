@@ -1143,6 +1143,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/piano/alberi/{albero}/variazioni": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Le variazioni del piano di un albero, dalla più recente. */
+        get: operations["pianoVariazioni"];
+        put?: never;
+        /** Una variazione nuova, aperta e senza proposte, col numero che segue nell'albero. */
+        post: operations["pianoVariazioneCrea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/piano/indicatori/{id}": {
         parameters: {
             query?: never;
@@ -1247,6 +1265,91 @@ export interface paths {
          *     è l'ultimo consuntivo, se c'è.
          */
         post: operations["pianoRiporta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/variazioni/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["pianoVariazione"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Il nome e l'atto di una variazione aperta. */
+        patch: operations["pianoVariazioneModifica"];
+        trace?: never;
+    };
+    "/api/piano/variazioni/{id}/approva": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approva la variazione: tutte le proposte in una revisione col nome e l'atto, o nessuna. */
+        post: operations["pianoVariazioneApprova"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/variazioni/{id}/proposte": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aggiunge una proposta in fondo; prima la prova con tutte le altre. */
+        post: operations["pianoVariazioneProponi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/variazioni/{id}/proposte/{proposta}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Toglie una proposta; quelle che restano si provano ancora (una può nominare quella tolta). */
+        delete: operations["pianoVariazioneTogli"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/variazioni/{id}/respingi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Respinge la variazione, col motivo: il piano resta com'è. */
+        post: operations["pianoVariazioneRespingi"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2990,6 +3093,11 @@ export interface components {
             /** @description Le società nuove, al posto di quelle di prima. */
             societa?: string[] | null;
         };
+        ModificaVariazioneDelPiano: {
+            /** @description Vuoto, l'atto si toglie. */
+            atto?: string | null;
+            nome?: string | null;
+        };
         ModificaVersione: {
             /** @description I campi da cambiare: si aggiungono a quelli che la versione già cambia. */
             dati: {
@@ -3087,6 +3195,12 @@ export interface components {
             nome: string;
             /** @description Le versioni da promuovere insieme. */
             versioni: string[];
+        };
+        NuovaVariazioneDelPiano: {
+            /** @description L'atto che la adotta (una delibera). */
+            atto?: string | null;
+            /** @description Unico: diventa il nome della revisione. */
+            nome: string;
         };
         NuovaVersione: {
             nome: string;
@@ -3353,6 +3467,37 @@ export interface components {
             etichetta: string;
             nome: string;
         };
+        /**
+         * @description Una proposta di una variazione. `bersaglio` e `padre` possono nominare l'id di una proposta che viene prima, al
+         *     posto del nodo o dell'indicatore che quella fa nascere (o, per `elemento`, dell'elemento del suo nodo).
+         */
+        PropostaDiVariazione: {
+            /** Format: uuid */
+            bersaglio?: string | null;
+            codice?: string | null;
+            collezione?: string | null;
+            dati?: {
+                [key: string]: unknown;
+            } | null;
+            indicatore?: components["schemas"]["NuovoIndicatore"] | null;
+            modifica?: components["schemas"]["ModificaIndicatore"] | null;
+            /** Format: int32 */
+            ordine?: number | null;
+            /** Format: uuid */
+            padre?: string | null;
+            /** Format: int32 */
+            periodo?: number | null;
+            /** Format: double */
+            target?: number | null;
+            tipo: components["schemas"]["TipoDiProposta"];
+        };
+        PropostaNellaVariazione: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            ordine: number;
+            proposta: components["schemas"]["PropostaDiVariazione"];
+        };
         /** @description L'esito della prova di collegamento. */
         ProvaCollegamento: {
             messaggio: string;
@@ -3470,6 +3615,9 @@ export interface components {
             duplicati?: components["schemas"]["Duplicati"];
             /** @description Il file CSV, con la riga delle intestazioni. */
             testo: string;
+        };
+        RifiutoDellaVariazione: {
+            motivo?: string | null;
         };
         RigaDelDocumento: {
             dati?: {
@@ -3681,6 +3829,8 @@ export interface components {
         };
         /** @enum {string} */
         StatoDelValore: "in_lavorazione" | "proposto" | "validato" | "respinto";
+        /** @enum {string} */
+        StatoDellaVariazione: "aperta" | "approvata" | "respinta";
         /**
          * @description Da dove vengono i valori che un campo stringa propone.
          * @enum {string}
@@ -3719,6 +3869,8 @@ export interface components {
             /** @description I valori dei loro indicatori passano dalla proposta e dalla validazione; senza, scritti sono validati. */
             validazione?: boolean;
         };
+        /** @enum {string} */
+        TipoDiProposta: "elemento" | "nodo_nuovo" | "nodo_chiuso" | "indicatore_nuovo" | "indicatore_modifica" | "indicatore_chiuso" | "target";
         /** @description Un tipo d'intermediario coi suoi parametri. */
         TipoIntermediario: {
             etichetta: string;
@@ -3859,6 +4011,30 @@ export interface components {
             valore: string;
         };
         ValoreScelta: number | string;
+        /** @description Una variazione del piano di un albero, con le sue proposte. */
+        VariazioneDelPiano: {
+            /** Format: uuid */
+            albero: string;
+            atto?: string | null;
+            chiusaDa?: string | null;
+            chiusaIl?: string | null;
+            creataDa?: string | null;
+            creataIl: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Perché è stata respinta. */
+            motivo?: string | null;
+            nome: string;
+            /** Format: int32 */
+            numero: number;
+            proposte: components["schemas"]["PropostaNellaVariazione"][];
+            /**
+             * Format: int64
+             * @description La revisione che l'ha applicata.
+             */
+            revisione?: number | null;
+            stato: components["schemas"]["StatoDellaVariazione"];
+        };
         VariazioneFatta: {
             /** @description Gli elementi promossi, nell'ordine delle versioni. */
             elementi: string[];
@@ -7105,6 +7281,92 @@ export interface operations {
             };
         };
     };
+    pianoVariazioni: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albero: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariazioneDelPiano"][];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoVariazioneCrea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albero: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NuovaVariazioneDelPiano"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariazioneDelPiano"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     pianoIndicatoreModifica: {
         parameters: {
             query?: never;
@@ -7497,6 +7759,337 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoVariazione: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariazioneDelPiano"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoVariazioneModifica: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModificaVariazioneDelPiano"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariazioneDelPiano"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoVariazioneApprova: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariazioneDelPiano"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoVariazioneProponi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PropostaDiVariazione"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariazioneDelPiano"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoVariazioneTogli: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                proposta: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariazioneDelPiano"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoVariazioneRespingi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RifiutoDellaVariazione"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariazioneDelPiano"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

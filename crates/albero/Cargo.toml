@@ -8,6 +8,7 @@ edition.workspace = true
 [dependencies]
 ordito-base.workspace = true
 ordito-dati.workspace = true
+ordito-ente.workspace = true
 axum.workspace = true
 chrono.workspace = true
 serde.workspace = true
