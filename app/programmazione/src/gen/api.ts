@@ -21,8 +21,10 @@ export type Attraverso = components['schemas']['Attraverso'];
 export type AzioneDellaCollezione = components['schemas']['AzioneDellaCollezione'];
 export type Binario = components['schemas']['Binario'];
 export type CalcoloIndicatore = components['schemas']['CalcoloIndicatore'];
+export type CambioNelPiano = components['schemas']['CambioNelPiano'];
 export type CambioPassword = components['schemas']['CambioPassword'];
 export type Campo = components['schemas']['Campo'];
+export type CampoDelPiano = components['schemas']['CampoDelPiano'];
 export type CampoTolto = components['schemas']['CampoTolto'];
 export type Cartella = components['schemas']['Cartella'];
 export type ChiSono = components['schemas']['ChiSono'];
@@ -36,6 +38,7 @@ export type ColonnaImportata = components['schemas']['ColonnaImportata'];
 export type ColonnaRiquadro = components['schemas']['ColonnaRiquadro'];
 export type ComandoCruscotto = components['schemas']['ComandoCruscotto'];
 export type ConfigurazioneSdi = components['schemas']['ConfigurazioneSdi'];
+export type ConfrontoDelPiano = components['schemas']['ConfrontoDelPiano'];
 export type Consegna = components['schemas']['Consegna'];
 export type ContenutoIniziale = components['schemas']['ContenutoIniziale'];
 export type ContestoCruscotto = components['schemas']['ContestoCruscotto'];
@@ -68,6 +71,7 @@ export type FormatoRiquadro = components['schemas']['FormatoRiquadro'];
 export type Gruppo = components['schemas']['Gruppo'];
 export type Indicatore = components['schemas']['Indicatore'];
 export type IndicatoreDelPiano = components['schemas']['IndicatoreDelPiano'];
+export type IndicatoreNelConfronto = components['schemas']['IndicatoreNelConfronto'];
 export type InvioSdi = components['schemas']['InvioSdi'];
 export type Larghezza = components['schemas']['Larghezza'];
 export type LingueDelModello = components['schemas']['LingueDelModello'];
@@ -84,6 +88,8 @@ export type ModificaVersione = components['schemas']['ModificaVersione'];
 export type ModoAccesso = components['schemas']['ModoAccesso'];
 export type ModuloInstallato = components['schemas']['ModuloInstallato'];
 export type NodoAlbero = components['schemas']['NodoAlbero'];
+export type NodoAllaRevisione = components['schemas']['NodoAllaRevisione'];
+export type NodoNelConfronto = components['schemas']['NodoNelConfronto'];
 export type NuovaVariazione = components['schemas']['NuovaVariazione'];
 export type NuovaVersione = components['schemas']['NuovaVersione'];
 export type NuovaVista = components['schemas']['NuovaVista'];
@@ -105,6 +111,7 @@ export type Parametro = components['schemas']['Parametro'];
 export type Periodicita = components['schemas']['Periodicita'];
 export type Permesso = components['schemas']['Permesso'];
 export type Persona = components['schemas']['Persona'];
+export type PianoAllaRevisione = components['schemas']['PianoAllaRevisione'];
 export type PianoRiportato = components['schemas']['PianoRiportato'];
 export type Pillola = components['schemas']['Pillola'];
 export type ProblemDetail = components['schemas']['ProblemDetail'];
@@ -116,6 +123,7 @@ export type Quando = components['schemas']['Quando'];
 export type RegolaDellaCollezione = components['schemas']['RegolaDellaCollezione'];
 export type Revisione = components['schemas']['Revisione'];
 export type RevisioneCompleta = components['schemas']['RevisioneCompleta'];
+export type RevisioneDelPiano = components['schemas']['RevisioneDelPiano'];
 export type RevisioneDiElemento = components['schemas']['RevisioneDiElemento'];
 export type RevisioneDiRisorsa = components['schemas']['RevisioneDiRisorsa'];
 export type RichiestaDiAssociazione = components['schemas']['RichiestaDiAssociazione'];
@@ -580,6 +588,15 @@ export const pianoApi = {
   /** Tutti gli indicatori di un albero coi valori, nell'ordine dei nodi: la consuntivazione. — GET /api/piano/alberi/{albero} */
   pianoDellAlbero: (params: operations['pianoDellAlbero']['parameters']['path'], options?: RequestOptions) =>
     request<operations['pianoDellAlbero']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/piano/alberi/{albero}', params) }, options),
+  /** Che cosa è cambiato nel piano di un albero fra le revisioni `da` e `a`. — GET /api/piano/alberi/{albero}/confronto */
+  pianoConfronto: (params: operations['pianoConfronto']['parameters']['path'] & NonNullable<operations['pianoConfronto']['parameters']['query']>, options?: RequestOptions) =>
+    request<operations['pianoConfronto']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/piano/alberi/{albero}/confronto', params), query: { 'da': params['da'], 'a': params['a'] } }, options),
+  /** Le revisioni che hanno toccato l'albero, dalla più recente. — GET /api/piano/alberi/{albero}/revisioni */
+  pianoRevisioni: (params: operations['pianoRevisioni']['parameters']['path'], options?: RequestOptions) =>
+    request<operations['pianoRevisioni']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/piano/alberi/{albero}/revisioni', params) }, options),
+  /** Il piano di un albero com'era subito dopo la revisione `alla`. — GET /api/piano/alberi/{albero}/stato */
+  pianoAllaRevisione: (params: operations['pianoAllaRevisione']['parameters']['path'] & NonNullable<operations['pianoAllaRevisione']['parameters']['query']>, options?: RequestOptions) =>
+    request<operations['pianoAllaRevisione']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/piano/alberi/{albero}/stato', params), query: { 'alla': params['alla'] } }, options),
   /** Cambia la definizione di un indicatore. La periodicità cambia solo finché i valori sono vuoti. — PATCH /api/piano/indicatori/{id} */
   pianoIndicatoreModifica: (params: operations['pianoIndicatoreModifica']['parameters']['path'] & { body: NonNullable<operations['pianoIndicatoreModifica']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
     request<operations['pianoIndicatoreModifica']['responses'][200]['content']['application/json']>({ method: 'PATCH', path: fillPath('/api/piano/indicatori/{id}', params), body: params.body }, options),

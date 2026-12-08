@@ -669,3 +669,95 @@ async fn un_piano_di_cento_nodi(db: PgPool) {
     assert!(piano.iter().flat_map(|i| i["valori"].as_array().unwrap()).all(|v| v["stato"] == "validato" && v["fuoriTarget"] == false));
     println!("un piano di cento nodi scritto, consuntivato e validato in {:.1} s", inizio.elapsed().as_secs_f64());
 }
+
+/// R3a, prova §8.2: un nodo cambiato tre volte, `?alla=` dà i tre stati esatti; lo stesso per un target e per lo
+/// spostamento e la chiusura di un nodo. Il confronto dice che cosa è cambiato fra due revisioni, senza i consuntivi.
+#[sqlx::test(migrations = false)]
+async fn il_piano_com_era(db: PgPool) {
+    let (b, admin) = banco_col_piano(db.clone()).await;
+    let fai = |metodo: &'static str, percorso: String, corpo: Option<Value>| {
+        let (b, admin) = (&b, &admin);
+        async move { b.chiama(metodo, &percorso, Some(admin), corpo).await }
+    };
+    let es27 = b.crea(&admin, "esercizi", json!({ "dati": { "anno": 2027 } })).await;
+    let (_, albero) = fai("POST", "/alberi".into(), Some(json!({ "tipo": "piano", "esercizio": es27 }))).await;
+    let albero = albero["id"].as_str().unwrap().to_owned();
+    let nodo = |c: &'static str, titolo: &'static str, padre: Option<String>| {
+        let (b, admin, albero, es27) = (&b, &admin, &albero, &es27);
+        async move {
+            let e = b.crea(admin, c, json!({ "dati": { "titolo": titolo, "esercizio": es27 } })).await;
+            let (stato, n) = b.chiama("POST", &format!("/alberi/{albero}/nodi"), Some(admin), Some(json!({ "elemento": e, "padre": padre }))).await;
+            assert_eq!(stato, StatusCode::OK, "{n}");
+            (n["id"].as_str().unwrap().to_owned(), e)
+        }
+    };
+    let ultima = || async { fai("GET", format!("/piano/alberi/{albero}/revisioni"), None).await.1[0]["revisione"].as_i64().unwrap() };
+    let alla = |r: i64| fai("GET", format!("/piano/alberi/{albero}/stato?alla={r}"), None);
+
+    let (s1, _) = nodo("strategici", "Una città semplice", None).await;
+    let (s2, _) = nodo("strategici", "Una città sostenibile", None).await;
+    let (o, eo) = nodo("operativi", "Tempi brevi", Some(s1.clone())).await;
+    let (_, ind) = fai("POST", format!("/piano/nodi/{o}/indicatori"), Some(json!({ "nome": "Tempi medi", "andamento": "decrescente", "periodicita": "annuale" }))).await;
+    let io = ind["id"].as_str().unwrap().to_owned();
+    let r0 = ultima().await;
+
+    // Tre cambi del titolo e del target, alternati.
+    let mut revisioni = Vec::new();
+    for (titolo, target) in [("Tempi più brevi", 30), ("Tempi molto più brevi", 25), ("Risposte in venti giorni", 20)] {
+        let (stato, e) = fai("PATCH", format!("/elementi/{eo}"), Some(json!({ "dati": { "titolo": titolo } }))).await;
+        assert_eq!(stato, StatusCode::OK, "{e}");
+        let (stato, e) = fai("PUT", format!("/piano/indicatori/{io}/valori/1"), Some(json!({ "target": target }))).await;
+        assert_eq!(stato, StatusCode::OK, "{e}");
+        revisioni.push((ultima().await, titolo, target));
+    }
+    let nodo_in = |p: &Value, id: &str| p["nodi"].as_array().unwrap().iter().find(|n| n["id"] == json!(id)).cloned();
+    for (r, titolo, target) in &revisioni {
+        let (stato, p) = alla(*r).await;
+        assert_eq!(stato, StatusCode::OK, "{p}");
+        let n = nodo_in(&p, &o).unwrap();
+        assert_eq!((n["titolo"].as_str(), n["dati"]["titolo"].as_str(), n["posizione"].as_str()), (Some(*titolo), Some(*titolo), Some("001.001")), "alla {r}");
+        assert_eq!(p["indicatori"][0]["valori"][0]["target"].as_f64(), Some(f64::from(*target)), "alla {r}");
+    }
+    let (_, p) = alla(r0).await;
+    assert_eq!((nodo_in(&p, &o).unwrap()["titolo"].as_str(), p["indicatori"][0]["valori"][0]["target"].as_f64()), (Some("Tempi brevi"), None), "prima dei cambi");
+    // Il consuntivo scritto dopo non cambia il passato.
+    fai("PUT", format!("/piano/indicatori/{io}/valori/1"), Some(json!({ "target": 20, "consuntivo": 22, "motivazione": "Ferie" }))).await;
+    let (_, p) = alla(revisioni[2].0).await;
+    assert_eq!(p["indicatori"][0]["valori"][0]["consuntivo"], Value::Null);
+
+    // Spostato sotto l'altro strategico, poi chiuso: la posizione e la chiusura di allora.
+    let (stato, e) = fai("POST", format!("/alberi/nodi/{o}/sposta"), Some(json!({ "padre": s2 }))).await;
+    assert_eq!(stato, StatusCode::OK, "{e}");
+    let spostato = ultima().await;
+    let (stato, e) = fai("POST", format!("/alberi/nodi/{o}/chiudi"), None).await;
+    assert_eq!(stato, StatusCode::OK, "{e}");
+    let chiuso = ultima().await;
+    let (_, p) = alla(spostato).await;
+    let n = nodo_in(&p, &o).unwrap();
+    assert_eq!((n["posizione"].as_str(), n["chiuso"].as_bool()), (Some("002.001"), Some(false)), "{n}");
+    let (_, p) = alla(chiuso).await;
+    assert_eq!(nodo_in(&p, &o).unwrap()["chiuso"], json!(true));
+    // Un nodo nato dopo non c'è.
+    let (tardi, _) = nodo("strategici", "Una città che accoglie", None).await;
+    assert!(nodo_in(&alla(chiuso).await.1, &tardi).is_none());
+    assert!(nodo_in(&alla(ultima().await).await.1, &tardi).is_some());
+
+    // Il confronto: dal piano iniziale a dopo la chiusura.
+    let (stato, c) = fai("GET", format!("/piano/alberi/{albero}/confronto?da={r0}&a={chiuso}"), None).await;
+    assert_eq!(stato, StatusCode::OK, "{c}");
+    let n = &c["nodi"].as_array().unwrap();
+    assert_eq!(n.len(), 1, "solo l'operativo: {c}");
+    let campi: Vec<&str> = n[0]["campi"].as_array().unwrap().iter().map(|c| c["campo"].as_str().unwrap()).collect();
+    assert_eq!((n[0]["cambio"].as_str(), campi), (Some("chiuso"), vec!["posizione", "padre", "chiuso", "titolo"]), "{c}");
+    let t = &c["indicatori"][0]["campi"][0];
+    assert_eq!((t["campo"].as_str(), t["periodo"].as_i64(), t["prima"].clone(), t["dopo"].as_f64()), (Some("target"), Some(1), Value::Null, Some(20.0)), "{c}");
+    assert_eq!(fai("GET", format!("/piano/alberi/{albero}/confronto?da={chiuso}&a={r0}"), None).await.0, StatusCode::BAD_REQUEST);
+    assert_eq!(alla(0).await.0, StatusCode::BAD_REQUEST);
+
+    // Le revisioni dell'albero, dalla più recente; chi non ha `_piano` non legge.
+    let (_, rr) = fai("GET", format!("/piano/alberi/{albero}/revisioni"), None).await;
+    let ids: Vec<i64> = rr.as_array().unwrap().iter().map(|r| r["revisione"].as_i64().unwrap()).collect();
+    assert!(ids.windows(2).all(|w| w[0] > w[1]) && ids.contains(&spostato) && ids.contains(&revisioni[0].0), "{rr}");
+    let anna = b.entra("anna").await;
+    assert_eq!(b.chiama("GET", &format!("/piano/alberi/{albero}/stato?alla={r0}"), Some(&anna), None).await.0, StatusCode::FORBIDDEN);
+}

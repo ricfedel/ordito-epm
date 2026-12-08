@@ -167,6 +167,18 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
   `Indicatore` del piano copriva quello dei cruscotti del motore; ora è `IndicatoreDelPiano`, e la prova
   `ogni_schema_del_contratto_ha_un_nome_suo` guarda i sorgenti di EPM, della base e del motore.
 
+- **R3 decisa** (8 dicembre 2026), in quattro passi: R3a ricostruzione e confronto, R3b variazione, R3c raggiungimento,
+  forzature e relazione, R3d pagine. Chiusa la fase che apre `_target`, nodi, indicatori e target si cambiano solo con
+  una variazione, che una fase apre con `_variazioni`. Il raggiungimento è una media pesata (un peso sull'indicatore e
+  sul nodo), con il tetto al 100%. Le forzature le valida chi valida i valori (promuovere su `_piano`).
+
+- **R3a fatta** (8 dicembre 2026). Il modulo `storia` del crate `piano`: `GET /api/piano/alberi/{albero}/stato?alla=N`
+  (il piano com'era: i nodi e gli indicatori dalle righe di `base.storia`, la posizione ricalcolata da padre e ordine
+  di allora, gli elementi dal registro del motore; un valore senza righe era vuoto), `…/confronto?da=&a=` (nodi e
+  indicatori nati, chiusi o cambiati: posizione, padre, campi dell'elemento, definizione e target; i consuntivi no) e
+  `…/revisioni` (quelle che hanno toccato l'albero, i suoi nodi, i loro elementi, indicatori e valori). La prova §8.2,
+  `il_piano_com_era`: tre cambi di titolo e target, uno spostamento e una chiusura, ciascuno com'era.
+
 ## 8. Le prove che non si saltano
 
 1. Ogni scrittura del prodotto passa da un `Lavoro` e lascia la sua revisione.

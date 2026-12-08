@@ -1092,6 +1092,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/piano/alberi/{albero}/confronto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Che cosa è cambiato nel piano di un albero fra le revisioni `da` e `a`. */
+        get: operations["pianoConfronto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/alberi/{albero}/revisioni": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Le revisioni che hanno toccato l'albero, dalla più recente. */
+        get: operations["pianoRevisioni"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/alberi/{albero}/stato": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Il piano di un albero com'era subito dopo la revisione `alla`. */
+        get: operations["pianoAllaRevisione"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/piano/indicatori/{id}": {
         parameters: {
             query?: never;
@@ -2066,6 +2117,8 @@ export interface components {
         Binario: string;
         /** @enum {string} */
         CalcoloIndicatore: "rapporto" | "differenza";
+        /** @enum {string} */
+        CambioNelPiano: "nato" | "chiuso" | "cambiato";
         CambioPassword: {
             nuova: string;
             vecchia: string;
@@ -2157,6 +2210,14 @@ export interface components {
              *     progetto della collezione in un suo campo, o in un collegamento diretto all'elemento che lo porta (R-008).
              */
             univocoNelProgetto?: boolean;
+        };
+        /** @description Un campo cambiato fra due revisioni; per un target, anche il periodo. */
+        CampoDelPiano: {
+            campo: string;
+            dopo: unknown;
+            /** Format: int32 */
+            periodo?: number | null;
+            prima: unknown;
         };
         CampoTolto: {
             nome: string;
@@ -2364,6 +2425,15 @@ export interface components {
             segretiImpostati: string[];
             /** @description Il segreto delle ricevute appena generato: c'è solo nella risposta che lo genera. */
             segretoRicevuteNuovo?: string | null;
+        };
+        /** @description Che cosa è cambiato nel piano fra due revisioni. */
+        ConfrontoDelPiano: {
+            /** Format: int64 */
+            a: number;
+            /** Format: int64 */
+            da: number;
+            indicatori: components["schemas"]["IndicatoreNelConfronto"][];
+            nodi: components["schemas"]["NodoNelConfronto"][];
         };
         Consegna: {
             /** Format: date-time */
@@ -2758,6 +2828,16 @@ export interface components {
             validazione: boolean;
             valori: components["schemas"]["ValoreDelPeriodo"][];
         };
+        IndicatoreNelConfronto: {
+            cambio: components["schemas"]["CambioNelPiano"];
+            campi: components["schemas"]["CampoDelPiano"][];
+            codice: string;
+            /** Format: uuid */
+            indicatore: string;
+            /** Format: uuid */
+            nodo: string;
+            nome: string;
+        };
         /** @description Un invio allo SDI. */
         InvioSdi: {
             /** Format: date-time */
@@ -2964,6 +3044,40 @@ export interface components {
             /** Format: int32 */
             profondita: number;
             /** @description Senza, se chi legge non vede la collezione. */
+            titolo?: string | null;
+        };
+        /** @description Un nodo com'era a una revisione. */
+        NodoAllaRevisione: {
+            chiuso: boolean;
+            codice: string;
+            collezione: string;
+            /** @description I campi dell'elemento allora; senza, se chi legge non vede la collezione. */
+            dati?: {
+                [key: string]: unknown;
+            } | null;
+            /** Format: uuid */
+            elemento: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            ordine: number;
+            /** Format: uuid */
+            padre?: string | null;
+            posizione: string;
+            /** Format: int32 */
+            profondita: number;
+            /** @description Senza, se chi legge non vede la collezione. */
+            titolo?: string | null;
+        };
+        NodoNelConfronto: {
+            cambio: components["schemas"]["CambioNelPiano"];
+            /** @description I campi cambiati; per un nodo nato, vuoto. */
+            campi: components["schemas"]["CampoDelPiano"][];
+            codice: string;
+            /** Format: uuid */
+            nodo: string;
+            /** @description La posizione alla revisione `a`. */
+            posizione: string;
             titolo?: string | null;
         };
         NuovaVariazione: {
@@ -3184,6 +3298,15 @@ export interface components {
             id: string;
             nome: string;
         };
+        /** @description Il piano di un albero com'era a una revisione: i nodi nell'ordine delle posizioni, gli indicatori coi valori. */
+        PianoAllaRevisione: {
+            /** Format: uuid */
+            albero: string;
+            indicatori: components["schemas"]["IndicatoreDelPiano"][];
+            nodi: components["schemas"]["NodoAllaRevisione"][];
+            /** Format: int64 */
+            revisione: number;
+        };
         PianoRiportato: {
             /** Format: int64 */
             indicatori: number;
@@ -3278,6 +3401,18 @@ export interface components {
             elementi: components["schemas"]["RigaDiRevisione"][];
             /** @description Le risorse della base e del modello: solo per un amministratore. */
             risorse: components["schemas"]["RevisioneDiRisorsa"][];
+        };
+        /** @description Una revisione che ha toccato l'albero: i suoi nodi, i loro elementi, i loro indicatori o i valori. */
+        RevisioneDelPiano: {
+            atto?: string | null;
+            autore: string;
+            motivo: string;
+            /** @description Il nome di una variazione, e l'atto che l'ha adottata. */
+            nome?: string | null;
+            nota?: string | null;
+            quando: string;
+            /** Format: int64 */
+            revisione: number;
         };
         /** @description Una revisione di un elemento: cosa gli è successo. */
         RevisioneDiElemento: {
@@ -6828,6 +6963,139 @@ export interface operations {
                 };
             };
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoConfronto: {
+        parameters: {
+            query: {
+                da: number;
+                a: number;
+            };
+            header?: never;
+            path: {
+                albero: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfrontoDelPiano"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoRevisioni: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albero: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisioneDelPiano"][];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoAllaRevisione: {
+        parameters: {
+            query: {
+                /** @description La revisione: il piano com'era subito dopo. */
+                alla: number;
+            };
+            header?: never;
+            path: {
+                albero: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PianoAllaRevisione"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

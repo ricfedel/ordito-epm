@@ -3953,6 +3953,202 @@
         }
       }
     },
+    "/api/piano/alberi/{albero}/confronto": {
+      "get": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Che cosa è cambiato nel piano di un albero fra le revisioni `da` e `a`.",
+        "operationId": "pianoConfronto",
+        "parameters": [
+          {
+            "name": "albero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "da",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "a",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConfrontoDelPiano"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/alberi/{albero}/revisioni": {
+      "get": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Le revisioni che hanno toccato l'albero, dalla più recente.",
+        "operationId": "pianoRevisioni",
+        "parameters": [
+          {
+            "name": "albero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RevisioneDelPiano"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/alberi/{albero}/stato": {
+      "get": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Il piano di un albero com'era subito dopo la revisione `alla`.",
+        "operationId": "pianoAllaRevisione",
+        "parameters": [
+          {
+            "name": "albero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "alla",
+            "in": "query",
+            "description": "La revisione: il piano com'era subito dopo.",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PianoAllaRevisione"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/piano/indicatori/{id}": {
       "patch": {
         "tags": [
@@ -6866,6 +7062,14 @@
           "differenza"
         ]
       },
+      "CambioNelPiano": {
+        "type": "string",
+        "enum": [
+          "nato",
+          "chiuso",
+          "cambiato"
+        ]
+      },
       "CambioPassword": {
         "type": "object",
         "required": [
@@ -7093,6 +7297,29 @@
           }
         },
         "additionalProperties": false
+      },
+      "CampoDelPiano": {
+        "type": "object",
+        "description": "Un campo cambiato fra due revisioni; per un target, anche il periodo.",
+        "required": [
+          "campo",
+          "prima",
+          "dopo"
+        ],
+        "properties": {
+          "campo": {
+            "type": "string"
+          },
+          "dopo": {},
+          "periodo": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "prima": {}
+        }
       },
       "CampoTolto": {
         "type": "object",
@@ -7632,6 +7859,38 @@
               "null"
             ],
             "description": "Il segreto delle ricevute appena generato: c'è solo nella risposta che lo genera."
+          }
+        }
+      },
+      "ConfrontoDelPiano": {
+        "type": "object",
+        "description": "Che cosa è cambiato nel piano fra due revisioni.",
+        "required": [
+          "da",
+          "a",
+          "nodi",
+          "indicatori"
+        ],
+        "properties": {
+          "a": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "da": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "indicatori": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IndicatoreNelConfronto"
+            }
+          },
+          "nodi": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NodoNelConfronto"
+            }
           }
         }
       },
@@ -8812,6 +9071,42 @@
           }
         }
       },
+      "IndicatoreNelConfronto": {
+        "type": "object",
+        "required": [
+          "indicatore",
+          "nodo",
+          "codice",
+          "nome",
+          "cambio",
+          "campi"
+        ],
+        "properties": {
+          "cambio": {
+            "$ref": "#/components/schemas/CambioNelPiano"
+          },
+          "campi": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CampoDelPiano"
+            }
+          },
+          "codice": {
+            "type": "string"
+          },
+          "indicatore": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nodo": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string"
+          }
+        }
+      },
       "InvioSdi": {
         "type": "object",
         "description": "Un invio allo SDI.",
@@ -9550,6 +9845,114 @@
           }
         }
       },
+      "NodoAllaRevisione": {
+        "type": "object",
+        "description": "Un nodo com'era a una revisione.",
+        "required": [
+          "id",
+          "elemento",
+          "collezione",
+          "codice",
+          "posizione",
+          "profondita",
+          "ordine",
+          "chiuso"
+        ],
+        "properties": {
+          "chiuso": {
+            "type": "boolean"
+          },
+          "codice": {
+            "type": "string"
+          },
+          "collezione": {
+            "type": "string"
+          },
+          "dati": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "description": "I campi dell'elemento allora; senza, se chi legge non vede la collezione.",
+            "additionalProperties": {},
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "elemento": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ordine": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "padre": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "posizione": {
+            "type": "string"
+          },
+          "profondita": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "titolo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Senza, se chi legge non vede la collezione."
+          }
+        }
+      },
+      "NodoNelConfronto": {
+        "type": "object",
+        "required": [
+          "nodo",
+          "codice",
+          "posizione",
+          "cambio",
+          "campi"
+        ],
+        "properties": {
+          "cambio": {
+            "$ref": "#/components/schemas/CambioNelPiano"
+          },
+          "campi": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CampoDelPiano"
+            },
+            "description": "I campi cambiati; per un nodo nato, vuoto."
+          },
+          "codice": {
+            "type": "string"
+          },
+          "nodo": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "posizione": {
+            "type": "string",
+            "description": "La posizione alla revisione `a`."
+          },
+          "titolo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "NuovaVariazione": {
         "type": "object",
         "required": [
@@ -10245,6 +10648,38 @@
           }
         }
       },
+      "PianoAllaRevisione": {
+        "type": "object",
+        "description": "Il piano di un albero com'era a una revisione: i nodi nell'ordine delle posizioni, gli indicatori coi valori.",
+        "required": [
+          "albero",
+          "revisione",
+          "nodi",
+          "indicatori"
+        ],
+        "properties": {
+          "albero": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "indicatori": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/IndicatoreDelPiano"
+            }
+          },
+          "nodi": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NodoAllaRevisione"
+            }
+          },
+          "revisione": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "PianoRiportato": {
         "type": "object",
         "required": [
@@ -10545,6 +10980,50 @@
           }
         ],
         "description": "Una revisione con quello che ha cambiato."
+      },
+      "RevisioneDelPiano": {
+        "type": "object",
+        "description": "Una revisione che ha toccato l'albero: i suoi nodi, i loro elementi, i loro indicatori o i valori.",
+        "required": [
+          "revisione",
+          "quando",
+          "autore",
+          "motivo"
+        ],
+        "properties": {
+          "atto": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "autore": {
+            "type": "string"
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "nome": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Il nome di una variazione, e l'atto che l'ha adottata."
+          },
+          "nota": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quando": {
+            "type": "string"
+          },
+          "revisione": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
       },
       "RevisioneDiElemento": {
         "type": "object",

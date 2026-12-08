@@ -146,6 +146,15 @@ export const schema = {
       'univocoNelProgetto': { type: 'boolean' },
     },
   } as FormSchema<T.Campo>,
+  'CampoDelPiano': {
+    name: 'CampoDelPiano',
+    fields: {
+      'campo': { type: 'string', required: true },
+      'dopo': { type: 'object', required: true },
+      'periodo': { type: 'integer' },
+      'prima': { type: 'object', required: true },
+    },
+  } as FormSchema<T.CampoDelPiano>,
   'CampoTolto': {
     name: 'CampoTolto',
     fields: {
@@ -288,6 +297,15 @@ export const schema = {
       'segretoRicevuteNuovo': { type: 'string' },
     },
   } as FormSchema<T.ConfigurazioneSdi>,
+  'ConfrontoDelPiano': {
+    name: 'ConfrontoDelPiano',
+    fields: {
+      'a': { type: 'integer', required: true },
+      'da': { type: 'integer', required: true },
+      'indicatori': { type: 'array', required: true },
+      'nodi': { type: 'array', required: true },
+    },
+  } as FormSchema<T.ConfrontoDelPiano>,
   'Consegna': {
     name: 'Consegna',
     fields: {
@@ -591,6 +609,17 @@ export const schema = {
       'valori': { type: 'array', required: true },
     },
   } as FormSchema<T.IndicatoreDelPiano>,
+  'IndicatoreNelConfronto': {
+    name: 'IndicatoreNelConfronto',
+    fields: {
+      'cambio': { type: 'object', required: true },
+      'campi': { type: 'array', required: true },
+      'codice': { type: 'string', required: true },
+      'indicatore': { type: 'string', required: true },
+      'nodo': { type: 'string', required: true },
+      'nome': { type: 'string', required: true },
+    },
+  } as FormSchema<T.IndicatoreNelConfronto>,
   'InvioSdi': {
     name: 'InvioSdi',
     fields: {
@@ -756,6 +785,33 @@ export const schema = {
       'titolo': { type: 'string' },
     },
   } as FormSchema<T.NodoAlbero>,
+  'NodoAllaRevisione': {
+    name: 'NodoAllaRevisione',
+    fields: {
+      'chiuso': { type: 'boolean', required: true },
+      'codice': { type: 'string', required: true },
+      'collezione': { type: 'string', required: true },
+      'dati': { type: 'object' },
+      'elemento': { type: 'string', required: true },
+      'id': { type: 'string', required: true },
+      'ordine': { type: 'integer', required: true },
+      'padre': { type: 'string' },
+      'posizione': { type: 'string', required: true },
+      'profondita': { type: 'integer', required: true },
+      'titolo': { type: 'string' },
+    },
+  } as FormSchema<T.NodoAllaRevisione>,
+  'NodoNelConfronto': {
+    name: 'NodoNelConfronto',
+    fields: {
+      'cambio': { type: 'object', required: true },
+      'campi': { type: 'array', required: true },
+      'codice': { type: 'string', required: true },
+      'nodo': { type: 'string', required: true },
+      'posizione': { type: 'string', required: true },
+      'titolo': { type: 'string' },
+    },
+  } as FormSchema<T.NodoNelConfronto>,
   'NuovaVariazione': {
     name: 'NuovaVariazione',
     fields: {
@@ -940,6 +996,15 @@ export const schema = {
       'nome': { type: 'string', required: true },
     },
   } as FormSchema<T.Persona>,
+  'PianoAllaRevisione': {
+    name: 'PianoAllaRevisione',
+    fields: {
+      'albero': { type: 'string', required: true },
+      'indicatori': { type: 'array', required: true },
+      'nodi': { type: 'array', required: true },
+      'revisione': { type: 'integer', required: true },
+    },
+  } as FormSchema<T.PianoAllaRevisione>,
   'PianoRiportato': {
     name: 'PianoRiportato',
     fields: {
@@ -1020,6 +1085,18 @@ export const schema = {
       'simulatoDa': { type: 'string' },
     },
   } as FormSchema<T.Revisione>,
+  'RevisioneDelPiano': {
+    name: 'RevisioneDelPiano',
+    fields: {
+      'atto': { type: 'string' },
+      'autore': { type: 'string', required: true },
+      'motivo': { type: 'string', required: true },
+      'nome': { type: 'string' },
+      'nota': { type: 'string' },
+      'quando': { type: 'string', required: true },
+      'revisione': { type: 'integer', required: true },
+    },
+  } as FormSchema<T.RevisioneDelPiano>,
   'RevisioneDiElemento': {
     name: 'RevisioneDiElemento',
     fields: {

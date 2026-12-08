@@ -41,7 +41,7 @@ use uuid::Uuid;
 
 /// La risorsa dei ruoli che dà il piano.
 pub const RISORSA: &str = "_piano";
-const ETICHETTA: &str = "Piano";
+pub const ETICHETTA: &str = "Piano";
 /// Le risorse del calendario: le fasi le aprono elencandole.
 pub const TARGET: &str = "_target";
 pub const CONSUNTIVI: &str = "_consuntivi";
@@ -50,8 +50,11 @@ pub fn migrazioni(schema: &'static str) -> Migrator {
     ordito_base::avvio::migrazioni_del_prodotto(sqlx::migrate!("./migrations"), schema, "piano")
 }
 
+mod storia;
+
 pub fn rotte() -> OpenApiRouter<Stato> {
     OpenApiRouter::new()
+        .merge(storia::rotte())
         .routes(routes!(del_nodo, crea))
         .routes(routes!(modifica))
         .routes(routes!(chiudi))
@@ -120,7 +123,7 @@ impl Periodicita {
             Periodicita::Mensile => "mensile",
         }
     }
-    fn da(s: &str) -> Periodicita {
+    pub(crate) fn da(s: &str) -> Periodicita {
         match s {
             "semestrale" => Periodicita::Semestrale,
             "trimestrale" => Periodicita::Trimestrale,
@@ -290,19 +293,19 @@ pub fn scostamento(andamento: Andamento, target: f64, consuntivo: f64, tolleranz
 // ---------------------------------------------------------------------------------------------------------------
 
 #[derive(sqlx::FromRow)]
-struct RigaIndicatore {
-    id: Uuid,
-    nodo: Uuid,
-    codice: String,
-    nome: String,
-    unita: String,
-    andamento: String,
-    periodicita: String,
-    decimali: i16,
-    base: Option<f64>,
-    tolleranza: f64,
-    ordine: i32,
-    chiuso: bool,
+pub(crate) struct RigaIndicatore {
+    pub(crate) id: Uuid,
+    pub(crate) nodo: Uuid,
+    pub(crate) codice: String,
+    pub(crate) nome: String,
+    pub(crate) unita: String,
+    pub(crate) andamento: String,
+    pub(crate) periodicita: String,
+    pub(crate) decimali: i16,
+    pub(crate) base: Option<f64>,
+    pub(crate) tolleranza: f64,
+    pub(crate) ordine: i32,
+    pub(crate) chiuso: bool,
 }
 
 const INDICATORE: &str = "select i.id, i.nodo, i.codice, i.nome, i.unita, i.andamento, i.periodicita, i.decimali, i.base::float8 as base,
@@ -317,13 +320,20 @@ async fn indicatori(db: &mut PgConnection, dove: &str, id: Uuid) -> Esito<Vec<In
         return Ok(Vec::new());
     }
     let ids: Vec<Uuid> = righe.iter().map(|r| r.id).collect();
-    type RigaValore = (Uuid, i16, Option<f64>, Option<f64>, Option<String>, String, Option<String>);
     let valori: Vec<RigaValore> = sqlx::query_as(
         "select indicatore, periodo, target::float8, consuntivo::float8, motivazione, stato, motivo from valore where indicatore = any($1) order by indicatore, periodo",
     )
     .bind(&ids)
     .fetch_all(&mut *db)
     .await?;
+    componi(db, righe, valori).await
+}
+
+/// Un valore come si legge: indicatore, periodo, target, consuntivo, motivazione, stato, motivo.
+pub(crate) type RigaValore = (Uuid, i16, Option<f64>, Option<f64>, Option<String>, String, Option<String>);
+
+/// Gli indicatori dalle loro righe e da quelle dei valori, nell'ordine delle righe: di oggi o di una revisione.
+pub(crate) async fn componi(db: &mut PgConnection, righe: Vec<RigaIndicatore>, valori: Vec<RigaValore>) -> Esito<Vec<IndicatoreDelPiano>> {
     let mut per: HashMap<Uuid, Vec<RigaValore>> = HashMap::new();
     for v in valori {
         per.entry(v.0).or_default().push(v);

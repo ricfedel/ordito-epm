@@ -44,7 +44,7 @@ use uuid::Uuid;
 
 /// La risorsa dei ruoli che dà gli alberi.
 pub const RISORSA: &str = "_alberi";
-const ETICHETTA: &str = "Alberi";
+pub const ETICHETTA: &str = "Alberi";
 /// Il campo con cui un elemento appartiene a un esercizio (come nel calendario di `ordito-ente`).
 const ESERCIZIO: &str = "esercizio";
 /// La collezione degli esercizi, dal modulo `ente`.
@@ -106,7 +106,8 @@ fn campo_titolo() -> String {
 }
 
 impl TipoAlbero {
-    fn gradino(&self, collezione: &str) -> Option<&TipoDiNodo> {
+    /// Il tipo di nodo di una collezione sulla scala.
+    pub fn gradino(&self, collezione: &str) -> Option<&TipoDiNodo> {
         self.scala.iter().find(|t| t.collezione == collezione)
     }
 }
@@ -274,7 +275,8 @@ fn esigi_tipo(modello: &Modello, tipo: &TipoAlbero) -> Esito<()> {
     Ok(())
 }
 
-async fn tipo_di(db: &mut PgConnection, nome: &str) -> Esito<TipoAlbero> {
+/// Un tipo d'albero, con la sua scala.
+pub async fn tipo_di(db: &mut PgConnection, nome: &str) -> Esito<TipoAlbero> {
     let d: Option<(Value,)> = sqlx::query_as("select definizione from albero_tipo where nome = $1").bind(nome).fetch_optional(db).await?;
     let (d,) = d.ok_or_else(|| Errore::regola("albero.tipo", format!("Il tipo d'albero «{nome}» non c'è")))?;
     serde_json::from_value(d).map_err(|e| Errore::Interno(e.into()))
