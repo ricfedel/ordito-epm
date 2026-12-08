@@ -1,0 +1,11 @@
+{
+  "nome": "sostenibilita",
+  "versione": "1.0.0",
+  "etichetta": "Sostenibilità",
+  "descrizione": "Il piano di sostenibilità: ambiti ESG, obiettivi e iniziative, con la direzione responsabile e gli SDG.",
+  "dipende": {
+    "ente": "^1.1",
+    "organizzazione": "^1.0",
+    "classificazioni": "^1.0"
+  }
+}

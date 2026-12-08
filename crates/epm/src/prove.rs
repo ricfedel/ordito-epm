@@ -978,3 +978,53 @@ async fn raggiungimento_forzature_e_relazione(db: PgPool) {
     let (_, rr) = fai("GET", format!("/piano/alberi/{albero}/revisioni"), None).await;
     assert!(rel["piano"]["revisione"].as_i64() >= rr[0]["revisione"].as_i64(), "l'esercizio non è finito: l'ultima");
 }
+
+/// R4: i due pacchetti d'esempio si installano su un database vuoto, coi loro moduli, alberi, ruoli, calendario, ente
+/// e lingue; al secondo avvio non cambia niente. Il giro end-to-end di ciascuno sta in `esempi/<nome>/prove/` e si
+/// lancia con `make prove-esempi`.
+async fn installa_il_pacchetto(db: PgPool, nome: &str, alberi: &[&str], ruolo: &str, lingue: Value) -> Banco {
+    let radice = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../esempi");
+    let mut b = Banco::nuovo(db, &VUOTO).await;
+    let admin = b.entra("admin").await;
+    ordito_dati::moduli::allinea(&b.stato, vec![ordito_ente::pacchetto().unwrap()]).await.unwrap();
+    let p = crate::pacchetto::leggi(&radice.join(nome)).unwrap();
+    crate::pacchetto::allinea(&b.stato, &p).await.unwrap_or_else(|e| panic!("{nome}: {e:?}"));
+    b.app = crate::app(crate::con_le_regole(b.stato.clone()));
+    let (_, tipi) = b.chiama("GET", "/alberi/tipi", Some(&admin), None).await;
+    let nomi: Vec<&str> = tipi.as_array().unwrap().iter().map(|t| t["nome"].as_str().unwrap()).collect();
+    assert_eq!(nomi, alberi.to_vec(), "{nome}");
+    let (_, ruoli) = b.chiama("GET", "/ruoli", Some(&admin), None).await;
+    assert!(ruoli.to_string().contains(&format!("\"{ruolo}\"")), "{nome}: {ruoli}");
+    let (_, ente) = b.chiama("GET", "/collezioni/ente/elementi", Some(&admin), None).await;
+    assert_eq!(ente["righe"].as_array().unwrap().len(), 1, "{nome}: {ente}");
+    let (_, sdg) = b.chiama("GET", "/collezioni/sdg/elementi?dimensione=50", Some(&admin), None).await;
+    assert_eq!(sdg["righe"].as_array().unwrap().len(), 17, "{nome}");
+    let (_, fasi) = b.chiama("GET", "/collezioni/fasi_tipo/elementi?dimensione=50", Some(&admin), None).await;
+    let programmazione = fasi["righe"].as_array().unwrap().iter().find(|f| f["dati"]["codice"] == json!("programmazione")).unwrap().clone();
+    assert!(programmazione["dati"]["collezioni"].as_str().unwrap().contains("_target"), "{nome}: le fasi dell'ente aggiornate: {programmazione}");
+    assert!(fasi["righe"].as_array().unwrap().iter().any(|f| f["dati"]["codice"] == json!("variazioni")), "{nome}");
+    let (_, m) = b.chiama("GET", "/modello", Some(&admin), None).await;
+    assert_eq!(m["lingue"].as_array().cloned().unwrap_or_default(), lingue.as_array().unwrap().clone(), "{nome}");
+    // Un secondo avvio non cambia niente: né un ente in più, né una revisione nuova.
+    let (_, prima) = b.chiama("GET", "/storia/revisioni?dimensione=1", Some(&admin), None).await;
+    crate::pacchetto::allinea(&b.stato, &p).await.unwrap();
+    let (_, dopo) = b.chiama("GET", "/storia/revisioni?dimensione=1", Some(&admin), None).await;
+    assert_eq!(prima, dopo, "{nome}");
+    let (_, ente) = b.chiama("GET", "/collezioni/ente/elementi", Some(&admin), None).await;
+    assert_eq!(ente["righe"].as_array().unwrap().len(), 1);
+    b
+}
+
+#[sqlx::test(migrations = false)]
+async fn il_pacchetto_del_comune_si_installa(db: PgPool) {
+    installa_il_pacchetto(db, "comune-esempio", &["organigramma", "piano"], "segretario", json!([])).await;
+}
+
+#[sqlx::test(migrations = false)]
+async fn il_pacchetto_dell_azienda_si_installa(db: PgPool) {
+    let b = installa_il_pacchetto(db, "azienda-esempio", &["organigramma", "sostenibilita"], "sostenibilita", json!(["it", "en"])).await;
+    let admin = b.entra("admin").await;
+    let (_, m) = b.chiama("GET", "/modello?lingua=en", Some(&admin), None).await;
+    let c = m["collezioni"].as_array().unwrap().iter().find(|c| c["nome"] == json!("obiettivi")).unwrap();
+    assert_eq!(c["etichetta"], json!("Sustainability goals"), "{}", m["traduzioni"]);
+}

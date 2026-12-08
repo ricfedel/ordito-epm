@@ -1,0 +1,11 @@
+{
+  "nome": "programmazione",
+  "versione": "1.0.0",
+  "etichetta": "Programmazione",
+  "descrizione": "Il piano della performance: obiettivi strategici, operativi e azioni, con la struttura responsabile e gli SDG.",
+  "dipende": {
+    "ente": "^1.1",
+    "strutture": "^1.0",
+    "classificazioni": "^1.0"
+  }
+}

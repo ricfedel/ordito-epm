@@ -25,6 +25,6 @@ Si parte senza aspettare `performplus-framework` (decisione del 7 dicembre 2026)
    stato rifatto a novembre 2026 e non crea più i file `._*`; se ne compaiono (una copia da un altro disco),
    `find . -name '._*' -delete`.
 8. **Porte** (fissate in R0): il server sulla **8110**, l'app di programmazione sulla **4220**, Postgres di sviluppo
-   sulla **5440**. Ordito usa 5438, 8095–8104 e 4207–4213. I proxy puntano a `127.0.0.1`, mai a `localhost`.
+   sulla **5440**; i giri end-to-end dei pacchetti (`make prove-esempi`) avviano il server sulla **8118**. Ordito usa 5438, 8095–8104 e 4207–4213. I proxy puntano a `127.0.0.1`, mai a `localhost`.
 9. **Commit e push alla fine di ogni richiesta**, del suo ramo (decisione del 7 dicembre 2026, come in Ordito); su
    `main` si unisce solo su richiesta.

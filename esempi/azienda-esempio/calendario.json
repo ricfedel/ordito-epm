@@ -1,0 +1,57 @@
+[
+  {
+    "codice": "programmazione",
+    "etichetta": "Pianificazione",
+    "collezioni": "_alberi,_target,direzioni,funzioni,ambiti,obiettivi,iniziative",
+    "anno_inizio": -1,
+    "mese_inizio": 11,
+    "giorno_inizio": 1,
+    "anno_fine": 0,
+    "mese_fine": 2,
+    "giorno_fine": 28
+  },
+  {
+    "codice": "variazioni",
+    "etichetta": "Revisione del piano",
+    "collezioni": "_variazioni",
+    "anno_inizio": 0,
+    "mese_inizio": 3,
+    "giorno_inizio": 1,
+    "anno_fine": 0,
+    "mese_fine": 10,
+    "giorno_fine": 31
+  },
+  {
+    "codice": "monitoraggio",
+    "etichetta": "Monitoraggio semestrale",
+    "collezioni": "_consuntivi",
+    "anno_inizio": 0,
+    "mese_inizio": 7,
+    "giorno_inizio": 1,
+    "anno_fine": 0,
+    "mese_fine": 8,
+    "giorno_fine": 31
+  },
+  {
+    "codice": "consuntivazione",
+    "etichetta": "Raccolta dei dati dell'anno",
+    "collezioni": "_consuntivi",
+    "anno_inizio": 1,
+    "mese_inizio": 1,
+    "giorno_inizio": 1,
+    "anno_fine": 1,
+    "mese_fine": 2,
+    "giorno_fine": 28
+  },
+  {
+    "codice": "relazione",
+    "etichetta": "Bilancio di sostenibilità",
+    "collezioni": "",
+    "anno_inizio": 1,
+    "mese_inizio": 3,
+    "giorno_inizio": 1,
+    "anno_fine": 1,
+    "mese_fine": 5,
+    "giorno_fine": 31
+  }
+]

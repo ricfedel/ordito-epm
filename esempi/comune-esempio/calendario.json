@@ -1,0 +1,57 @@
+[
+  {
+    "codice": "programmazione",
+    "etichetta": "Programmazione",
+    "collezioni": "_alberi,_target,settori,uffici,strategici,operativi,azioni",
+    "anno_inizio": -1,
+    "mese_inizio": 10,
+    "giorno_inizio": 1,
+    "anno_fine": 0,
+    "mese_fine": 1,
+    "giorno_fine": 31
+  },
+  {
+    "codice": "variazioni",
+    "etichetta": "Variazioni del piano",
+    "collezioni": "_variazioni",
+    "anno_inizio": 0,
+    "mese_inizio": 2,
+    "giorno_inizio": 1,
+    "anno_fine": 0,
+    "mese_fine": 11,
+    "giorno_fine": 30
+  },
+  {
+    "codice": "monitoraggio",
+    "etichetta": "Monitoraggio intermedio",
+    "collezioni": "_consuntivi",
+    "anno_inizio": 0,
+    "mese_inizio": 7,
+    "giorno_inizio": 1,
+    "anno_fine": 0,
+    "mese_fine": 9,
+    "giorno_fine": 30
+  },
+  {
+    "codice": "consuntivazione",
+    "etichetta": "Consuntivazione",
+    "collezioni": "_consuntivi",
+    "anno_inizio": 1,
+    "mese_inizio": 1,
+    "giorno_inizio": 1,
+    "anno_fine": 1,
+    "mese_fine": 3,
+    "giorno_fine": 31
+  },
+  {
+    "codice": "relazione",
+    "etichetta": "Relazione sulla performance",
+    "collezioni": "",
+    "anno_inizio": 1,
+    "mese_inizio": 4,
+    "giorno_inizio": 1,
+    "anno_fine": 1,
+    "mese_fine": 6,
+    "giorno_fine": 30
+  }
+]

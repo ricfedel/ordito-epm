@@ -1,0 +1,54 @@
+[
+  {
+    "nome": "organigramma",
+    "etichetta": "Organigramma",
+    "scala": [
+      {
+        "collezione": "settori",
+        "gradino": 1,
+        "riporta": [
+          "titolo"
+        ]
+      },
+      {
+        "collezione": "uffici",
+        "gradino": 2,
+        "riporta": [
+          "titolo"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "piano",
+    "etichetta": "Piano della performance",
+    "scala": [
+      {
+        "collezione": "strategici",
+        "gradino": 1,
+        "riporta": [
+          "titolo",
+          "descrizione"
+        ]
+      },
+      {
+        "collezione": "operativi",
+        "gradino": 2,
+        "riporta": [
+          "titolo",
+          "descrizione"
+        ],
+        "indicatori": true,
+        "validazione": true
+      },
+      {
+        "collezione": "azioni",
+        "gradino": 3,
+        "riporta": [
+          "titolo"
+        ],
+        "indicatori": true
+      }
+    ]
+  }
+]

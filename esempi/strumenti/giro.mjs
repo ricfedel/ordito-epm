@@ -1,0 +1,172 @@
+// giro.mjs — il giro end-to-end comune ai pacchetti d'esempio (R4, PIANO.md §8.8), contro un binario avviato col
+// pacchetto su un database vuoto. Ogni pacchetto lo chiama da `prove/giro.mjs` con il suo scenario: i nomi delle
+// collezioni, degli alberi e dei ruoli, e i titoli. Controlla le risposte e gli stati; al primo errore si ferma con il
+// passo, la chiamata e la risposta.
+//
+// Il giro: il pacchetto installato; utenti, persone e profili; l'esercizio col calendario preparato, poi le fasi
+// spostate per il giro (prima la programmazione aperta, poi chiusa con le variazioni e il monitoraggio aperti);
+// l'organigramma e il piano con indicatori e target; i consuntivi proposti, validati e respinti; un target diretto a
+// programmazione chiusa (409); una variazione approvata in una revisione col nome e l'atto; una forzatura validata;
+// la relazione, la storia e il confronto. Con `scenario.inglese`, anche il modello e un obiettivo in inglese (le
+// traduzioni seguono il calendario come i dati: si scrivono a programmazione aperta).
+
+const base = process.env.EPM_URL ?? 'http://127.0.0.1:8110';
+const password = process.env.EPM_PASSWORD;
+if (!password) throw new Error('manca EPM_PASSWORD, la password di admin');
+
+let passo = '';
+const chiamata = async (token, metodo, percorso, corpo, atteso = [200, 201, 204]) => {
+  const r = await fetch(`${base}/api${percorso}`, {
+    method: metodo,
+    headers: { 'content-type': 'application/json', ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+  });
+  const testo = await r.text();
+  if (!atteso.includes(r.status)) throw new Error(`[${passo}] ${metodo} ${percorso}: ${r.status}, atteso ${atteso.join(' o ')}\n${testo}`);
+  return testo ? JSON.parse(testo) : null;
+};
+const verifica = (cond, cosa) => {
+  if (!cond) throw new Error(`[${passo}] ${cosa}`);
+};
+const giorno = (n) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+
+export async function giro(sc) {
+  const t0 = Date.now();
+  const entra = async (username, pw) => (await chiamata(null, 'POST', '/accesso/entrata', { username, password: pw })).token;
+  passo = 'il pacchetto è installato';
+  const admin = await entra('admin', password);
+  const a = (m, p, c, atteso) => chiamata(admin, m, p, c, atteso);
+  const modello = await a('GET', '/modello');
+  for (const c of [...sc.organigramma.scala, ...sc.piano.scala, 'sdg', 'ente']) verifica(modello.collezioni.some((x) => x.nome === c), `manca la collezione ${c}`);
+  const tipi = (await a('GET', '/alberi/tipi')).map((t) => t.nome);
+  verifica(tipi.includes(sc.organigramma.tipo) && tipi.includes(sc.piano.tipo), `tipi d'albero: ${tipi}`);
+  const ente = await a('GET', '/collezioni/ente/elementi');
+  verifica(ente.righe.length === 1 && ente.righe[0].dati.denominazione === sc.ente, `l'ente: ${JSON.stringify(ente.righe)}`);
+  const sdg = (await a('GET', '/collezioni/sdg/elementi?dimensione=50&ordina=numero')).righe;
+  verifica(sdg.length === 17, 'i 17 SDG');
+
+  passo = 'utenti, persone e profili';
+  const anno = new Date().getFullYear() + 1;
+  const pw = `giro-${Math.random().toString(36).slice(2)}-A1!`;
+  const utente = async (username, nome, cognome, ruolo) => {
+    const u = await a('POST', '/utenti', { username, nome, cognome, ruolo, password: pw });
+    return { username, id: u.id, ruolo, persona: (await a('POST', '/collezioni/persone/elementi', { dati: { cognome, nome, utente: u.id } })).id };
+  };
+  const validatore = await utente(sc.validatore.username, sc.validatore.nome, sc.validatore.cognome, sc.validatore.ruolo);
+  const referente = await utente(sc.referente.username, sc.referente.nome, sc.referente.cognome, sc.referente.ruolo);
+
+  passo = 'l\'esercizio e il calendario';
+  const es = (await a('POST', '/collezioni/esercizi/elementi', { dati: { anno } })).id;
+  for (const u of [validatore, referente]) await a('POST', '/collezioni/profili/elementi', { dati: { persona: u.persona, esercizio: es, ruolo: u.ruolo } });
+  await a('POST', `/elementi/${es}/azioni/prepara`, {});
+  const fasi = Object.fromEntries((await a('GET', `/collezioni/fasi_esercizio/elementi?filtro=dell_esercizio=${es}&dimensione=50`)).righe.map((f) => [f.dati.codice, f]));
+  for (const c of ['programmazione', 'variazioni', 'monitoraggio', 'consuntivazione', 'relazione']) verifica(fasi[c], `manca la fase ${c}`);
+  verifica(fasi.programmazione.dati.collezioni.includes('_target'), 'la programmazione apre i target');
+  const sposta = async (codice, dal, al) => a('PATCH', `/elementi/${fasi[codice].id}`, { dati: { dal: giorno(dal), al: giorno(al) } });
+  await sposta('programmazione', -10, 10);
+  for (const c of ['variazioni', 'monitoraggio', 'consuntivazione', 'relazione']) await sposta(c, 30, 40);
+
+  passo = 'l\'organigramma';
+  const titolo = (c) => sc.titoli[c] ?? 'titolo';
+  const nodo = async (albero, collezione, testo, padre = null, altri = {}) => {
+    const e = await a('POST', `/collezioni/${collezione}/elementi`, { dati: { [titolo(collezione)]: testo, esercizio: es, ...altri } });
+    return { id: (await a('POST', `/alberi/${albero}/nodi`, { elemento: e.id, padre })).id, elemento: e.id };
+  };
+  const org = (await a('POST', '/alberi', { tipo: sc.organigramma.tipo, esercizio: es })).id;
+  const strutture = [];
+  for (const [testo, figli] of sc.organigramma.nodi) {
+    const n = await nodo(org, sc.organigramma.scala[0], testo);
+    const sotto = [];
+    for (const f of figli) sotto.push(await nodo(org, sc.organigramma.scala[1], f, n.id));
+    strutture.push({ ...n, sotto });
+  }
+
+  passo = 'il piano, gli indicatori e i target';
+  const piano = (await a('POST', '/alberi', { tipo: sc.piano.tipo, esercizio: es })).id;
+  const [c1, c2, c3] = sc.piano.scala;
+  const indicatori = [];
+  let k = 0;
+  for (const [i, [testo, operativi]] of sc.piano.nodi.entries()) {
+    const s = await nodo(piano, c1, testo, null, sc.piano.primo?.(sdg, i) ?? {});
+    for (const [j, [to, azione]] of operativi.entries()) {
+      const st = strutture[(i + j) % strutture.length];
+      const o = await nodo(piano, c2, to, s.id, { struttura: st.elemento });
+      const az = await nodo(piano, c3, azione, o.id, { struttura: st.sotto[0].elemento });
+      for (const [n, andamento, periodicita] of [[o, 'decrescente', 'semestrale'], [az, 'crescente', 'annuale']]) {
+        const ind = await a('POST', `/piano/nodi/${n.id}/indicatori`, { nome: sc.indicatori[k++ % sc.indicatori.length], andamento, periodicita, unita: andamento === 'crescente' ? '%' : 'giorni' });
+        for (const v of ind.valori) await a('PUT', `/piano/indicatori/${ind.id}/valori/${v.periodo}`, { target: andamento === 'crescente' ? 80 : 30 });
+        indicatori.push({ ...ind, nodo: n.id, validazione: ind.validazione });
+      }
+    }
+  }
+  const letto = await a('GET', `/alberi/${piano}`);
+  verifica(letto.nodi.length === sc.piano.nodi.reduce((t, [, o]) => t + 1 + o.length * 2, 0), `i nodi del piano: ${letto.nodi.length}`);
+
+  // Con l'inglese, il modello e un obiettivo nella seconda lingua: mentre la programmazione è aperta.
+  if (sc.inglese) {
+    passo = 'in inglese';
+    const operativo = letto.nodi.find((n) => n.collezione === c2);
+    const en = await a('GET', '/modello?lingua=en');
+    const c = en.collezioni.find((x) => x.nome === c2);
+    verifica(c.etichetta === sc.inglese.etichetta, `l'etichetta in inglese: ${c.etichetta}`);
+    await a('PUT', `/elementi/${operativo.elemento}/traduzioni`, { testi: { en: { [titolo(c2)]: sc.inglese.titolo } } });
+    const inEn = await a('GET', `/elementi/${operativo.elemento}?lingua=en`);
+    verifica(inEn.dati[titolo(c2)] === sc.inglese.titolo, `il titolo in inglese: ${inEn.dati[titolo(c2)]}`);
+  }
+
+  passo = 'chiusa la programmazione, i target non si scrivono più';
+  await sposta('programmazione', -40, -1);
+  await sposta('variazioni', -1, 30);
+  await sposta('monitoraggio', -1, 30);
+  const conValidazione = indicatori.filter((i) => i.validazione);
+  const senza = indicatori.filter((i) => !i.validazione);
+  await a('PUT', `/piano/indicatori/${conValidazione[0].id}/valori/1`, { target: 25 }, [409]);
+
+  passo = 'i consuntivi: proposti, validati, respinti';
+  const ref = await entra(referente.username, pw);
+  const val = await entra(validatore.username, pw);
+  const r = (m, p, c, atteso) => chiamata(ref, m, p, c, atteso);
+  const v = (m, p, c, atteso) => chiamata(val, m, p, c, atteso);
+  for (const [i, ind] of conValidazione.entries()) {
+    const consuntivo = i % 2 ? 36 : 28;
+    await r('PUT', `/piano/indicatori/${ind.id}/valori/1`, { target: 30, consuntivo, ...(consuntivo > 30 ? { motivazione: 'Organico ridotto nel semestre' } : {}) });
+    await r('POST', `/piano/indicatori/${ind.id}/valori/1/proponi`, {});
+  }
+  await r('POST', `/piano/indicatori/${conValidazione[0].id}/valori/1/valida`, {}, [403, 422]);
+  for (const ind of conValidazione.slice(0, -1)) await v('POST', `/piano/indicatori/${ind.id}/valori/1/valida`, {});
+  const ultimo = conValidazione.at(-1);
+  await v('POST', `/piano/indicatori/${ultimo.id}/valori/1/respingi`, {}, [400, 422]);
+  const respinto = await v('POST', `/piano/indicatori/${ultimo.id}/valori/1/respingi`, { motivo: 'Manca il dato di dicembre' });
+  verifica(respinto.valori[0].stato === 'respinto', `respinto: ${respinto.valori[0].stato}`);
+  for (const ind of senza) await r('PUT', `/piano/indicatori/${ind.id}/valori/1`, { target: 80, consuntivo: 72, motivazione: 'Avvio ritardato' });
+
+  passo = 'una variazione approvata';
+  const nomeVar = `Variazione 1 al piano ${anno}`;
+  const variazione = await v('POST', `/piano/alberi/${piano}/variazioni`, { nome: nomeVar, atto: sc.atto });
+  const operativo = letto.nodi.find((n) => n.collezione === c2);
+  let pv = await v('POST', `/piano/variazioni/${variazione.id}/proposte`, { tipo: 'nodo_nuovo', collezione: c3, padre: operativo.id, dati: { [titolo(c3)]: sc.nuovaAzione } });
+  const nuova = pv.proposte.at(-1).id;
+  await v('POST', `/piano/variazioni/${variazione.id}/proposte`, { tipo: 'indicatore_nuovo', bersaglio: nuova, indicatore: { nome: sc.indicatori[0], andamento: 'crescente', periodicita: 'annuale' } });
+  pv = await v('POST', `/piano/variazioni/${variazione.id}/proposte`, { tipo: 'target', bersaglio: conValidazione[0].id, periodo: 2, target: 25 });
+  verifica(pv.proposte.length === 3, 'tre proposte');
+  const approvata = await v('POST', `/piano/variazioni/${variazione.id}/approva`);
+  verifica(approvata.stato === 'approvata' && approvata.revisione, `approvata: ${approvata.stato}`);
+  const rev = await a('GET', `/storia/revisioni?nome=${encodeURIComponent(nomeVar)}`);
+  verifica(rev[0]?.revisione === approvata.revisione && rev[0].atto === sc.atto, `la revisione col nome: ${JSON.stringify(rev[0])}`);
+
+  passo = 'una forzatura validata';
+  const f = await r('POST', '/piano/forzature', { nodo: operativo.id, raggiungimento: 95, motivo: 'Il ritardo dipende da un fornitore esterno' });
+  await v('POST', `/piano/forzature/${f.id}/valida`);
+  const ragg = await a('GET', `/piano/alberi/${piano}/raggiungimento`);
+  verifica(ragg.nodi.find((n) => n.nodo === operativo.id)?.effettivo === 95, 'la forzatura vale');
+
+  passo = 'la relazione, la storia e il confronto';
+  const relazione = await a('GET', `/piano/alberi/${piano}/relazione`);
+  verifica(relazione.piano.nodi.length === letto.nodi.length + 1, `la relazione ha anche l'azione della variazione: ${relazione.piano.nodi.length}`);
+  const revisioni = await a('GET', `/piano/alberi/${piano}/revisioni`);
+  const confronto = await a('GET', `/piano/alberi/${piano}/confronto?da=${revisioni.at(-1).revisione}&a=${revisioni[0].revisione}`);
+  verifica(confronto.nodi.some((n) => n.titolo === sc.nuovaAzione && n.cambio === 'nato'), 'il confronto vede l\'azione nata');
+
+  console.log(`${sc.nome}: giro end-to-end verde in ${((Date.now() - t0) / 1000).toFixed(1)} s (${letto.nodi.length + 1} nodi, ${indicatori.length} indicatori, revisione ${approvata.revisione}); il piano: /piano/${piano}`);
+  return { piano, organigramma: org, esercizio: es };
+}
