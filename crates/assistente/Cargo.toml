@@ -1,0 +1,31 @@
+# L'assistente di EPM (R11): proposte di testo da un modello linguistico su un endpoint configurabile, dai dati che
+# l'utente vede (motivazioni, relazione, requisiti degli standard, domande), sempre da rivedere; il registro delle
+# richieste.
+[package]
+name = "ordito-assistente"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ordito-base.workspace = true
+ordito-dati.workspace = true
+ordito-albero.workspace = true
+ordito-ente.workspace = true
+ordito-piano.workspace = true
+ordito-rischi.workspace = true
+ordito-emissioni.workspace = true
+ordito-standard.workspace = true
+anyhow.workspace = true
+axum.workspace = true
+chrono.workspace = true
+reqwest.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+tracing.workspace = true
+utoipa.workspace = true
+utoipa-axum.workspace = true
+uuid.workspace = true
+
+[dev-dependencies]
+tokio.workspace = true

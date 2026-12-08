@@ -17,7 +17,7 @@ const comandi = ({ s }: Ctx, a: Actions, r: RigaConsuntivo) => {
 
 export default (c: Ctx, a: Actions) => {
   const { s, p } = c;
-  const errore = s.lettura.error.get() ?? s.comando.error.get();
+  const errore = s.lettura.error.get() ?? s.comando.error.get() ?? s.proposta.error.get();
   const n = s.conteggi.get();
   const respingendo = s.respingendo.get();
   return html`
@@ -47,6 +47,9 @@ export default (c: Ctx, a: Actions) => {
                 .value=${b?.consuntivo ?? numero(r.valore.consuntivo, d)} @input=${(e: Event) => a.bozza(r.chiave, 'consuntivo', (e.target as HTMLInputElement).value)} />
               <textarea rows="1" placeholder=${r.valore.fuoriTarget ? t('Fuori target: perché') : t('Motivazione')} aria-label=${`Motivazione ${r.indicatore.codice} ${r.valore.etichetta}`}
                 .value=${b?.motivazione ?? r.valore.motivazione ?? ''} @input=${(e: Event) => a.bozza(r.chiave, 'motivazione', (e.target as HTMLTextAreaElement).value)}></textarea>
+              ${s.puoAssistente.get() ? html`<button class="pulsante leggero suggerisci" ?disabled=${s.proposta.pending.get()}
+                aria-label=${`${t('Suggerisci la motivazione')} ${r.indicatore.codice} ${r.valore.etichetta}`} @click=${() => a.suggerisci(r)}>
+                ${s.proponendo.get() === r.chiave ? t('Scrivo…') : t('Suggerisci')}</button>` : nothing}
               ${r.valore.motivo ? html`<p class="motivo">${t('Respinto:')} ${r.valore.motivo}</p>` : nothing}</div></td>
             <td data-etichetta=${t('Scostamento')} class=${`cifra${r.valore.fuoriTarget ? ' fuori' : ''}`}>${numero(r.valore.scostamento, d)}</td>
             <td data-etichetta=${t('Stato')}><span class=${STATI[r.valore.stato].classe}>${traduci(STATI[r.valore.stato].etichetta)}</span></td>

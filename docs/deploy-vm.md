@@ -41,6 +41,14 @@ chown root:ordito /opt/ordito/epm.env && chmod 640 /opt/ordito/epm.env
 Da scrivere: `DATABASE_URL`, `ORDITO_SEGRETO` (`openssl rand -base64 48`: senza, i token non sopravvivono a un
 riavvio), `PORTA` (quella che era di Tomcat, se la prende) e, solo per il primo avvio, `ORDITO_ADMIN_PASSWORD`.
 
+L'assistente (R11) è spento finché non si scrivono `EPM_AI_URL` e `EPM_AI_MODELLO`. L'URL è quello completo
+dell'endpoint; `EPM_AI_PROTOCOLLO` è `chat` (le «chat completions» di un server compatibile, anche interno, come
+`http://127.0.0.1:11434/v1/chat/completions`) o `messages` (l'API Messages di Anthropic,
+`https://api.anthropic.com/v1/messages`, con `EPM_AI_CHIAVE` e un modello come `claude-opus-5-5`). Al modello vanno i
+dati che l'utente che chiede può leggere: l'endpoint si sceglie col cliente, e si decide chi ha il permesso
+`_assistente`. Nel registro (`/api/assistente/richieste`) restano chi, che cosa e quanto, non i testi. Se l'endpoint è
+fuori dalla VM, il firewall deve lasciarlo raggiungere.
+
 ## 3. SELinux
 
 Dove è in Enforcing (`getenforce`):

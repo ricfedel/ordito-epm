@@ -1,7 +1,7 @@
 // consuntivazione-piano.test.ts
 import { describe, it, expect, vi } from 'vitest';
 import { mount, testCtx } from 'nucleo/test';
-import { alberiApi, pianoApi, type IndicatoreDelPiano, type ValoreDelPeriodo } from '@gen/api';
+import { alberiApi, assistenteApi, pianoApi, type IndicatoreDelPiano, type ValoreDelPeriodo } from '@gen/api';
 import ConsuntivazionePiano, * as pagina from './consuntivazione-piano';
 
 vi.mock('@gen/api');
@@ -75,5 +75,18 @@ describe('consuntivazione-piano', () => {
     pagina.actions.apriRespingi(c, c.s.tutte.get()[0]!);
     pagina.actions.chiudiRespingi(c);
     expect(c.s.respingendo.get()).toBe(null);
+  });
+
+  it('l\'assistente acceso: «Suggerisci» mette la motivazione nella bozza della riga, senza salvarla', async () => {
+    leggi();
+    vi.mocked(assistenteApi.assistenteStato).mockResolvedValue({ acceso: true, modello: 'locale', puoi: true });
+    vi.mocked(assistenteApi.assistenteMotivazione).mockResolvedValue({ testo: 'Organico ridotto nel semestre.', modello: 'locale', troncato: false });
+    const c = testCtx(pagina, { albero: 'a1' });
+    await pagina.actions.carica(c);
+    const riga = c.s.righe.get()[1]!;
+    await pagina.actions.suggerisci(c, riga);
+    expect(assistenteApi.assistenteMotivazione).toHaveBeenCalledWith({ body: { indicatore: 'i1', periodo: 2, lingua: 'it' } });
+    expect(c.s.bozze.get()['i1:2']).toEqual({ motivazione: 'Organico ridotto nel semestre.' });
+    expect(pianoApi.pianoValoreScrivi).not.toHaveBeenCalled();
   });
 });

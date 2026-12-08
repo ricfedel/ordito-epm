@@ -4,8 +4,8 @@
 //! ogni avvio, e le sue regole: una fase chiusa ferma le scritture delle collezioni che apre. Gli alberi per esercizio
 //! (organigramma, piano) stanno in `ordito-albero`; gli indicatori e i valori in `ordito-piano`, le schede della
 //! valutazione individuale in `ordito-valutazione`, il registro dei rischi in `ordito-rischi`, l'inventario delle
-//! emissioni in `ordito-emissioni`, il raccordo con gli standard di rendicontazione in `ordito-standard`, con le loro
-//! tabelle e la loro API.
+//! emissioni in `ordito-emissioni`, il raccordo con gli standard di rendicontazione in `ordito-standard`, l'assistente
+//! (spento senza `EPM_AI_URL` e `EPM_AI_MODELLO`) in `ordito-assistente`, con le loro tabelle e la loro API.
 //!
 //! - `ordito-epm` avvia il server: l'API su `/api`, l'interfaccia di programmazione su tutto il resto;
 //! - `ordito-epm contratto` stampa il contratto OpenAPI;
@@ -48,7 +48,7 @@ struct Contratto;
 struct Interfaccia;
 
 fn rotte() -> OpenApiRouter<Stato> {
-    OpenApiRouter::with_openapi(Contratto::openapi()).merge(ordito_base::rotte()).merge(ordito_dati::rotte()).merge(ordito_albero::rotte()).merge(ordito_piano::rotte()).merge(ordito_valutazione::rotte()).merge(ordito_rischi::rotte()).merge(ordito_emissioni::rotte()).merge(ordito_standard::rotte())
+    OpenApiRouter::with_openapi(Contratto::openapi()).merge(ordito_base::rotte()).merge(ordito_dati::rotte()).merge(ordito_albero::rotte()).merge(ordito_piano::rotte()).merge(ordito_valutazione::rotte()).merge(ordito_rischi::rotte()).merge(ordito_emissioni::rotte()).merge(ordito_standard::rotte()).merge(ordito_assistente::rotte())
 }
 
 /// Il router completo: l'API e l'interfaccia.
@@ -110,9 +110,10 @@ pub const SCHEMA: &str = "epm";
 
 /// Le migrazioni di EPM dopo quelle della base: il motore dei dati, gli alberi (che citano i suoi elementi), il piano
 /// (che sta sui nodi), la valutazione individuale (che cita i nodi del piano), i rischi (sui nodi degli alberi), le
-/// emissioni (per esercizio, con le strutture sui nodi), gli standard (che citano gli indicatori).
+/// emissioni (per esercizio, con le strutture sui nodi), gli standard (che citano gli indicatori), il registro
+/// dell'assistente.
 pub fn migrazioni() -> Vec<Migrator> {
-    vec![ordito_dati::migrazioni(SCHEMA), ordito_albero::migrazioni(SCHEMA), ordito_piano::migrazioni(SCHEMA), ordito_valutazione::migrazioni(SCHEMA), ordito_rischi::migrazioni(SCHEMA), ordito_emissioni::migrazioni(SCHEMA), ordito_standard::migrazioni(SCHEMA)]
+    vec![ordito_dati::migrazioni(SCHEMA), ordito_albero::migrazioni(SCHEMA), ordito_piano::migrazioni(SCHEMA), ordito_valutazione::migrazioni(SCHEMA), ordito_rischi::migrazioni(SCHEMA), ordito_emissioni::migrazioni(SCHEMA), ordito_standard::migrazioni(SCHEMA), ordito_assistente::migrazioni(SCHEMA)]
 }
 
 /// Il contratto OpenAPI, come lo stampa `ordito-epm contratto`.
@@ -146,6 +147,13 @@ async fn main() -> anyhow::Result<()> {
     let db = avvio::connetti(SCHEMA, &migrazioni).await?;
     PrimoAvvio::da_ambiente(leggi_modello).prepara(&db, &avvio::cartella_file()).await?;
     let stato = con_le_regole(Stato::nuovo(db, avvio::base)?);
+    // R11: l'assistente, se l'ambiente dice l'endpoint.
+    let assistente = ordito_assistente::da_ambiente()?;
+    match &assistente {
+        Some(f) => tracing::info!(modello = f.modello(), "assistente acceso"),
+        None => tracing::info!("assistente spento: manca EPM_AI_URL o EPM_AI_MODELLO"),
+    }
+    ordito_assistente::configura(assistente);
     // Il modulo dell'ente prima di quelli del pacchetto, che possono dipenderne.
     ordito_dati::moduli::allinea(&stato, vec![ordito_ente::pacchetto()?]).await?;
     ordito_dati::moduli::allinea_dalla_cartella(&stato).await?;

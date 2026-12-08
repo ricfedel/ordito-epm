@@ -33,6 +33,7 @@ ordito-epm/
 ├── Cargo.toml          workspace; dipende da ordito-base e ordito-dati per path
 │                       (../AI/NUCLEO/ordito/crates/…), poi per git con un tag
 ├── crates/
+│   ├── assistente/     l'assistente su un endpoint configurabile (R11)
 │   ├── ente/           ente, esercizio, persone, profili, calendario
 │   ├── albero/         l'albero generico per esercizio (organigramma, piano, …)
 │   ├── piano/          indicatori, valori, consuntivi
@@ -112,6 +113,7 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
 | **R8** | Il registro dei rischi (§9): la matrice nel pacchetto (`rischi.json`), i rischi sui nodi degli alberi con la valutazione inerente e i riesami, le misure di trattamento, la mappa | `il_registro_dei_rischi` in `make test` e il rischio nei giri di `make prove-esempi` verdi; le pagine guardate in italiano e in inglese, desktop e telefono |
 | **R9** | La carbon footprint (§9): il catalogo delle fonti coi fattori per anno nel pacchetto (`emissioni.json`), i dati di attività per esercizio, l'inventario coi totali per scope, la chiusura, il riporto di un totale nel piano | `l_inventario_delle_emissioni` in `make test` e l'inventario nei giri di `make prove-esempi` verdi; la pagina guardata in italiano e in inglese, desktop e telefono |
 | **R10** | Gli standard di rendicontazione ESG (§9): i requisiti degli standard nel pacchetto (`standard.json`), le risposte per esercizio dagli indicatori, dall'inventario delle emissioni, in testo o omesse, l'approvazione, il prospetto di copertura | `il_prospetto_degli_standard` in `make test` e il prospetto nei giri di `make prove-esempi` verdi; la pagina guardata in italiano e in inglese, desktop e telefono |
+| **R11** | L'assistente (§9): un endpoint configurabile (nessun fornitore cablato), spento di default; proposte di motivazioni, bozza della relazione, testi dei requisiti, domande sull'esercizio, dai dati che l'utente vede; niente si scrive da solo; il registro delle richieste | `l_assistente` in `make test` col modello finto, la prova HTTP dei due protocolli su un endpoint locale; le pagine guardate con un endpoint finto, in italiano e in inglese, desktop e telefono |
 
 ## Stato
 
@@ -316,6 +318,25 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
   elimina. Ogni scrittura è un `Lavoro`. I pacchetti d'esempio hanno ciascuno uno standard **inventato e
   dimostrativo** (non il testo di standard reali: un cliente carica il suo). La pagina: `/standard`.
 
+- **R11 fatta** (8 dicembre 2026). Crate `assistente` (`ordito-assistente`, tabella `assistente_richiesta`).
+  Decisioni dell'8 dicembre 2026: **endpoint configurabile**, **i quattro compiti**, al modello **tutto ciò che
+  l'utente vede**, **spento di default**. **Il fornitore** viene dall'ambiente: `EPM_AI_URL` (completo),
+  `EPM_AI_MODELLO`, `EPM_AI_CHIAVE` (facoltativa), `EPM_AI_PROTOCOLLO` (`chat`, le chat completions dei server
+  compatibili anche interni; `messages`, l'API Messages di Anthropic con `x-api-key` e `anthropic-version`
+  `2026-10-21`), `EPM_AI_TIMEOUT_S`; senza URL o modello è spento (409, e le pagine non mostrano i comandi). Nel
+  codice nessun fornitore è cablato; il trait `Fornitore` ha l'`Endpoint` HTTP e il `Finto` delle prove. **I
+  compiti**: la motivazione di un consuntivo (`/api/assistente/motivazione`), la bozza della relazione di un albero
+  (`…/relazione`), il testo di un requisito (`…/requisito`), una domanda libera (`…/domanda`). **Il contesto** lo
+  costruisce il server con i permessi di chi chiede (il piano se legge alberi e piano, i titoli delle sole collezioni
+  che legge, le emissioni e i rischi se li legge; le schede di valutazione mai), fra `<contesto>` e `</contesto>`
+  come dati; oltre 120.000 caratteri si taglia e la risposta lo dice. **Niente si scrive da solo**: «Suggerisci» mette
+  la proposta nella bozza (motivazione, testo del requisito) o in una bozza da copiare (relazione), e si salva coi
+  comandi di sempre. **Chi**: `_assistente` (leggere), più le letture di ogni compito. **Il registro**: ogni richiesta
+  (chi, compito, riferimento, modello, caratteri, esito, durata), mai i testi; lo leggono gli amministratori nella
+  pagina `/assistente`, dove si fanno le domande. Il runbook e `epm.env.esempio` spiegano la configurazione. Nei
+  pacchetti d'esempio `_assistente` ai ruoli che organizzano il piano; nel giro, spento senza endpoint, una risposta
+  vera con un endpoint. Il prompt di sistema chiede di non inventare numeri e di dire che cosa manca.
+
 ## 8. Le prove che non si saltano
 
 1. Ogni scrittura del prodotto passa da un `Lavoro` e lascia la sua revisione.
@@ -329,5 +350,6 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
 
 ## 9. Fuori da questo piano
 
-L'assistente AI: modulo successivo, da progettare qui senza riprendere nulla dal codice di Perform+. La valutazione
-individuale è R7, i rischi R8, la carbon footprint R9, gli standard ESG R10.
+I moduli che il primo piano rimandava sono fatti: la valutazione individuale (R7), i rischi (R8), la carbon footprint
+(R9), gli standard ESG (R10), l'assistente (R11). I prossimi si progettano qui, senza riprendere nulla dal codice di
+Perform+.

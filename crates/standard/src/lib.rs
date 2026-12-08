@@ -432,6 +432,14 @@ pub async fn scrivi_catalogo_in(lavoro: &mut Lavoro<'_>, c: &CatalogoDegliStanda
     Ok(true)
 }
 
+/// Un requisito del catalogo con l'etichetta del suo standard, per chi lo mostra altrove (l'assistente).
+pub async fn requisito_del_catalogo(db: &mut PgConnection, standard: &str, requisito: &str) -> Esito<(String, RequisitoDelloStandard)> {
+    let c = catalogo(db).await?;
+    let s = c.standard(standard).ok_or_else(|| Errore::campo("standard", format!("Lo standard {standard} non c'è")))?;
+    let r = s.requisito(requisito).ok_or_else(|| Errore::campo("requisito", format!("Il requisito {requisito} non c'è in {standard}")))?;
+    Ok((s.etichetta.clone(), r.clone()))
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // La copertura
 // ---------------------------------------------------------------------------------------------------------------

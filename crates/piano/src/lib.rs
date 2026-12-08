@@ -413,6 +413,16 @@ pub(crate) async fn componi(db: &mut PgConnection, righe: Vec<RigaIndicatore>, v
         .collect())
 }
 
+/// Un indicatore coi suoi valori, per chi lo mostra altrove (l'assistente).
+pub async fn indicatore_del_piano(db: &mut PgConnection, id: Uuid) -> Esito<IndicatoreDelPiano> {
+    uno(db, id).await
+}
+
+/// Gli indicatori dei nodi di un albero coi loro valori, per chi li mostra altrove (l'assistente).
+pub async fn indicatori_dell_albero(db: &mut PgConnection, albero: Uuid) -> Esito<Vec<IndicatoreDelPiano>> {
+    indicatori(db, "n.albero = $1", albero).await
+}
+
 async fn uno(db: &mut PgConnection, id: Uuid) -> Esito<IndicatoreDelPiano> {
     indicatori(db, "i.id = $1", id).await?.pop().ok_or_else(|| Errore::NonTrovato("L'indicatore non c'è".into()))
 }

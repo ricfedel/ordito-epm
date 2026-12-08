@@ -10,7 +10,7 @@
 // la relazione, la storia e il confronto; con `scenario.valutazione`, la scheda del referente valutata e vista; con
 // `scenario.rischi`, un rischio del referente riesaminato, trattato e chiuso; con `scenario.emissioni`, l'inventario
 // dell'anno chiuso e il totale riportato nel piano; con `scenario.standard`, il prospetto di uno standard risposto e
-// approvato. Con
+// approvato; l'assistente, spento senza endpoint o con una risposta se c'è. Con
 // `scenario.inglese`, anche il modello e un obiettivo in inglese (le traduzioni seguono il calendario come i dati: si
 // scrivono a programmazione aperta).
 
@@ -262,6 +262,17 @@ export async function giro(sc) {
     verifica(riga(st.omesso).copertura === 'omesso', 'l\'omissione');
     for (const x of p.righe.filter((x) => x.risposta)) p = await v('POST', `/standard/risposte/${x.risposta.id}/approva`);
     verifica(p.conti.approvati === 4 && p.conti.coperti + p.conti.omessi >= 4, `i conti: ${JSON.stringify(p.conti)}`);
+  }
+
+  // R11: senza endpoint (come in `make prove-esempi`) l'assistente è spento e lo dice; con un endpoint, risponde.
+  passo = 'l\'assistente';
+  const assistente = await v('GET', '/assistente');
+  if (assistente.acceso) {
+    const risposta = await v('POST', '/assistente/domanda', { esercizio: es, domanda: 'Come va il piano?' });
+    verifica(risposta.testo && risposta.modello === assistente.modello, `la risposta: ${JSON.stringify(risposta)}`);
+  } else {
+    verifica(!assistente.puoi, `l'assistente: ${JSON.stringify(assistente)}`);
+    await v('POST', '/assistente/domanda', { esercizio: es, domanda: 'Come va il piano?' }, [409]);
   }
 
   console.log(`${sc.nome}: giro end-to-end verde in ${((Date.now() - t0) / 1000).toFixed(1)} s (${letto.nodi.length + 1} nodi, ${indicatori.length} indicatori, revisione ${approvata.revisione}); il piano: /piano/${piano}`);

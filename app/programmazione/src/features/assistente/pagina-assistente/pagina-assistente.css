@@ -1,0 +1,9 @@
+pagina-assistente { display: block; }
+pagina-assistente .pagina { --pagina-larghezza: 60rem; }
+pagina-assistente h2 { margin: 0; font-size: 1.15rem; }
+pagina-assistente .carta { display: grid; gap: 0.6rem; margin-bottom: 1rem; }
+pagina-assistente .carta p { margin: 0; }
+pagina-assistente .due { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 16rem)); }
+pagina-assistente textarea { width: 100%; }
+pagina-assistente .testo { white-space: pre-line; line-height: 1.55; overflow-wrap: anywhere; }
+pagina-assistente .nota { color: var(--testo-tenue); }

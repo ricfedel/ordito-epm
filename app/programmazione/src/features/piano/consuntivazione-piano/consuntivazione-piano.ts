@@ -3,7 +3,8 @@
 // validazione, i comandi del valore: proponi, valida, respingi (col motivo, in una finestra). Un filtro per stato.
 
 import { component, computed, prop, signal, task, type Bound, type Context, type Props } from 'nucleo';
-import { alberiApi, pianoApi } from '@gen/api';
+import { alberiApi, assistenteApi, pianoApi } from '@gen/api';
+import { assistente, linguaDellAssistente } from '../../assistente';
 import { conteggi, daTesto, righeConsuntivo, type RigaConsuntivo } from '../piano.model';
 import 'ordito-base-ui/condivisi/finestra-modale/finestra-modale';
 import view from './consuntivazione-piano.view';
@@ -34,6 +35,10 @@ export const state = (_: Props<typeof props>) => {
     comando: task((fare: () => Promise<unknown>) => fare()),
     respingendo: signal<RigaConsuntivo | null>(null),
     motivo: signal(''),
+    /** La motivazione proposta dall'assistente (R11), per la riga `proponendo`. */
+    proposta: task((q: { indicatore: string; periodo: number }) => assistenteApi.assistenteMotivazione({ body: { ...q, lingua: linguaDellAssistente() } })),
+    proponendo: signal<string | null>(null),
+    puoAssistente: computed(() => assistente.s.puoi.get()),
   };
 };
 export type State = ReturnType<typeof state>;
@@ -41,7 +46,15 @@ export type Ctx = Context<State, typeof props, typeof events>;
 
 export const actions = {
   carica({ s, p }: Ctx) {
+    void assistente.a.pronto();
     return s.lettura.run(p.albero.get());
+  },
+  /** La motivazione proposta dall'assistente finisce nella bozza della riga: si rivede e si salva come sempre. */
+  async suggerisci(c: Ctx, r: RigaConsuntivo) {
+    c.s.proponendo.set(r.chiave);
+    const esito = await c.s.proposta.run({ indicatore: r.indicatore.id, periodo: r.valore.periodo });
+    c.s.proponendo.set(null);
+    if (esito.ok) actions.bozza(c, r.chiave, 'motivazione', esito.data.testo);
   },
   filtra({ s }: Ctx, stato: string) {
     s.filtro.set(stato);

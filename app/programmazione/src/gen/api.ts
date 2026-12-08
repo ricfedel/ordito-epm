@@ -61,6 +61,7 @@ export type Cruscotto = components['schemas']['Cruscotto'];
 export type DatiSorgente = components['schemas']['DatiSorgente'];
 export type DatiWebhook = components['schemas']['DatiWebhook'];
 export type DatoDiAttivita = components['schemas']['DatoDiAttivita'];
+export type DomandaAllAssistente = components['schemas']['DomandaAllAssistente'];
 export type Duplicati = components['schemas']['Duplicati'];
 export type EffettiDelModulo = components['schemas']['EffettiDelModulo'];
 export type EffettiModifica = components['schemas']['EffettiModifica'];
@@ -154,6 +155,9 @@ export type Parametro = components['schemas']['Parametro'];
 export type ParteDelNodo = components['schemas']['ParteDelNodo'];
 export type ParteDellaScheda = components['schemas']['ParteDellaScheda'];
 export type ParteNelConto = components['schemas']['ParteNelConto'];
+export type PerUnRequisito = components['schemas']['PerUnRequisito'];
+export type PerUnaMotivazione = components['schemas']['PerUnaMotivazione'];
+export type PerUnaRelazione = components['schemas']['PerUnaRelazione'];
 export type Periodicita = components['schemas']['Periodicita'];
 export type Permesso = components['schemas']['Permesso'];
 export type Persona = components['schemas']['Persona'];
@@ -167,6 +171,7 @@ export type ProblemDetail = components['schemas']['ProblemDetail'];
 export type ProblemaDiRiga = components['schemas']['ProblemaDiRiga'];
 export type ProcessoDelModulo = components['schemas']['ProcessoDelModulo'];
 export type Progetto = components['schemas']['Progetto'];
+export type PropostaDellAssistente = components['schemas']['PropostaDellAssistente'];
 export type PropostaDiVariazione = components['schemas']['PropostaDiVariazione'];
 export type PropostaNellaVariazione = components['schemas']['PropostaNellaVariazione'];
 export type ProspettoDelloStandard = components['schemas']['ProspettoDelloStandard'];
@@ -184,6 +189,7 @@ export type RevisioneDelNodo = components['schemas']['RevisioneDelNodo'];
 export type RevisioneDelPiano = components['schemas']['RevisioneDelPiano'];
 export type RevisioneDiElemento = components['schemas']['RevisioneDiElemento'];
 export type RevisioneDiRisorsa = components['schemas']['RevisioneDiRisorsa'];
+export type RichiestaAllAssistente = components['schemas']['RichiestaAllAssistente'];
 export type RichiestaDiAssociazione = components['schemas']['RichiestaDiAssociazione'];
 export type RichiestaDiTransizione = components['schemas']['RichiestaDiTransizione'];
 export type RichiestaImportazione = components['schemas']['RichiestaImportazione'];
@@ -221,6 +227,7 @@ export type StatoCambiato = components['schemas']['StatoCambiato'];
 export type StatoDelFlusso = components['schemas']['StatoDelFlusso'];
 export type StatoDelRischio = components['schemas']['StatoDelRischio'];
 export type StatoDelValore = components['schemas']['StatoDelValore'];
+export type StatoDellAssistente = components['schemas']['StatoDellAssistente'];
 export type StatoDellInventario = components['schemas']['StatoDellInventario'];
 export type StatoDellaForzatura = components['schemas']['StatoDellaForzatura'];
 export type StatoDellaMisura = components['schemas']['StatoDellaMisura'];
@@ -341,6 +348,28 @@ export const sistemaApi = {
   /** Risponde se il server è su e il database risponde: per l'healthcheck dei contenitori. — GET /api/salute */
   salute: (params: Record<string, never> = {}, options?: RequestOptions) =>
     request<operations['salute']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/salute' }, options),
+};
+
+export const assistenteApi = {
+  /** Se l'assistente è acceso, e se chi chiede lo può usare. — GET /api/assistente */
+  assistenteStato: (params: Record<string, never> = {}, options?: RequestOptions) =>
+    request<operations['assistenteStato']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/assistente' }, options),
+  /** Risponde a una domanda sull'esercizio, coi dati che chi chiede vede. — POST /api/assistente/domanda */
+  assistenteDomanda: (params: { body: NonNullable<operations['assistenteDomanda']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['assistenteDomanda']['responses'][200]['content']['application/json']>({ method: 'POST', path: '/api/assistente/domanda', body: params.body }, options),
+  /** Propone la motivazione del consuntivo di un periodo: l'indicatore, il suo nodo e la sua storia di target e
+consuntivi. Niente si scrive: la proposta si rivede e si salva col valore. — POST /api/assistente/motivazione */
+  assistenteMotivazione: (params: { body: NonNullable<operations['assistenteMotivazione']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['assistenteMotivazione']['responses'][200]['content']['application/json']>({ method: 'POST', path: '/api/assistente/motivazione', body: params.body }, options),
+  /** Propone la bozza della relazione di un albero, dai raggiungimenti e dai valori. — POST /api/assistente/relazione */
+  assistenteRelazione: (params: { body: NonNullable<operations['assistenteRelazione']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['assistenteRelazione']['responses'][200]['content']['application/json']>({ method: 'POST', path: '/api/assistente/relazione', body: params.body }, options),
+  /** Propone il testo di un requisito di uno standard, dai dati dell'esercizio che chi chiede vede. — POST /api/assistente/requisito */
+  assistenteRequisito: (params: { body: NonNullable<operations['assistenteRequisito']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['assistenteRequisito']['responses'][200]['content']['application/json']>({ method: 'POST', path: '/api/assistente/requisito', body: params.body }, options),
+  /** Le ultime richieste al modello (gli amministratori): chi, che cosa, su che cosa, quanto, con quale esito. — GET /api/assistente/richieste */
+  assistenteRichieste: (params: Record<string, never> = {}, options?: RequestOptions) =>
+    request<operations['assistenteRichieste']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/assistente/richieste' }, options),
 };
 
 export const elementiApi = {

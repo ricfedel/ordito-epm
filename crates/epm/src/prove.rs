@@ -1572,3 +1572,95 @@ async fn il_prospetto_degli_standard(db: PgPool) {
     let righe: i64 = sqlx::query_scalar("select count(*) from base.storia where risorsa = 'standard_risposta'").fetch_one(&db).await.unwrap();
     assert!(righe >= 7, "una riga per scrittura: {righe}");
 }
+
+/// R11: l'assistente. Spento senza fornitore (409); acceso, i quattro compiti col modello finto, che rimanda la domanda
+/// e così mostra il contesto: la motivazione con l'indicatore e i suoi periodi, la relazione col piano, il requisito
+/// con le emissioni, la domanda coi rischi. Il contesto è quello che l'utente vede: chi non legge i rischi, le
+/// emissioni o le collezioni dei nodi non li manda al modello. Senza `_assistente` niente; un errore del modello è un
+/// 503; ogni richiesta resta nel registro, senza il testo.
+#[sqlx::test(migrations = false)]
+async fn l_assistente(db: PgPool) {
+    let (b, admin) = banco_col_piano(db.clone()).await;
+    let fai = |metodo: &'static str, percorso: String, corpo: Option<Value>| {
+        let (b, admin) = (&b, &admin);
+        async move { b.chiama(metodo, &percorso, Some(admin), corpo).await }
+    };
+    for (percorso, corpo) in [
+        ("/emissioni/catalogo", ordito_emissioni::catalogo_di_prova()),
+        ("/standard/catalogo", ordito_standard::catalogo_di_prova()),
+        ("/rischi/matrice", ordito_rischi::matrice_di_prova()),
+    ] {
+        assert_eq!(fai("PUT", percorso.into(), Some(corpo)).await.0, StatusCode::OK, "{percorso}");
+    }
+    let es = b.crea(&admin, "esercizi", json!({ "dati": { "anno": 2027 } })).await;
+    let (_, piano) = fai("POST", "/alberi".into(), Some(json!({ "tipo": "piano", "esercizio": es }))).await;
+    let piano = piano["id"].as_str().unwrap().to_owned();
+    let nodo = |c: &'static str, titolo: &'static str, padre: Option<String>| {
+        let (b, admin, fai, piano, es) = (&b, &admin, &fai, &piano, &es);
+        async move {
+            let e = b.crea(admin, c, json!({ "dati": { "titolo": titolo, "esercizio": es } })).await;
+            fai("POST", format!("/alberi/{piano}/nodi"), Some(json!({ "elemento": e, "padre": padre }))).await.1["id"].as_str().unwrap().to_owned()
+        }
+    };
+    let s = nodo("strategici", "Servizi più vicini", None).await;
+    let a1 = nodo("azioni", "Sportello unico", Some(s)).await;
+    let (_, i) = fai("POST", format!("/piano/nodi/{a1}/indicatori"), Some(json!({ "nome": "Pratiche chiuse nei tempi", "unita": "%", "andamento": "crescente", "periodicita": "annuale" }))).await;
+    let i = i["id"].as_str().unwrap().to_owned();
+    assert_eq!(fai("PUT", format!("/piano/indicatori/{i}/valori/1"), Some(json!({ "target": 90, "consuntivo": 80, "motivazione": "Da scrivere" }))).await.0, StatusCode::OK);
+    fai("POST", format!("/emissioni/inventari/{es}/dati"), Some(json!({ "fonte": "GAS", "quantita": 1000 }))).await;
+    fai("POST", "/rischi".into(), Some(json!({ "nodo": a1, "titolo": "Organico ridotto allo sportello", "probabilita": 3, "impatto": 3 }))).await;
+
+    // Spento: lo stato lo dice, i compiti rispondono 409.
+    ordito_assistente::configura(None);
+    let (_, st) = fai("GET", "/assistente".into(), None).await;
+    assert_eq!((st["acceso"].as_bool(), st["puoi"].as_bool()), (Some(false), Some(false)));
+    assert_eq!(fai("POST", "/assistente/domanda".into(), Some(json!({ "esercizio": es, "domanda": "Come va?" }))).await.0, StatusCode::CONFLICT);
+
+    // Acceso col modello finto.
+    ordito_assistente::configura(Some(std::sync::Arc::new(ordito_assistente::Finto)));
+    let (_, st) = fai("GET", "/assistente".into(), None).await;
+    assert_eq!((st["acceso"].as_bool(), st["modello"].as_str(), st["puoi"].as_bool()), (Some(true), Some("finto"), Some(true)));
+    let testo = |v: &Value| v["testo"].as_str().unwrap_or_default().to_owned();
+    let (stato, p) = fai("POST", "/assistente/motivazione".into(), Some(json!({ "indicatore": i, "periodo": 1 }))).await;
+    assert_eq!(stato, StatusCode::OK, "{p}");
+    let t = testo(&p);
+    for atteso in ["PROPOSTA", "Servizi più vicini › 001.001 Sportello unico", "«Pratiche chiuse nei tempi»", "target 90, consuntivo 80", "fuori target", "«Da scrivere»"] {
+        assert!(t.contains(atteso), "manca «{atteso}»: {t}");
+    }
+    assert_eq!((p["modello"].as_str(), p["troncato"].as_bool()), (Some("finto"), Some(false)));
+    assert_eq!(fai("POST", "/assistente/motivazione".into(), Some(json!({ "indicatore": i, "periodo": 2 }))).await.0, StatusCode::BAD_REQUEST);
+    let t = testo(&fai("POST", "/assistente/relazione".into(), Some(json!({ "albero": piano }))).await.1);
+    assert!(t.contains("Piano della performance") && t.contains("001.001 Sportello unico") && t.contains("raggiungimento 88.9%"), "{t}");
+    let t = testo(&fai("POST", "/assistente/requisito".into(), Some(json!({ "esercizio": es, "standard": "PROVA", "requisito": "P-1" }))).await.1);
+    assert!(t.contains("P-1 «Emissioni di gas serra»") && t.contains("Totale 2 t CO2e") && t.contains("inventario aperto"), "{t}");
+    let (stato, p) = fai("POST", "/assistente/domanda".into(), Some(json!({ "esercizio": es, "domanda": "Quali rischi sono aperti?", "lingua": "en" }))).await;
+    let t = testo(&p);
+    assert!(stato == StatusCode::OK && t.contains("## Rischi") && t.contains("R-001 «Organico ridotto allo sportello»: Alto (9), aperto") && t.contains("Quali rischi sono aperti?"), "{t}");
+    assert_eq!(fai("POST", "/assistente/domanda".into(), Some(json!({ "esercizio": es, "domanda": "  " }))).await.0, StatusCode::BAD_REQUEST);
+
+    // Il contesto di chi vede meno: Anna col solo assistente, gli alberi e il piano.
+    let anna = b.entra("anna").await;
+    assert_eq!(b.chiama("POST", "/assistente/domanda", Some(&anna), Some(json!({ "esercizio": es, "domanda": "x" }))).await.0, StatusCode::FORBIDDEN, "senza `_assistente`");
+    let ruolo = json!({ "nome": "programmatore", "etichetta": "Programmatore", "permessi": [
+        { "collezione": "_assistente", "leggere": true }, { "collezione": "_alberi", "leggere": true }, { "collezione": "_piano", "leggere": true } ] });
+    let (stato, e) = fai("PUT", "/ruoli/programmatore".into(), Some(ruolo)).await;
+    assert!(stato.is_success(), "{e}");
+    let anna = b.entra("anna").await;
+    let (stato, p) = b.chiama("POST", "/assistente/domanda", Some(&anna), Some(json!({ "esercizio": es, "domanda": "Come va?" }))).await;
+    let t = testo(&p);
+    assert_eq!(stato, StatusCode::OK, "{p}");
+    assert!(t.contains("«Pratiche chiuse nei tempi»") && t.contains("(titolo non visibile)"), "il piano sì, i titoli delle collezioni che non legge no: {t}");
+    assert!(!t.contains("Rischi") && !t.contains("Emissioni") && !t.contains("Sportello unico"), "niente rischi, emissioni, titoli: {t}");
+    assert_eq!(b.chiama("POST", "/assistente/requisito", Some(&anna), Some(json!({ "esercizio": es, "standard": "PROVA", "requisito": "P-1" }))).await.0, StatusCode::FORBIDDEN, "senza `_standard`");
+
+    // Un errore del modello è un 503; il registro tiene ogni richiesta, senza il testo; lo leggono gli amministratori.
+    assert_eq!(fai("POST", "/assistente/domanda".into(), Some(json!({ "esercizio": es, "domanda": "ERRORE-FINTO" }))).await.0, StatusCode::SERVICE_UNAVAILABLE);
+    let (stato, rr) = fai("GET", "/assistente/richieste".into(), None).await;
+    assert_eq!(stato, StatusCode::OK, "{rr}");
+    let compiti: Vec<(&str, &str)> = rr.as_array().unwrap().iter().map(|r| (r["compito"].as_str().unwrap(), r["esito"].as_str().unwrap())).collect();
+    assert_eq!(compiti[0], ("domanda", "errore"), "{rr}");
+    assert!(compiti.contains(&("motivazione", "ok")) && compiti.contains(&("relazione", "ok")) && compiti.contains(&("requisito", "ok")), "{rr}");
+    assert!(!rr.to_string().contains("Pratiche chiuse"), "il registro non tiene il testo");
+    assert_eq!(b.chiama("GET", "/assistente/richieste", Some(&anna), None).await.0, StatusCode::FORBIDDEN);
+    ordito_assistente::configura(None);
+}

@@ -13,3 +13,4 @@ consuntivazione-piano .comandi-riga { display: flex; flex-wrap: wrap; gap: 0.35r
 @media (max-width: 48rem) {
   consuntivazione-piano .cifra { text-align: left; }
 }
+consuntivazione-piano .suggerisci { justify-self: start; }

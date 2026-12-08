@@ -4,7 +4,8 @@
 // delle emissioni, un testo, l'omissione col motivo); chi approva approva; una risposta si toglie.
 
 import { component, computed, signal, task, type Bound, type Context } from 'nucleo';
-import { alberiApi, elementiApi, pianoApi, standardApi, type ProspettoDelloStandard, type RigaDelProspetto } from '@gen/api';
+import { alberiApi, assistenteApi, elementiApi, pianoApi, standardApi, type ProspettoDelloStandard, type RigaDelProspetto } from '@gen/api';
+import { assistente, linguaDellAssistente } from '../../assistente';
 import { conLinguaDeiDati } from '../../piano';
 import { bozzaPer, rispostaDaSalvare, type RispostaInBozza } from '../standard.model';
 import view from './prospetto-standard.view';
@@ -42,6 +43,9 @@ export const state = () => {
     bozza: signal<RispostaInBozza | null>(null),
     avviso: signal<string | null>(null),
     comando: task((fare: () => Promise<ProspettoDelloStandard>) => fare()),
+    /** Il testo proposto dall'assistente (R11) per il requisito aperto. */
+    proposta: task((q: { esercizio: string; standard: string; requisito: string }) => assistenteApi.assistenteRequisito({ body: { ...q, lingua: linguaDellAssistente() } })),
+    puoAssistente: computed(() => assistente.s.puoi.get()),
     catalogo: computed(() => lettura.data.get()?.catalogo.standard ?? []),
     esercizi: computed(() => lettura.data.get()?.esercizi ?? []),
   };
@@ -51,6 +55,7 @@ export type Ctx = Context<State, typeof props, typeof events>;
 
 export const actions = {
   async carica(c: Ctx) {
+    void assistente.a.pronto();
     const esito = await c.s.lettura.run();
     if (!esito.ok) return;
     if (!c.s.standard.get() && esito.data.catalogo.standard[0]) c.s.standard.set(esito.data.catalogo.standard[0].codice);
@@ -79,6 +84,13 @@ export const actions = {
   campo({ s }: Ctx, campo: keyof RispostaInBozza, valore: string) {
     const b = s.bozza.get();
     if (b) s.bozza.set({ ...b, [campo]: valore } as RispostaInBozza);
+  },
+  /** Il testo proposto dall'assistente finisce nella bozza: si rivede e si salva come sempre. */
+  async suggerisci(c: Ctx) {
+    const requisito = c.s.aperto.get();
+    if (!requisito) return;
+    const esito = await c.s.proposta.run({ esercizio: c.s.esercizio.get(), standard: c.s.standard.get(), requisito });
+    if (esito.ok) actions.campo(c, 'testo', esito.data.testo);
   },
   /** Un comando: se riesce, il prospetto si rilegge. */
   async esegui(c: Ctx, fare: () => Promise<ProspettoDelloStandard>) {

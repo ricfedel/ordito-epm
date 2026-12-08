@@ -40,7 +40,11 @@ const editor = ({ s }: Ctx, a: Actions, r: RigaDelProspetto) => {
         ${(Object.keys(MISURE) as MisuraDelleEmissioni[]).map((m) => html`<option value=${m} ?selected=${m === b.misura}>${traduci(MISURE[m])}</option>`)}
       </select></div>` : nothing}
     ${b.fonte === 'testo' || b.fonte === 'omesso' ? html`<div class="campo"><label for="risposta-testo">${b.fonte === 'omesso' ? t('Motivo dell\'omissione') : t('Testo')}</label>
-      <textarea id="risposta-testo" rows="3" .value=${b.testo} @input=${(e: Event) => a.campo('testo', valore(e))}></textarea></div>` : nothing}
+      <textarea id="risposta-testo" rows=${b.fonte === 'testo' ? 6 : 3} .value=${b.testo} @input=${(e: Event) => a.campo('testo', valore(e))}></textarea></div>` : nothing}
+    ${b.fonte === 'testo' && s.puoAssistente.get() ? html`<div class="comandi"><button class="pulsante" ?disabled=${s.proposta.pending.get()} @click=${() => a.suggerisci()}>
+      ${s.proposta.pending.get() ? t('Scrivo…') : t('Suggerisci con l\'assistente')}</button>
+      ${s.proposta.data.get() ? html`<span class="nota">${t('Proposta del modello {modello}: da verificare.', { modello: s.proposta.data.get()!.modello })}</span>` : nothing}</div>` : nothing}
+    ${s.proposta.error.get() ? html`<p class="avviso errore" role="alert">${messaggio(s.proposta.error.get())}</p>` : nothing}
     ${s.avviso.get() ? html`<p class="avviso errore" role="alert">${s.avviso.get()}</p>` : nothing}
     <div class="comandi"><button class="pulsante primario" ?disabled=${s.comando.pending.get()} @click=${() => a.salva()}>${t('Salva la risposta')}</button>
       <button class="pulsante" @click=${() => a.chiudi()}>${t('Annulla')}</button></div>

@@ -901,6 +901,349 @@
         }
       }
     },
+    "/api/assistente": {
+      "get": {
+        "tags": [
+          "assistente"
+        ],
+        "summary": "Se l'assistente è acceso, e se chi chiede lo può usare.",
+        "operationId": "assistenteStato",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StatoDellAssistente"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistente/domanda": {
+      "post": {
+        "tags": [
+          "assistente"
+        ],
+        "summary": "Risponde a una domanda sull'esercizio, coi dati che chi chiede vede.",
+        "operationId": "assistenteDomanda",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DomandaAllAssistente"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropostaDellAssistente"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistente/motivazione": {
+      "post": {
+        "tags": [
+          "assistente"
+        ],
+        "summary": "Propone la motivazione del consuntivo di un periodo: l'indicatore, il suo nodo e la sua storia di target e\nconsuntivi. Niente si scrive: la proposta si rivede e si salva col valore.",
+        "operationId": "assistenteMotivazione",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerUnaMotivazione"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropostaDellAssistente"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistente/relazione": {
+      "post": {
+        "tags": [
+          "assistente"
+        ],
+        "summary": "Propone la bozza della relazione di un albero, dai raggiungimenti e dai valori.",
+        "operationId": "assistenteRelazione",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerUnaRelazione"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropostaDellAssistente"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistente/requisito": {
+      "post": {
+        "tags": [
+          "assistente"
+        ],
+        "summary": "Propone il testo di un requisito di uno standard, dai dati dell'esercizio che chi chiede vede.",
+        "operationId": "assistenteRequisito",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PerUnRequisito"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropostaDellAssistente"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/assistente/richieste": {
+      "get": {
+        "tags": [
+          "assistente"
+        ],
+        "summary": "Le ultime richieste al modello (gli amministratori): chi, che cosa, su che cosa, quanto, con quale esito.",
+        "operationId": "assistenteRichieste",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RichiestaAllAssistente"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/collezioni/{collezione}/aggregati": {
       "get": {
         "tags": [
@@ -12365,6 +12708,29 @@
           }
         }
       },
+      "DomandaAllAssistente": {
+        "type": "object",
+        "required": [
+          "esercizio",
+          "domanda"
+        ],
+        "properties": {
+          "domanda": {
+            "type": "string"
+          },
+          "esercizio": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lingua": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "Duplicati": {
         "type": "string",
         "description": "Che fare di una riga il cui elemento c'è già.",
@@ -15863,6 +16229,77 @@
           }
         }
       },
+      "PerUnRequisito": {
+        "type": "object",
+        "required": [
+          "esercizio",
+          "standard",
+          "requisito"
+        ],
+        "properties": {
+          "esercizio": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lingua": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "requisito": {
+            "type": "string"
+          },
+          "standard": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PerUnaMotivazione": {
+        "type": "object",
+        "required": [
+          "indicatore",
+          "periodo"
+        ],
+        "properties": {
+          "indicatore": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lingua": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "La lingua della risposta (quella dell'interfaccia)."
+          },
+          "periodo": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
+      "PerUnaRelazione": {
+        "type": "object",
+        "required": [
+          "albero"
+        ],
+        "properties": {
+          "albero": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lingua": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "Periodicita": {
         "type": "string",
         "enum": [
@@ -16175,6 +16612,27 @@
           }
         },
         "additionalProperties": false
+      },
+      "PropostaDellAssistente": {
+        "type": "object",
+        "description": "Una proposta, da rivedere.",
+        "required": [
+          "testo",
+          "modello",
+          "troncato"
+        ],
+        "properties": {
+          "modello": {
+            "type": "string"
+          },
+          "testo": {
+            "type": "string"
+          },
+          "troncato": {
+            "type": "boolean",
+            "description": "Il contesto era troppo lungo ed è stato tagliato."
+          }
+        }
       },
       "PropostaDiVariazione": {
         "type": "object",
@@ -16870,6 +17328,60 @@
           },
           "risorsa": {
             "type": "string"
+          }
+        }
+      },
+      "RichiestaAllAssistente": {
+        "type": "object",
+        "required": [
+          "id",
+          "quando",
+          "compito",
+          "riferimento",
+          "modello",
+          "caratteri",
+          "esito",
+          "durataMs"
+        ],
+        "properties": {
+          "caratteri": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "compito": {
+            "type": "string"
+          },
+          "durataMs": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "errore": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "esito": {
+            "type": "string"
+          },
+          "id": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "modello": {
+            "type": "string"
+          },
+          "quando": {
+            "type": "string"
+          },
+          "riferimento": {
+            "type": "object"
+          },
+          "utente": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         }
       },
@@ -18233,6 +18745,29 @@
           "validato",
           "respinto"
         ]
+      },
+      "StatoDellAssistente": {
+        "type": "object",
+        "description": "L'assistente com'è per chi chiede.",
+        "required": [
+          "acceso",
+          "puoi"
+        ],
+        "properties": {
+          "acceso": {
+            "type": "boolean"
+          },
+          "modello": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "puoi": {
+            "type": "boolean",
+            "description": "Acceso e chi chiede ha `_assistente`."
+          }
+        }
       },
       "StatoDellInventario": {
         "type": "string",

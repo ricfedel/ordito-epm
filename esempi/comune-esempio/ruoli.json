@@ -103,6 +103,10 @@
         "leggere": true,
         "modificare": true,
         "promuovere": true
+      },
+      {
+        "collezione": "_assistente",
+        "leggere": true
       }
     ]
   },
@@ -195,6 +199,10 @@
         "collezione": "_standard",
         "leggere": true,
         "modificare": true
+      },
+      {
+        "collezione": "_assistente",
+        "leggere": true
       }
     ]
   },

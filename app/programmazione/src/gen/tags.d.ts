@@ -60,6 +60,7 @@ declare global {
     'lingue-modello': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/dati-ui/src/modello/lingue-modello/lingue-modello').props>;
     'nuovo-nodo': import('nucleo').ElementOf<typeof import('../features/piano/nuovo-nodo/nuovo-nodo').props>;
     'pagina-accesso': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/base-ui/src/app/pagina-accesso/pagina-accesso').props>;
+    'pagina-assistente': import('nucleo').ElementOf<typeof import('../features/assistente/pagina-assistente/pagina-assistente').props>;
     'pagina-cruscotto': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/dati-ui/src/cruscotti/pagina-cruscotto/pagina-cruscotto').props>;
     'pagina-non-trovata': import('nucleo').ElementOf<typeof import('../app/pagina-non-trovata/pagina-non-trovata').props>;
     'pagina-profilo': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/base-ui/src/app/pagina-profilo/pagina-profilo').props>;

@@ -4,7 +4,8 @@
 // valida i valori la valida o la respinge col motivo.
 
 import { component, computed, prop, signal, task, type Bound, type Context, type Props } from 'nucleo';
-import { pianoApi, type ForzaturaDelPiano } from '@gen/api';
+import { assistenteApi, pianoApi, type ForzaturaDelPiano } from '@gen/api';
+import { assistente, linguaDellAssistente } from '../../assistente';
 import 'ordito-base-ui/condivisi/finestra-modale/finestra-modale';
 import { daTesto } from '../piano.model';
 import view from './relazione-piano.view';
@@ -31,6 +32,10 @@ export const state = (_: Props<typeof props>) => {
     motivo: signal(''),
     respingendo: signal<ForzaturaDelPiano | null>(null),
     rifiuto: signal(''),
+    /** La bozza della relazione proposta dall'assistente (R11): si rivede e si copia dove serve. */
+    bozza: task((albero: string) => assistenteApi.assistenteRelazione({ body: { albero, lingua: linguaDellAssistente() } })),
+    testoBozza: signal(''),
+    puoAssistente: computed(() => assistente.s.puoi.get()),
   };
 };
 export type State = ReturnType<typeof state>;
@@ -38,7 +43,15 @@ export type Ctx = Context<State, typeof props, typeof events>;
 
 export const actions = {
   carica({ s, p }: Ctx) {
+    void assistente.a.pronto();
     return s.lettura.run(p.albero.get());
+  },
+  async suggerisciBozza({ s, p }: Ctx) {
+    const esito = await s.bozza.run(p.albero.get());
+    if (esito.ok) s.testoBozza.set(esito.data.testo);
+  },
+  scriviBozza({ s }: Ctx, testo: string) {
+    s.testoBozza.set(testo);
   },
   async esegui(c: Ctx, fare: () => Promise<unknown>) {
     const esito = await c.s.comando.run(fare);

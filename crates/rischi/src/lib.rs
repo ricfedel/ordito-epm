@@ -1096,6 +1096,40 @@ async fn modifica_misura(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uu
     leggi_rischio(&stato, &chi, rischio, None).await.map(Json)
 }
 
+/// Un rischio in sintesi, per chi lo mostra altrove (l'assistente): codice, titolo, nodo, stato, livello attuale.
+#[derive(Debug, Clone)]
+pub struct RischioInSintesi {
+    pub codice: String,
+    pub titolo: String,
+    pub nodo: Uuid,
+    pub aperto: bool,
+    pub livello: String,
+    pub punteggio: i32,
+}
+
+/// I rischi di un esercizio in sintesi, in ordine di codice; senza matrice, nessuno.
+pub async fn sintesi_dell_esercizio(db: &mut PgConnection, esercizio: Uuid) -> Esito<Vec<RischioInSintesi>> {
+    let d: Option<Value> = sqlx::query_scalar("select definizione from rischi_matrice where chiave = '*'").fetch_optional(&mut *db).await?;
+    let Some(d) = d else { return Ok(Vec::new()) };
+    let m: MatriceDeiRischi = serde_json::from_value(d).map_err(|e| Errore::Interno(e.into()))?;
+    type Riga = (i32, String, Uuid, String, i32, i32, Option<i32>, Option<i32>);
+    let righe: Vec<Riga> = sqlx::query_as(
+        "select numero, titolo, nodo, stato, probabilita, impatto, probabilita_residua, impatto_residuo from rischio where esercizio = $1 order by numero",
+    )
+    .bind(esercizio)
+    .fetch_all(&mut *db)
+    .await?;
+    Ok(righe
+        .into_iter()
+        .map(|(n, titolo, nodo, stato, p, i, pr, ir)| {
+            let (p, i) = pr.zip(ir).unwrap_or((p, i));
+            let v = m.valuta(p, i);
+            let livello = m.soglie.iter().find(|s| s.nome == v.livello).map_or(v.livello.clone(), |s| s.etichetta.clone());
+            RischioInSintesi { codice: codice(n), titolo, nodo, aperto: stato == "aperto", livello, punteggio: v.punteggio }
+        })
+        .collect())
+}
+
 // ---------------------------------------------------------------------------------------------------------------
 // La mappa
 // ---------------------------------------------------------------------------------------------------------------

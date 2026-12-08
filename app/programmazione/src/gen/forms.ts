@@ -504,6 +504,14 @@ export const schema = {
       'struttura': { type: 'string' },
     },
   } as FormSchema<T.DatoDiAttivita>,
+  'DomandaAllAssistente': {
+    name: 'DomandaAllAssistente',
+    fields: {
+      'domanda': { type: 'string', required: true },
+      'esercizio': { type: 'string', required: true },
+      'lingua': { type: 'string' },
+    },
+  } as FormSchema<T.DomandaAllAssistente>,
   'EffettiDelModulo': {
     name: 'EffettiDelModulo',
     fields: {
@@ -1377,6 +1385,30 @@ export const schema = {
       'tipo': { type: 'object', required: true },
     },
   } as FormSchema<T.ParteNelConto>,
+  'PerUnRequisito': {
+    name: 'PerUnRequisito',
+    fields: {
+      'esercizio': { type: 'string', required: true },
+      'lingua': { type: 'string' },
+      'requisito': { type: 'string', required: true },
+      'standard': { type: 'string', required: true },
+    },
+  } as FormSchema<T.PerUnRequisito>,
+  'PerUnaMotivazione': {
+    name: 'PerUnaMotivazione',
+    fields: {
+      'indicatore': { type: 'string', required: true },
+      'lingua': { type: 'string' },
+      'periodo': { type: 'integer', required: true },
+    },
+  } as FormSchema<T.PerUnaMotivazione>,
+  'PerUnaRelazione': {
+    name: 'PerUnaRelazione',
+    fields: {
+      'albero': { type: 'string', required: true },
+      'lingua': { type: 'string' },
+    },
+  } as FormSchema<T.PerUnaRelazione>,
   'Permesso': {
     name: 'Permesso',
     fields: {
@@ -1479,6 +1511,14 @@ export const schema = {
       'nome': { type: 'string', required: true },
     },
   } as FormSchema<T.Progetto>,
+  'PropostaDellAssistente': {
+    name: 'PropostaDellAssistente',
+    fields: {
+      'modello': { type: 'string', required: true },
+      'testo': { type: 'string', required: true },
+      'troncato': { type: 'boolean', required: true },
+    },
+  } as FormSchema<T.PropostaDellAssistente>,
   'PropostaDiVariazione': {
     name: 'PropostaDiVariazione',
     fields: {
@@ -1648,6 +1688,21 @@ export const schema = {
       'risorsa': { type: 'string', required: true },
     },
   } as FormSchema<T.RevisioneDiRisorsa>,
+  'RichiestaAllAssistente': {
+    name: 'RichiestaAllAssistente',
+    fields: {
+      'caratteri': { type: 'integer', required: true },
+      'compito': { type: 'string', required: true },
+      'durataMs': { type: 'integer', required: true },
+      'errore': { type: 'string' },
+      'esito': { type: 'string', required: true },
+      'id': { type: 'integer', required: true },
+      'modello': { type: 'string', required: true },
+      'quando': { type: 'string', required: true },
+      'riferimento': { type: 'object', required: true },
+      'utente': { type: 'string' },
+    },
+  } as FormSchema<T.RichiestaAllAssistente>,
   'RichiestaDiAssociazione': {
     name: 'RichiestaDiAssociazione',
     fields: {
@@ -2007,6 +2062,14 @@ export const schema = {
       'pubblico': { type: 'boolean' },
     },
   } as FormSchema<T.StatoDelFlusso>,
+  'StatoDellAssistente': {
+    name: 'StatoDellAssistente',
+    fields: {
+      'acceso': { type: 'boolean', required: true },
+      'modello': { type: 'string' },
+      'puoi': { type: 'boolean', required: true },
+    },
+  } as FormSchema<T.StatoDellAssistente>,
   'StoriaDelNodo': {
     name: 'StoriaDelNodo',
     fields: {

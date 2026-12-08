@@ -14,3 +14,7 @@ relazione-piano .tabella { margin-top: 0.75rem; }
 @media (max-width: 48rem) {
   relazione-piano .nodi > li { margin-left: 0; }
 }
+relazione-piano .bozza { display: grid; gap: 0.6rem; margin-bottom: 1rem; }
+relazione-piano .bozza h2 { margin: 0; font-size: 1.15rem; }
+relazione-piano .bozza textarea { width: 100%; line-height: 1.5; }
+relazione-piano .bozza p { margin: 0; }

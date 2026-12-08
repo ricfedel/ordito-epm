@@ -324,6 +324,111 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/assistente": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Se l'assistente è acceso, e se chi chiede lo può usare. */
+        get: operations["assistenteStato"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistente/domanda": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Risponde a una domanda sull'esercizio, coi dati che chi chiede vede. */
+        post: operations["assistenteDomanda"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistente/motivazione": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Propone la motivazione del consuntivo di un periodo: l'indicatore, il suo nodo e la sua storia di target e
+         *     consuntivi. Niente si scrive: la proposta si rivede e si salva col valore.
+         */
+        post: operations["assistenteMotivazione"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistente/relazione": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propone la bozza della relazione di un albero, dai raggiungimenti e dai valori. */
+        post: operations["assistenteRelazione"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistente/requisito": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propone il testo di un requisito di uno standard, dai dati dell'esercizio che chi chiede vede. */
+        post: operations["assistenteRequisito"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assistente/richieste": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Le ultime richieste al modello (gli amministratori): chi, che cosa, su che cosa, quanto, con quale esito. */
+        get: operations["assistenteRichieste"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/collezioni/{collezione}/aggregati": {
         parameters: {
             query?: never;
@@ -3441,6 +3546,12 @@ export interface components {
             /** Format: uuid */
             struttura?: string | null;
         };
+        DomandaAllAssistente: {
+            domanda: string;
+            /** Format: uuid */
+            esercizio: string;
+            lingua?: string | null;
+        };
         /**
          * @description Che fare di una riga il cui elemento c'è già.
          * @enum {string}
@@ -4531,6 +4642,26 @@ export interface components {
             punteggio?: number | null;
             tipo: components["schemas"]["TipoDiParte"];
         };
+        PerUnRequisito: {
+            /** Format: uuid */
+            esercizio: string;
+            lingua?: string | null;
+            requisito: string;
+            standard: string;
+        };
+        PerUnaMotivazione: {
+            /** Format: uuid */
+            indicatore: string;
+            /** @description La lingua della risposta (quella dell'interfaccia). */
+            lingua?: string | null;
+            /** Format: int32 */
+            periodo: number;
+        };
+        PerUnaRelazione: {
+            /** Format: uuid */
+            albero: string;
+            lingua?: string | null;
+        };
         /** @enum {string} */
         Periodicita: "annuale" | "semestrale" | "trimestrale" | "mensile";
         Permesso: {
@@ -4638,6 +4769,13 @@ export interface components {
         Progetto: {
             etichetta: string;
             nome: string;
+        };
+        /** @description Una proposta, da rivedere. */
+        PropostaDellAssistente: {
+            modello: string;
+            testo: string;
+            /** @description Il contesto era troppo lungo ed è stato tagliato. */
+            troncato: boolean;
         };
         /**
          * @description Una proposta di una variazione. `bersaglio` e `padre` possono nominare l'id di una proposta che viene prima, al
@@ -4848,6 +4986,21 @@ export interface components {
             /** Format: int64 */
             revisione: number;
             risorsa: string;
+        };
+        RichiestaAllAssistente: {
+            /** Format: int32 */
+            caratteri: number;
+            compito: string;
+            /** Format: int32 */
+            durataMs: number;
+            errore?: string | null;
+            esito: string;
+            /** Format: int64 */
+            id: number;
+            modello: string;
+            quando: string;
+            riferimento: Record<string, never>;
+            utente?: string | null;
         };
         RichiestaDiAssociazione: {
             passaggio: string;
@@ -5256,6 +5409,13 @@ export interface components {
         StatoDelRischio: "aperto" | "chiuso";
         /** @enum {string} */
         StatoDelValore: "in_lavorazione" | "proposto" | "validato" | "respinto";
+        /** @description L'assistente com'è per chi chiede. */
+        StatoDellAssistente: {
+            acceso: boolean;
+            modello?: string | null;
+            /** @description Acceso e chi chiede ha `_assistente`. */
+            puoi: boolean;
+        };
         /** @enum {string} */
         StatoDellInventario: "aperto" | "chiuso";
         /** @enum {string} */
@@ -6373,6 +6533,296 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    assistenteStato: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StatoDellAssistente"];
+                };
+            };
+        };
+    };
+    assistenteDomanda: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DomandaAllAssistente"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PropostaDellAssistente"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    assistenteMotivazione: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PerUnaMotivazione"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PropostaDellAssistente"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    assistenteRelazione: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PerUnaRelazione"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PropostaDellAssistente"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    assistenteRequisito: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PerUnRequisito"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PropostaDellAssistente"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    assistenteRichieste: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RichiestaAllAssistente"][];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
             };
         };
     };

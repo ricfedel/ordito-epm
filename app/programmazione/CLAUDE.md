@@ -26,5 +26,9 @@ Qui va solo ciò che è di questa app: il dominio, le rotte principali, il backe
   chiusura, riporto nel piano). Le API: `emissioniApi`; le funzioni pure in `emissioni.model.ts`.
 - `/standard` (R10, `src/features/standard/`): il prospetto di copertura di uno standard in un esercizio (risposte,
   approvazione). Le API: `standardApi`; le funzioni pure in `standard.model.ts`.
+- `/assistente` (R11, `src/features/assistente/`): le domande all'assistente e il registro per gli amministratori.
+  Lo store `assistente` (da `features/assistente/index.ts`) dice se mostrare i comandi «Suggerisci» nelle pagine
+  della consuntivazione, della relazione e del prospetto degli standard. Senza `EPM_AI_URL` e `EPM_AI_MODELLO` sul
+  server l'assistente è spento.
 - Un piano da guardare: il server avviato con `EPM_PACCHETTO=esempi/comune-esempio` su un database vuoto, poi
   `EPM_PASSWORD=… node esempi/comune-esempio/prove/giro.mjs` dalla radice (stampa l'indirizzo del piano).
