@@ -67,6 +67,7 @@ declare global {
     'panoramica-contenuti': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/dati-ui/src/contenuti/panoramica-contenuti/panoramica-contenuti').props>;
     'programmazione-piano': import('nucleo').ElementOf<typeof import('../features/piano/programmazione-piano/programmazione-piano').props>;
     'proposta-variazione': import('nucleo').ElementOf<typeof import('../features/piano/proposta-variazione/proposta-variazione').props>;
+    'prospetto-standard': import('nucleo').ElementOf<typeof import('../features/standard/prospetto-standard/prospetto-standard').props>;
     'registro-rischi': import('nucleo').ElementOf<typeof import('../features/rischi/registro-rischi/registro-rischi').props>;
     'relazione-piano': import('nucleo').ElementOf<typeof import('../features/piano/relazione-piano/relazione-piano').props>;
     'ricerca-rapida': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/dati-ui/src/contenuti/ricerca-rapida/ricerca-rapida').props>;

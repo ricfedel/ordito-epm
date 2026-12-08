@@ -9,6 +9,7 @@
 //! - `valutazione.json`: i modelli delle schede di valutazione individuale, allineati a ogni avvio come gli alberi;
 //! - `rischi.json`: la matrice dei rischi (scale, soglie, categorie), allineata a ogni avvio;
 //! - `emissioni.json`: il catalogo delle fonti di emissione coi fattori per anno, allineato a ogni avvio;
+//! - `standard.json`: il catalogo degli standard di rendicontazione coi loro requisiti, allineato a ogni avvio;
 //! - `calendario.json`: le fasi tipo, per codice (quelle dell'ente con lo stesso codice si aggiornano);
 //! - `installazione.json`: il nome, le lingue del modello e i dati dell'ente.
 //!
@@ -48,6 +49,7 @@ pub struct Pacchetto {
     pub valutazione: Vec<ordito_valutazione::ModelloDiScheda>,
     pub rischi: Option<ordito_rischi::MatriceDeiRischi>,
     pub emissioni: Option<ordito_emissioni::CatalogoDelleEmissioni>,
+    pub standard: Option<ordito_standard::CatalogoDegliStandard>,
     /// Le fasi tipo: i campi della collezione `fasi_tipo`, col codice.
     pub calendario: Vec<Map<String, Value>>,
     pub installazione: Installazione,
@@ -75,6 +77,7 @@ pub fn leggi(cartella: &Path) -> anyhow::Result<Pacchetto> {
         valutazione: json(cartella, "valutazione.json")?.unwrap_or_default(),
         rischi: json(cartella, "rischi.json")?,
         emissioni: json(cartella, "emissioni.json")?,
+        standard: json(cartella, "standard.json")?,
         calendario,
         installazione,
     })
@@ -155,9 +158,14 @@ pub async fn allinea(stato: &Stato, p: &Pacchetto) -> anyhow::Result<()> {
     {
         matrice += 1;
     }
+    if let Some(c) = &p.standard
+        && ordito_standard::scrivi_catalogo_in(&mut lavoro, c).await.map_err(|e| anyhow::anyhow!("standard.json: {e:?}"))?
+    {
+        matrice += 1;
+    }
     if cambiati + schede + matrice > 0 {
         lavoro.chiudi().await.map_err(errore)?;
-        tracing::info!(tipi = cambiati, schede, cataloghi = matrice, "pacchetto: alberi, modelli di scheda, matrice dei rischi e catalogo delle emissioni allineati");
+        tracing::info!(tipi = cambiati, schede, cataloghi = matrice, "pacchetto: alberi, modelli di scheda e cataloghi (rischi, emissioni, standard) allineati");
     }
 
     if !primo {

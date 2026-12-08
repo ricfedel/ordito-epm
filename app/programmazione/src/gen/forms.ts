@@ -111,6 +111,13 @@ export const schema = {
       'voci': { type: 'boolean', required: true },
     },
   } as FormSchema<T.AzioniPossibili>,
+  'AzioniSulProspetto': {
+    name: 'AzioniSulProspetto',
+    fields: {
+      'approvare': { type: 'boolean', required: true },
+      'rispondere': { type: 'boolean', required: true },
+    },
+  } as FormSchema<T.AzioniSulProspetto>,
   'AzioniSulRischio': {
     name: 'AzioniSulRischio',
     fields: {
@@ -215,6 +222,12 @@ export const schema = {
       'ordine': { type: 'integer', required: true },
     },
   } as FormSchema<T.Cartella>,
+  'CatalogoDegliStandard': {
+    name: 'CatalogoDegliStandard',
+    fields: {
+      'standard': { type: 'array', required: true },
+    },
+  } as FormSchema<T.CatalogoDegliStandard>,
   'CatalogoDelleEmissioni': {
     name: 'CatalogoDelleEmissioni',
     fields: {
@@ -402,6 +415,19 @@ export const schema = {
       'collezione': { type: 'string', required: true },
     },
   } as FormSchema<T.ContestoCruscotto>,
+  'ContiDelProspetto': {
+    name: 'ContiDelProspetto',
+    fields: {
+      'approvati': { type: 'integer', required: true },
+      'coperti': { type: 'integer', required: true },
+      'copertura': { type: 'number', required: true },
+      'mancanti': { type: 'integer', required: true },
+      'obbligatori': { type: 'integer', required: true },
+      'omessi': { type: 'integer', required: true },
+      'requisiti': { type: 'integer', required: true },
+      'senzaValore': { type: 'integer', required: true },
+    },
+  } as FormSchema<T.ContiDelProspetto>,
   'ContoPerLivello': {
     name: 'ContoPerLivello',
     fields: {
@@ -724,6 +750,15 @@ export const schema = {
       'sotto': { type: 'string' },
     },
   } as FormSchema<T.Indicatore>,
+  'IndicatoreCollegato': {
+    name: 'IndicatoreCollegato',
+    fields: {
+      'codice': { type: 'string', required: true },
+      'id': { type: 'string', required: true },
+      'nome': { type: 'string', required: true },
+      'unita': { type: 'string', required: true },
+    },
+  } as FormSchema<T.IndicatoreCollegato>,
   'IndicatoreDelPiano': {
     name: 'IndicatoreDelPiano',
     fields: {
@@ -1091,6 +1126,18 @@ export const schema = {
       'scadenza': { type: 'string' },
     },
   } as FormSchema<T.NuovaMisura>,
+  'NuovaRisposta': {
+    name: 'NuovaRisposta',
+    fields: {
+      'esercizio': { type: 'string', required: true },
+      'fonte': { type: 'object', required: true },
+      'indicatore': { type: 'string' },
+      'misura': { type: 'object' },
+      'requisito': { type: 'string', required: true },
+      'standard': { type: 'string', required: true },
+      'testo': { type: 'string' },
+    },
+  } as FormSchema<T.NuovaRisposta>,
   'NuovaScheda': {
     name: 'NuovaScheda',
     fields: {
@@ -1457,6 +1504,17 @@ export const schema = {
       'proposta': { type: 'object', required: true },
     },
   } as FormSchema<T.PropostaNellaVariazione>,
+  'ProspettoDelloStandard': {
+    name: 'ProspettoDelloStandard',
+    fields: {
+      'conti': { type: 'object', required: true },
+      'esercizio': { type: 'string', required: true },
+      'etichetta': { type: 'string', required: true },
+      'puoi': { type: 'object', required: true },
+      'righe': { type: 'array', required: true },
+      'standard': { type: 'string', required: true },
+    },
+  } as FormSchema<T.ProspettoDelloStandard>,
   'ProvaCollegamento': {
     name: 'ProvaCollegamento',
     fields: {
@@ -1507,6 +1565,18 @@ export const schema = {
       'raggiungimento': { type: 'object', required: true },
     },
   } as FormSchema<T.RelazioneDelPiano>,
+  'RequisitoDelloStandard': {
+    name: 'RequisitoDelloStandard',
+    fields: {
+      'codice': { type: 'string', required: true },
+      'obbligatorio': { type: 'boolean' },
+      'sezione': { type: 'string' },
+      'tipo': { type: 'object', required: true },
+      'titolo': { type: 'string', required: true },
+      'traduzioni': { type: 'object' },
+      'unita': { type: 'string' },
+    },
+  } as FormSchema<T.RequisitoDelloStandard>,
   'Revisione': {
     name: 'Revisione',
     fields: {
@@ -1635,6 +1705,19 @@ export const schema = {
       'id': { type: 'string' },
     },
   } as FormSchema<T.RigaDelDocumento>,
+  'RigaDelProspetto': {
+    name: 'RigaDelProspetto',
+    fields: {
+      'copertura': { type: 'object', required: true },
+      'obbligatorio': { type: 'boolean', required: true },
+      'requisito': { type: 'string', required: true },
+      'risposta': { type: 'object' },
+      'sezione': { type: 'string' },
+      'tipo': { type: 'object', required: true },
+      'titolo': { type: 'string', required: true },
+      'unita': { type: 'string' },
+    },
+  } as FormSchema<T.RigaDelProspetto>,
   'RigaDiRevisione': {
     name: 'RigaDiRevisione',
     fields: {
@@ -1736,6 +1819,22 @@ export const schema = {
       'titolo': { type: 'string', required: true },
     },
   } as FormSchema<T.RischioInElenco>,
+  'RispostaAlRequisito': {
+    name: 'RispostaAlRequisito',
+    fields: {
+      'approvataDa': { type: 'string' },
+      'approvataIl': { type: 'string' },
+      'fonte': { type: 'object', required: true },
+      'id': { type: 'string', required: true },
+      'indicatore': { type: 'object' },
+      'misura': { type: 'object' },
+      'provvisorio': { type: 'boolean', required: true },
+      'stato': { type: 'object', required: true },
+      'testo': { type: 'string' },
+      'unita': { type: 'string' },
+      'valore': { type: 'number' },
+    },
+  } as FormSchema<T.RispostaAlRequisito>,
   'RisultatiDellaCollezione': {
     name: 'RisultatiDellaCollezione',
     fields: {
@@ -1879,6 +1978,15 @@ export const schema = {
       'nome': { type: 'string', required: true },
     },
   } as FormSchema<T.StampaDellaCollezione>,
+  'StandardDiRendicontazione': {
+    name: 'StandardDiRendicontazione',
+    fields: {
+      'codice': { type: 'string', required: true },
+      'etichetta': { type: 'string', required: true },
+      'requisiti': { type: 'array', required: true },
+      'traduzioni': { type: 'object' },
+    },
+  } as FormSchema<T.StandardDiRendicontazione>,
   'StatoCambiato': {
     name: 'StatoCambiato',
     fields: {

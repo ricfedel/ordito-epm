@@ -1,0 +1,29 @@
+prospetto-standard { display: block; }
+prospetto-standard .pagina { --pagina-larghezza: 72rem; }
+prospetto-standard .intestazione { flex-wrap: wrap; }
+prospetto-standard .scelte { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+prospetto-standard .scelte select { max-width: 100%; }
+prospetto-standard h2 { margin: 0; font-size: 1.15rem; }
+prospetto-standard .carta { display: grid; gap: 0.6rem; margin-bottom: 1rem; align-content: start; }
+prospetto-standard .copertura { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 0.75rem; }
+prospetto-standard .copertura strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+prospetto-standard .barra { flex: 0 1 16rem; min-width: 8rem; height: 0.75rem; border-radius: 999px; background: var(--bordo-lieve, var(--bordo)); overflow: hidden; }
+prospetto-standard .riempita { display: block; height: 100%; width: var(--quota, 0); background: var(--successo); border-radius: 999px; }
+prospetto-standard .numeri { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; }
+prospetto-standard .requisiti { list-style: none; margin: 0; padding: 0; display: grid; }
+prospetto-standard .requisiti > li { border-top: 1px solid var(--bordo-lieve, var(--bordo)); padding: 0.75rem 0; display: grid; gap: 0.6rem; }
+prospetto-standard .requisiti > li:first-child { border-top: 0; padding-top: 0; }
+prospetto-standard .riga { display: grid; gap: 0.5rem 1rem; grid-template-columns: minmax(14rem, 2fr) minmax(10rem, 2fr) auto auto; align-items: start; }
+prospetto-standard .cosa, prospetto-standard .valore { display: grid; min-width: 0; overflow-wrap: anywhere; }
+prospetto-standard small { color: var(--testo-tenue); }
+prospetto-standard small.attenzione { color: var(--attenzione-testo, var(--attenzione)); }
+prospetto-standard .codice { color: var(--testo-tenue); font-variant-numeric: tabular-nums; }
+prospetto-standard .testo { white-space: pre-line; }
+prospetto-standard .stati { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+prospetto-standard .comandi { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+prospetto-standard .editor { display: grid; gap: 0.6rem; padding: 0.75rem; border-radius: 8px; background: var(--superficie-tenue, transparent); border: 1px solid var(--bordo); }
+prospetto-standard .editor select, prospetto-standard .editor textarea { width: 100%; max-width: 100%; }
+prospetto-standard .nota { color: var(--testo-tenue); }
+@media (max-width: 48rem) {
+  prospetto-standard .riga { grid-template-columns: 1fr; }
+}

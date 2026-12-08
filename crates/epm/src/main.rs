@@ -4,7 +4,8 @@
 //! ogni avvio, e le sue regole: una fase chiusa ferma le scritture delle collezioni che apre. Gli alberi per esercizio
 //! (organigramma, piano) stanno in `ordito-albero`; gli indicatori e i valori in `ordito-piano`, le schede della
 //! valutazione individuale in `ordito-valutazione`, il registro dei rischi in `ordito-rischi`, l'inventario delle
-//! emissioni in `ordito-emissioni`, con le loro tabelle e la loro API.
+//! emissioni in `ordito-emissioni`, il raccordo con gli standard di rendicontazione in `ordito-standard`, con le loro
+//! tabelle e la loro API.
 //!
 //! - `ordito-epm` avvia il server: l'API su `/api`, l'interfaccia di programmazione su tutto il resto;
 //! - `ordito-epm contratto` stampa il contratto OpenAPI;
@@ -47,7 +48,7 @@ struct Contratto;
 struct Interfaccia;
 
 fn rotte() -> OpenApiRouter<Stato> {
-    OpenApiRouter::with_openapi(Contratto::openapi()).merge(ordito_base::rotte()).merge(ordito_dati::rotte()).merge(ordito_albero::rotte()).merge(ordito_piano::rotte()).merge(ordito_valutazione::rotte()).merge(ordito_rischi::rotte()).merge(ordito_emissioni::rotte())
+    OpenApiRouter::with_openapi(Contratto::openapi()).merge(ordito_base::rotte()).merge(ordito_dati::rotte()).merge(ordito_albero::rotte()).merge(ordito_piano::rotte()).merge(ordito_valutazione::rotte()).merge(ordito_rischi::rotte()).merge(ordito_emissioni::rotte()).merge(ordito_standard::rotte())
 }
 
 /// Il router completo: l'API e l'interfaccia.
@@ -58,9 +59,9 @@ pub fn app(stato: Stato) -> axum::Router {
 
 /// Lo stato con le regole di EPM: il calendario a fasi, le persone e i profili (`ordito-ente`), gli alberi
 /// (`ordito-albero`), le schede di valutazione (`ordito-valutazione`), il registro dei rischi (`ordito-rischi`), le
-/// emissioni (`ordito-emissioni`).
+/// emissioni (`ordito-emissioni`), gli standard di rendicontazione (`ordito-standard`).
 pub fn con_le_regole(stato: Stato) -> Stato {
-    stato.con_regole(Arc::new(Insieme(vec![Arc::new(ordito_ente::Calendario::default()), Arc::new(ordito_ente::Persone), Arc::new(ordito_albero::RegoleAlbero), Arc::new(ordito_valutazione::RegoleValutazione), Arc::new(ordito_rischi::RegoleRischi), Arc::new(ordito_emissioni::RegoleEmissioni)])))
+    stato.con_regole(Arc::new(Insieme(vec![Arc::new(ordito_ente::Calendario::default()), Arc::new(ordito_ente::Persone), Arc::new(ordito_albero::RegoleAlbero), Arc::new(ordito_valutazione::RegoleValutazione), Arc::new(ordito_rischi::RegoleRischi), Arc::new(ordito_emissioni::RegoleEmissioni), Arc::new(ordito_standard::RegoleStandard)])))
 }
 
 /// Più regole in fila: la prima che rifiuta ferma la scrittura. Lo stato ne tiene una sola; se servirà anche al CMS o
@@ -109,9 +110,9 @@ pub const SCHEMA: &str = "epm";
 
 /// Le migrazioni di EPM dopo quelle della base: il motore dei dati, gli alberi (che citano i suoi elementi), il piano
 /// (che sta sui nodi), la valutazione individuale (che cita i nodi del piano), i rischi (sui nodi degli alberi), le
-/// emissioni (per esercizio, con le strutture sui nodi).
+/// emissioni (per esercizio, con le strutture sui nodi), gli standard (che citano gli indicatori).
 pub fn migrazioni() -> Vec<Migrator> {
-    vec![ordito_dati::migrazioni(SCHEMA), ordito_albero::migrazioni(SCHEMA), ordito_piano::migrazioni(SCHEMA), ordito_valutazione::migrazioni(SCHEMA), ordito_rischi::migrazioni(SCHEMA), ordito_emissioni::migrazioni(SCHEMA)]
+    vec![ordito_dati::migrazioni(SCHEMA), ordito_albero::migrazioni(SCHEMA), ordito_piano::migrazioni(SCHEMA), ordito_valutazione::migrazioni(SCHEMA), ordito_rischi::migrazioni(SCHEMA), ordito_emissioni::migrazioni(SCHEMA), ordito_standard::migrazioni(SCHEMA)]
 }
 
 /// Il contratto OpenAPI, come lo stampa `ordito-epm contratto`.

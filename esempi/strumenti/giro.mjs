@@ -9,7 +9,8 @@
 // programmazione chiusa (409); una variazione approvata in una revisione col nome e l'atto; una forzatura validata;
 // la relazione, la storia e il confronto; con `scenario.valutazione`, la scheda del referente valutata e vista; con
 // `scenario.rischi`, un rischio del referente riesaminato, trattato e chiuso; con `scenario.emissioni`, l'inventario
-// dell'anno chiuso e il totale riportato nel piano. Con
+// dell'anno chiuso e il totale riportato nel piano; con `scenario.standard`, il prospetto di uno standard risposto e
+// approvato. Con
 // `scenario.inglese`, anche il modello e un obiettivo in inglese (le traduzioni seguono il calendario come i dati: si
 // scrivono a programmazione aperta).
 
@@ -245,6 +246,22 @@ export async function giro(sc) {
     const annuale = senza[1];
     const riportato = await v('POST', `/emissioni/inventari/${es}/riporta`, { indicatore: annuale.id, misura: 'totale', motivazione: 'Il totale dell\'inventario delle emissioni' });
     verifica(riportato.consuntivo === Math.round(inv.tCo2e), `il riporto: ${riportato.consuntivo}`);
+  }
+
+  // R10: il prospetto di uno standard: le emissioni dall'inventario, un indicatore, un testo, un'omissione; approvate.
+  if (sc.standard) {
+    passo = 'il prospetto dello standard';
+    const st = sc.standard;
+    const risposta = (requisito, x) => v('PUT', '/standard/risposte', { esercizio: es, standard: st.codice, requisito, ...x });
+    await risposta(st.emissioni, { fonte: 'emissioni', misura: 'totale' });
+    await risposta(st.indicatore, { fonte: 'indicatore', indicatore: senza[1].id });
+    await risposta(st.qualitativo, { fonte: 'testo', testo: 'Il piano e la relazione sono adottati dall\'organo di vertice.' });
+    let p = await risposta(st.omesso, { fonte: 'omesso', testo: 'Il dato si raccoglie dal prossimo anno' });
+    const riga = (q) => p.righe.find((x) => x.requisito === q);
+    verifica(riga(st.emissioni).copertura === 'coperto' && riga(st.emissioni).risposta.valore > 0, `le emissioni nel prospetto: ${JSON.stringify(riga(st.emissioni).risposta)}`);
+    verifica(riga(st.omesso).copertura === 'omesso', 'l\'omissione');
+    for (const x of p.righe.filter((x) => x.risposta)) p = await v('POST', `/standard/risposte/${x.risposta.id}/approva`);
+    verifica(p.conti.approvati === 4 && p.conti.coperti + p.conti.omessi >= 4, `i conti: ${JSON.stringify(p.conti)}`);
   }
 
   console.log(`${sc.nome}: giro end-to-end verde in ${((Date.now() - t0) / 1000).toFixed(1)} s (${letto.nodi.length + 1} nodi, ${indicatori.length} indicatori, revisione ${approvata.revisione}); il piano: /piano/${piano}`);

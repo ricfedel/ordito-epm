@@ -671,6 +671,20 @@ async fn nuovo_dato(State(stato): State<Stato>, chi: Chi, Path(esercizio): Path<
     leggi_inventario(&stato, &chi, esercizio, None).await.map(Json)
 }
 
+/// I totali dell'inventario di un esercizio e il suo stato, per chi li mostra altrove (il prospetto degli standard).
+/// Senza catalogo, nessun totale.
+pub async fn totali_dell_esercizio(db: &mut PgConnection, esercizio: Uuid) -> Esito<Option<(StatoDellInventario, Totali)>> {
+    let d: Option<Value> = sqlx::query_scalar("select definizione from emissioni_catalogo where chiave = '*'").fetch_optional(&mut *db).await?;
+    let Some(d) = d else { return Ok(None) };
+    let c: CatalogoDelleEmissioni = serde_json::from_value(d).map_err(|e| Errore::Interno(e.into()))?;
+    let anno = anno_di(&mut *db, esercizio).await?;
+    let (stato, _) = stato_di(&mut *db, esercizio, false).await?;
+    let righe: Vec<(String, Option<Uuid>, Option<i16>, f64)> =
+        sqlx::query_as("select fonte, struttura, mese, quantita::float8 from emissioni_dato where esercizio = $1").bind(esercizio).fetch_all(&mut *db).await?;
+    let dati: Vec<DatoPerIlConto> = righe.iter().map(|r| DatoPerIlConto { fonte: &r.0, struttura: r.1, mese: r.2, quantita: r.3 }).collect();
+    Ok(Some((stato, conta(&c, anno.unwrap_or(i32::MIN), &dati))))
+}
+
 /// Il dato bloccato: (esercizio, fonte, struttura, mese, quantità, nota).
 type RigaDato = (Uuid, String, Option<Uuid>, Option<i16>, f64, Option<String>);
 
