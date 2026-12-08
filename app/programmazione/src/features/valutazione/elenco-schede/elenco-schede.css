@@ -1,0 +1,5 @@
+elenco-schede { display: block; }
+elenco-schede .intestazione { flex-wrap: wrap; }
+elenco-schede .esercizio { min-width: 8rem; }
+elenco-schede .nuova { display: grid; gap: 0.75rem; max-width: 32rem; margin-top: 1rem; }
+elenco-schede .nuova h2 { margin: 0; font-size: 1.1rem; }

@@ -7211,6 +7211,812 @@
         }
       }
     },
+    "/api/valutazione/modelli": {
+      "get": {
+        "tags": [
+          "valutazione"
+        ],
+        "summary": "I modelli di scheda; con `lingua`, le etichette in quella lingua dove il modello le traduce.",
+        "operationId": "valutazioneModelli",
+        "parameters": [
+          {
+            "name": "lingua",
+            "in": "query",
+            "description": "Una delle lingue del modello; senza, la principale.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ModelloDiScheda"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/valutazione/modelli/{nome}": {
+      "put": {
+        "tags": [
+          "valutazione"
+        ],
+        "summary": "Scrive un modello di scheda (gli amministratori).",
+        "operationId": "valutazioneModelloScrivi",
+        "parameters": [
+          {
+            "name": "nome",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModelloDiScheda"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ModelloDiScheda"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/valutazione/schede": {
+      "get": {
+        "tags": [
+          "valutazione"
+        ],
+        "summary": "Le schede che chi legge vede: con `leggere` su `_valutazione` tutte, se no quelle dove è persona o valutatore.",
+        "operationId": "valutazioneSchede",
+        "parameters": [
+          {
+            "name": "esercizio",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "persona",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "lingua",
+            "in": "query",
+            "description": "Una delle lingue del modello dei dati, per le etichette dei modelli.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SchedaInElenco"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "valutazione"
+        ],
+        "summary": "Una scheda nuova, in bozza, per una persona in un esercizio, col suo valutatore.",
+        "operationId": "valutazioneSchedaCrea",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuovaScheda"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedaDiValutazione"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/valutazione/schede/{id}": {
+      "get": {
+        "tags": [
+          "valutazione"
+        ],
+        "summary": "Una scheda intera, col conto; con `lingua`, le etichette del modello e i titoli dei nodi in quella lingua.",
+        "operationId": "valutazioneScheda",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "lingua",
+            "in": "query",
+            "description": "Una delle lingue del modello; senza, la principale.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedaDiValutazione"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/valutazione/schede/{id}/assegna": {
+      "post": {
+        "tags": [
+          "valutazione"
+        ],
+        "summary": "Assegna la scheda (da bozza): con la parte degli obiettivi, ne vuole almeno uno.",
+        "operationId": "valutazioneAssegna",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorpoDellaTransizione"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedaDiValutazione"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/valutazione/schede/{id}/chiudi": {
+      "post": {
+        "tags": [
+          "valutazione"
+        ],
+        "summary": "La presa visione del valutato, col suo commento: la scheda valutata si chiude.",
+        "operationId": "valutazioneChiudi",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorpoDellaTransizione"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedaDiValutazione"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/valutazione/schede/{id}/obiettivi": {
+      "put": {
+        "tags": [
+          "valutazione"
+        ],
+        "summary": "Gli obiettivi della scheda, coi pesi, tutti insieme (in bozza): nodi aperti che portano indicatori, del piano\ndell'esercizio della scheda.",
+        "operationId": "valutazioneObiettivi",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ObiettivoAssegnato"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedaDiValutazione"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/valutazione/schede/{id}/riapri": {
+      "post": {
+        "tags": [
+          "valutazione"
+        ],
+        "summary": "Riapre la scheda valutata, col motivo: torna assegnata, i raggiungimenti non sono più fissati.",
+        "operationId": "valutazioneRiapri",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorpoDellaTransizione"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedaDiValutazione"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/valutazione/schede/{id}/valuta": {
+      "post": {
+        "tags": [
+          "valutazione"
+        ],
+        "summary": "Valuta la scheda (il valutatore, da assegnata): fissa i raggiungimenti e il punteggio; la nota è sua.",
+        "operationId": "valutazioneValuta",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CorpoDellaTransizione"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedaDiValutazione"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/valutazione/schede/{id}/voci": {
+      "put": {
+        "tags": [
+          "valutazione"
+        ],
+        "summary": "I punteggi delle voci (il valutatore, a scheda assegnata): quelli dati si scrivono, gli altri restano; un punteggio\nvuoto si toglie.",
+        "operationId": "valutazioneVoci",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/PunteggioDellaVoce"
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SchedaDiValutazione"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/variazioni": {
       "post": {
         "tags": [
@@ -8128,6 +8934,38 @@
           }
         },
         "additionalProperties": false
+      },
+      "AzioniPossibili": {
+        "type": "object",
+        "description": "Che cosa può fare chi legge, adesso (fuori dal calendario, che decide alla scrittura).",
+        "required": [
+          "obiettivi",
+          "voci",
+          "assegna",
+          "valuta",
+          "riapri",
+          "chiudi"
+        ],
+        "properties": {
+          "assegna": {
+            "type": "boolean"
+          },
+          "chiudi": {
+            "type": "boolean"
+          },
+          "obiettivi": {
+            "type": "boolean"
+          },
+          "riapri": {
+            "type": "boolean"
+          },
+          "valuta": {
+            "type": "boolean"
+          },
+          "voci": {
+            "type": "boolean"
+          }
+        }
       },
       "Binario": {
         "type": "string",
@@ -9109,6 +9947,33 @@
           },
           "collezione": {
             "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CorpoDellaTransizione": {
+        "type": "object",
+        "properties": {
+          "commento": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Per chiudere: il commento del valutato."
+          },
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Per riaprire: obbligatorio."
+          },
+          "nota": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Per valutare: la nota del valutatore."
           }
         },
         "additionalProperties": false
@@ -10608,6 +11473,39 @@
         },
         "additionalProperties": false
       },
+      "ModelloDiScheda": {
+        "type": "object",
+        "description": "Un modello di scheda: le parti coi loro pesi.",
+        "required": [
+          "nome",
+          "etichetta",
+          "parti"
+        ],
+        "properties": {
+          "etichetta": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "parti": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParteDellaScheda"
+            }
+          },
+          "traduzioni": {
+            "type": "object",
+            "description": "L'etichetta nelle altre lingue del modello dei dati.",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "ModificaConfigurazioneSdi": {
         "type": "object",
         "description": "Una configurazione da salvare. Dei segreti si scrivono solo quelli da cambiare; uno vuoto si toglie.",
@@ -11221,6 +12119,33 @@
         },
         "additionalProperties": false
       },
+      "NuovaScheda": {
+        "type": "object",
+        "required": [
+          "modello",
+          "esercizio",
+          "persona",
+          "valutatore"
+        ],
+        "properties": {
+          "esercizio": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "modello": {
+            "type": "string"
+          },
+          "persona": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "valutatore": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
+      },
       "NuovaVariazione": {
         "type": "object",
         "required": [
@@ -11658,6 +12583,73 @@
         },
         "additionalProperties": false
       },
+      "ObiettivoAssegnato": {
+        "type": "object",
+        "required": [
+          "nodo",
+          "peso"
+        ],
+        "properties": {
+          "nodo": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "peso": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ObiettivoDellaScheda": {
+        "type": "object",
+        "description": "Un obiettivo della scheda: il nodo, il peso, il raggiungimento (fissato dalla valutazione in poi; prima, quello di\nadesso).",
+        "required": [
+          "nodo",
+          "albero",
+          "codice",
+          "posizione",
+          "chiuso",
+          "peso"
+        ],
+        "properties": {
+          "albero": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "chiuso": {
+            "type": "boolean"
+          },
+          "codice": {
+            "type": "string"
+          },
+          "nodo": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "peso": {
+            "type": "number",
+            "format": "double"
+          },
+          "posizione": {
+            "type": "string"
+          },
+          "raggiungimento": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "titolo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Chi legge la scheda vede i titoli dei suoi obiettivi, anche senza leggere la collezione."
+          }
+        }
+      },
       "Operazione": {
         "type": "string",
         "enum": [
@@ -11874,6 +12866,78 @@
           "valore"
         ]
       },
+      "ParteDellaScheda": {
+        "type": "object",
+        "required": [
+          "tipo",
+          "etichetta",
+          "peso"
+        ],
+        "properties": {
+          "etichetta": {
+            "type": "string"
+          },
+          "peso": {
+            "type": "number",
+            "format": "double",
+            "description": "Il peso nel punteggio, in percentuale: le parti fanno 100."
+          },
+          "scala": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ScalaDeiPunteggi",
+                "description": "Per i comportamenti: la scala dei punteggi."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoDiParte"
+          },
+          "traduzioni": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "voci": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoceDelModello"
+            },
+            "description": "Per i comportamenti: le voci."
+          }
+        }
+      },
+      "ParteNelConto": {
+        "type": "object",
+        "description": "Una parte nel conto: il suo punteggio da 0 a 100, se completo.",
+        "required": [
+          "tipo",
+          "peso"
+        ],
+        "properties": {
+          "peso": {
+            "type": "number",
+            "format": "double"
+          },
+          "punteggio": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoDiParte"
+          }
+        }
+      },
       "Periodicita": {
         "type": "string",
         "enum": [
@@ -11952,6 +13016,24 @@
           },
           "nome": {
             "type": "string"
+          }
+        }
+      },
+      "PersonaDellaScheda": {
+        "type": "object",
+        "description": "Una persona come la mostra la scheda.",
+        "required": [
+          "id",
+          "nome"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string",
+            "description": "Cognome e nome."
           }
         }
       },
@@ -12286,6 +13368,32 @@
             "type": "boolean"
           }
         }
+      },
+      "PunteggioDellaVoce": {
+        "type": "object",
+        "required": [
+          "codice"
+        ],
+        "properties": {
+          "codice": {
+            "type": "string"
+          },
+          "nota": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "punteggio": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Senza, il punteggio si toglie."
+          }
+        },
+        "additionalProperties": false
       },
       "Quando": {
         "type": "string",
@@ -13147,6 +14255,23 @@
           }
         }
       },
+      "ScalaDeiPunteggi": {
+        "type": "object",
+        "required": [
+          "min",
+          "max"
+        ],
+        "properties": {
+          "max": {
+            "type": "number",
+            "format": "double"
+          },
+          "min": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "Scelta": {
         "type": "object",
         "required": [
@@ -13184,6 +14309,142 @@
           }
         },
         "additionalProperties": false
+      },
+      "SchedaDiValutazione": {
+        "type": "object",
+        "description": "Una scheda intera.",
+        "required": [
+          "id",
+          "modello",
+          "esercizio",
+          "persona",
+          "valutatore",
+          "stato",
+          "obiettivi",
+          "voci",
+          "parti",
+          "provvisorio",
+          "puoi"
+        ],
+        "properties": {
+          "commento": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "esercizio": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "modello": {
+            "$ref": "#/components/schemas/ModelloDiScheda",
+            "description": "Il modello, nella lingua chiesta."
+          },
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Perché è stata riaperta, l'ultima volta."
+          },
+          "nota": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "obiettivi": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ObiettivoDellaScheda"
+            }
+          },
+          "parti": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ParteNelConto"
+            }
+          },
+          "persona": {
+            "$ref": "#/components/schemas/PersonaDellaScheda"
+          },
+          "provvisorio": {
+            "type": "boolean"
+          },
+          "punteggio": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Fissato dalla valutazione; prima, il conto provvisorio (se completo)."
+          },
+          "puoi": {
+            "$ref": "#/components/schemas/AzioniPossibili"
+          },
+          "stato": {
+            "$ref": "#/components/schemas/StatoDellaScheda"
+          },
+          "valutatore": {
+            "$ref": "#/components/schemas/PersonaDellaScheda"
+          },
+          "voci": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VoceDellaScheda"
+            }
+          }
+        }
+      },
+      "SchedaInElenco": {
+        "type": "object",
+        "description": "Una scheda nell'elenco.",
+        "required": [
+          "id",
+          "modello",
+          "etichetta",
+          "esercizio",
+          "persona",
+          "valutatore",
+          "stato"
+        ],
+        "properties": {
+          "esercizio": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etichetta": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "modello": {
+            "type": "string"
+          },
+          "persona": {
+            "$ref": "#/components/schemas/PersonaDellaScheda"
+          },
+          "punteggio": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "stato": {
+            "$ref": "#/components/schemas/StatoDellaScheda"
+          },
+          "valutatore": {
+            "$ref": "#/components/schemas/PersonaDellaScheda"
+          }
+        }
       },
       "ScritturaValore": {
         "type": "object",
@@ -13502,6 +14763,15 @@
           "superata"
         ]
       },
+      "StatoDellaScheda": {
+        "type": "string",
+        "enum": [
+          "bozza",
+          "assegnata",
+          "valutata",
+          "chiusa"
+        ]
+      },
       "StatoDellaVariazione": {
         "type": "string",
         "enum": [
@@ -13688,6 +14958,13 @@
             "description": "I valori dei loro indicatori passano dalla proposta e dalla validazione; senza, scritti sono validati."
           }
         }
+      },
+      "TipoDiParte": {
+        "type": "string",
+        "enum": [
+          "obiettivi",
+          "comportamenti"
+        ]
       },
       "TipoDiProposta": {
         "type": "string",
@@ -14514,6 +15791,61 @@
               "string",
               "null"
             ]
+          }
+        }
+      },
+      "VoceDelModello": {
+        "type": "object",
+        "required": [
+          "codice",
+          "etichetta"
+        ],
+        "properties": {
+          "codice": {
+            "type": "string"
+          },
+          "descrizione": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "etichetta": {
+            "type": "string"
+          },
+          "traduzioni": {
+            "type": "object",
+            "description": "L'etichetta nelle altre lingue.",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "VoceDellaScheda": {
+        "type": "object",
+        "required": [
+          "codice"
+        ],
+        "properties": {
+          "codice": {
+            "type": "string"
+          },
+          "nota": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "punteggio": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
           }
         }
       },

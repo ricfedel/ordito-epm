@@ -6,8 +6,8 @@ describe('prodotto', () => {
     expect([descrizione.nome, descrizione.home]).toEqual(['EPM', '/contenuti']);
   });
 
-  it('il piano in cima al menù, gli alberi e il piano fra le risorse dei permessi', () => {
-    expect(descrizione.sezioni()[0]?.voci.map((v) => v.href)).toEqual(['/piano']);
-    expect(descrizione.risorse().map((r) => r.nome)).toEqual(expect.arrayContaining(['_alberi', '_piano']));
+  it('il piano e la valutazione in cima al menù, gli alberi, il piano e la valutazione fra le risorse dei permessi', () => {
+    expect(descrizione.sezioni()[0]?.voci.map((v) => v.href)).toEqual(['/piano', '/valutazione']);
+    expect(descrizione.risorse().map((r) => r.nome)).toEqual(expect.arrayContaining(['_alberi', '_piano', '_valutazione']));
   });
 });

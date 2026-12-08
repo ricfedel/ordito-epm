@@ -19,6 +19,7 @@ export type AspettoUtente = components['schemas']['AspettoUtente'];
 export type Associazione = components['schemas']['Associazione'];
 export type Attraverso = components['schemas']['Attraverso'];
 export type AzioneDellaCollezione = components['schemas']['AzioneDellaCollezione'];
+export type AzioniPossibili = components['schemas']['AzioniPossibili'];
 export type Binario = components['schemas']['Binario'];
 export type CalcoloIndicatore = components['schemas']['CalcoloIndicatore'];
 export type CambioDelNodo = components['schemas']['CambioDelNodo'];
@@ -43,6 +44,7 @@ export type ConfrontoDelPiano = components['schemas']['ConfrontoDelPiano'];
 export type Consegna = components['schemas']['Consegna'];
 export type ContenutoIniziale = components['schemas']['ContenutoIniziale'];
 export type ContestoCruscotto = components['schemas']['ContestoCruscotto'];
+export type CorpoDellaTransizione = components['schemas']['CorpoDellaTransizione'];
 export type CorrezioneDiStato = components['schemas']['CorrezioneDiStato'];
 export type Credenziali = components['schemas']['Credenziali'];
 export type Cruscotto = components['schemas']['Cruscotto'];
@@ -81,6 +83,7 @@ export type Linguetta = components['schemas']['Linguetta'];
 export type MisuraRiquadro = components['schemas']['MisuraRiquadro'];
 export type Modello = components['schemas']['Modello'];
 export type ModelloDelModulo = components['schemas']['ModelloDelModulo'];
+export type ModelloDiScheda = components['schemas']['ModelloDiScheda'];
 export type ModificaConfigurazioneSdi = components['schemas']['ModificaConfigurazioneSdi'];
 export type ModificaElemento = components['schemas']['ModificaElemento'];
 export type ModificaFile = components['schemas']['ModificaFile'];
@@ -94,6 +97,7 @@ export type NodoAlbero = components['schemas']['NodoAlbero'];
 export type NodoAllaRevisione = components['schemas']['NodoAllaRevisione'];
 export type NodoNelConfronto = components['schemas']['NodoNelConfronto'];
 export type NuovaForzatura = components['schemas']['NuovaForzatura'];
+export type NuovaScheda = components['schemas']['NuovaScheda'];
 export type NuovaVariazione = components['schemas']['NuovaVariazione'];
 export type NuovaVariazioneDelPiano = components['schemas']['NuovaVariazioneDelPiano'];
 export type NuovaVersione = components['schemas']['NuovaVersione'];
@@ -107,6 +111,8 @@ export type NuovoNome = components['schemas']['NuovoNome'];
 export type NuovoOrdine = components['schemas']['NuovoOrdine'];
 export type NuovoToken = components['schemas']['NuovoToken'];
 export type NuovoUtente = components['schemas']['NuovoUtente'];
+export type ObiettivoAssegnato = components['schemas']['ObiettivoAssegnato'];
+export type ObiettivoDellaScheda = components['schemas']['ObiettivoDellaScheda'];
 export type Operazione = components['schemas']['Operazione'];
 export type OrdineCollezioni = components['schemas']['OrdineCollezioni'];
 export type Pacchetto = components['schemas']['Pacchetto'];
@@ -114,9 +120,12 @@ export type PaginaDiElementi = components['schemas']['PaginaDiElementi'];
 export type PaginaDiFile = components['schemas']['PaginaDiFile'];
 export type Parametro = components['schemas']['Parametro'];
 export type ParteDelNodo = components['schemas']['ParteDelNodo'];
+export type ParteDellaScheda = components['schemas']['ParteDellaScheda'];
+export type ParteNelConto = components['schemas']['ParteNelConto'];
 export type Periodicita = components['schemas']['Periodicita'];
 export type Permesso = components['schemas']['Permesso'];
 export type Persona = components['schemas']['Persona'];
+export type PersonaDellaScheda = components['schemas']['PersonaDellaScheda'];
 export type PesoDelNodo = components['schemas']['PesoDelNodo'];
 export type PianoAllaRevisione = components['schemas']['PianoAllaRevisione'];
 export type PianoRiportato = components['schemas']['PianoRiportato'];
@@ -128,6 +137,7 @@ export type Progetto = components['schemas']['Progetto'];
 export type PropostaDiVariazione = components['schemas']['PropostaDiVariazione'];
 export type PropostaNellaVariazione = components['schemas']['PropostaNellaVariazione'];
 export type ProvaCollegamento = components['schemas']['ProvaCollegamento'];
+export type PunteggioDellaVoce = components['schemas']['PunteggioDellaVoce'];
 export type Quando = components['schemas']['Quando'];
 export type RaggiungimentoDelPiano = components['schemas']['RaggiungimentoDelPiano'];
 export type RaggiungimentoDiUnaVoce = components['schemas']['RaggiungimentoDiUnaVoce'];
@@ -152,8 +162,11 @@ export type Riquadro = components['schemas']['Riquadro'];
 export type RisultatiDellaCollezione = components['schemas']['RisultatiDellaCollezione'];
 export type Ruolo = components['schemas']['Ruolo'];
 export type Salute = components['schemas']['Salute'];
+export type ScalaDeiPunteggi = components['schemas']['ScalaDeiPunteggi'];
 export type Scelta = components['schemas']['Scelta'];
 export type Scheda = components['schemas']['Scheda'];
+export type SchedaDiValutazione = components['schemas']['SchedaDiValutazione'];
+export type SchedaInElenco = components['schemas']['SchedaInElenco'];
 export type ScritturaValore = components['schemas']['ScritturaValore'];
 export type Societa = components['schemas']['Societa'];
 export type Sorgente = components['schemas']['Sorgente'];
@@ -163,6 +176,7 @@ export type StatoCambiato = components['schemas']['StatoCambiato'];
 export type StatoDelFlusso = components['schemas']['StatoDelFlusso'];
 export type StatoDelValore = components['schemas']['StatoDelValore'];
 export type StatoDellaForzatura = components['schemas']['StatoDellaForzatura'];
+export type StatoDellaScheda = components['schemas']['StatoDellaScheda'];
 export type StatoDellaVariazione = components['schemas']['StatoDellaVariazione'];
 export type StoriaDelNodo = components['schemas']['StoriaDelNodo'];
 export type Suggerimenti = components['schemas']['Suggerimenti'];
@@ -170,6 +184,7 @@ export type TestataScheda = components['schemas']['TestataScheda'];
 export type TipoAlbero = components['schemas']['TipoAlbero'];
 export type TipoCampo = components['schemas']['TipoCampo'];
 export type TipoDiNodo = components['schemas']['TipoDiNodo'];
+export type TipoDiParte = components['schemas']['TipoDiParte'];
 export type TipoDiProposta = components['schemas']['TipoDiProposta'];
 export type TipoIntermediario = components['schemas']['TipoIntermediario'];
 export type TipoRiquadro = components['schemas']['TipoRiquadro'];
@@ -194,6 +209,8 @@ export type Violazione = components['schemas']['Violazione'];
 export type ViolazioneDiRegola = components['schemas']['ViolazioneDiRegola'];
 export type Vista = components['schemas']['Vista'];
 export type VistaPersonale = components['schemas']['VistaPersonale'];
+export type VoceDelModello = components['schemas']['VoceDelModello'];
+export type VoceDellaScheda = components['schemas']['VoceDellaScheda'];
 export type Webhook = components['schemas']['Webhook'];
 
 export const accessoApi = {
@@ -745,4 +762,42 @@ già stato eliminato. — GET /api/storia/elementi/{id}/stato */
 modello (`collezione`, `flusso`, `cartelle`, `ordine_collezioni`), dalla più recente. Solo per un amministratore. — GET /api/storia/risorse/{risorsa}/{chiave} */
   storiaRisorsa: (params: operations['storiaRisorsa']['parameters']['path'], options?: RequestOptions) =>
     request<operations['storiaRisorsa']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/storia/risorse/{risorsa}/{chiave}', params) }, options),
+};
+
+export const valutazioneApi = {
+  /** I modelli di scheda; con `lingua`, le etichette in quella lingua dove il modello le traduce. — GET /api/valutazione/modelli */
+  valutazioneModelli: (params: NonNullable<operations['valutazioneModelli']['parameters']['query']> = {}, options?: RequestOptions) =>
+    request<operations['valutazioneModelli']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/valutazione/modelli', query: { 'lingua': params['lingua'] } }, options),
+  /** Scrive un modello di scheda (gli amministratori). — PUT /api/valutazione/modelli/{nome} */
+  valutazioneModelloScrivi: (params: operations['valutazioneModelloScrivi']['parameters']['path'] & { body: NonNullable<operations['valutazioneModelloScrivi']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['valutazioneModelloScrivi']['responses'][200]['content']['application/json']>({ method: 'PUT', path: fillPath('/api/valutazione/modelli/{nome}', params), body: params.body }, options),
+  /** Le schede che chi legge vede: con `leggere` su `_valutazione` tutte, se no quelle dove è persona o valutatore. — GET /api/valutazione/schede */
+  valutazioneSchede: (params: NonNullable<operations['valutazioneSchede']['parameters']['query']> = {}, options?: RequestOptions) =>
+    request<operations['valutazioneSchede']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/valutazione/schede', query: { 'esercizio': params['esercizio'], 'persona': params['persona'], 'lingua': params['lingua'] } }, options),
+  /** Una scheda nuova, in bozza, per una persona in un esercizio, col suo valutatore. — POST /api/valutazione/schede */
+  valutazioneSchedaCrea: (params: { body: NonNullable<operations['valutazioneSchedaCrea']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['valutazioneSchedaCrea']['responses'][200]['content']['application/json']>({ method: 'POST', path: '/api/valutazione/schede', body: params.body }, options),
+  /** Una scheda intera, col conto; con `lingua`, le etichette del modello e i titoli dei nodi in quella lingua. — GET /api/valutazione/schede/{id} */
+  valutazioneScheda: (params: operations['valutazioneScheda']['parameters']['path'] & NonNullable<operations['valutazioneScheda']['parameters']['query']>, options?: RequestOptions) =>
+    request<operations['valutazioneScheda']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/valutazione/schede/{id}', params), query: { 'lingua': params['lingua'] } }, options),
+  /** Assegna la scheda (da bozza): con la parte degli obiettivi, ne vuole almeno uno. — POST /api/valutazione/schede/{id}/assegna */
+  valutazioneAssegna: (params: operations['valutazioneAssegna']['parameters']['path'] & { body: NonNullable<operations['valutazioneAssegna']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['valutazioneAssegna']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/valutazione/schede/{id}/assegna', params), body: params.body }, options),
+  /** La presa visione del valutato, col suo commento: la scheda valutata si chiude. — POST /api/valutazione/schede/{id}/chiudi */
+  valutazioneChiudi: (params: operations['valutazioneChiudi']['parameters']['path'] & { body: NonNullable<operations['valutazioneChiudi']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['valutazioneChiudi']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/valutazione/schede/{id}/chiudi', params), body: params.body }, options),
+  /** Gli obiettivi della scheda, coi pesi, tutti insieme (in bozza): nodi aperti che portano indicatori, del piano
+dell'esercizio della scheda. — PUT /api/valutazione/schede/{id}/obiettivi */
+  valutazioneObiettivi: (params: operations['valutazioneObiettivi']['parameters']['path'] & { body: NonNullable<operations['valutazioneObiettivi']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['valutazioneObiettivi']['responses'][200]['content']['application/json']>({ method: 'PUT', path: fillPath('/api/valutazione/schede/{id}/obiettivi', params), body: params.body }, options),
+  /** Riapre la scheda valutata, col motivo: torna assegnata, i raggiungimenti non sono più fissati. — POST /api/valutazione/schede/{id}/riapri */
+  valutazioneRiapri: (params: operations['valutazioneRiapri']['parameters']['path'] & { body: NonNullable<operations['valutazioneRiapri']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['valutazioneRiapri']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/valutazione/schede/{id}/riapri', params), body: params.body }, options),
+  /** Valuta la scheda (il valutatore, da assegnata): fissa i raggiungimenti e il punteggio; la nota è sua. — POST /api/valutazione/schede/{id}/valuta */
+  valutazioneValuta: (params: operations['valutazioneValuta']['parameters']['path'] & { body: NonNullable<operations['valutazioneValuta']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['valutazioneValuta']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/valutazione/schede/{id}/valuta', params), body: params.body }, options),
+  /** I punteggi delle voci (il valutatore, a scheda assegnata): quelli dati si scrivono, gli altri restano; un punteggio
+vuoto si toglie. — PUT /api/valutazione/schede/{id}/voci */
+  valutazioneVoci: (params: operations['valutazioneVoci']['parameters']['path'] & { body: NonNullable<operations['valutazioneVoci']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['valutazioneVoci']['responses'][200]['content']['application/json']>({ method: 'PUT', path: fillPath('/api/valutazione/schede/{id}/voci', params), body: params.body }, options),
 };

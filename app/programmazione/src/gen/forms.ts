@@ -100,6 +100,17 @@ export const schema = {
       'transizione': { type: 'string' },
     },
   } as FormSchema<T.AzioneDellaCollezione>,
+  'AzioniPossibili': {
+    name: 'AzioniPossibili',
+    fields: {
+      'assegna': { type: 'boolean', required: true },
+      'chiudi': { type: 'boolean', required: true },
+      'obiettivi': { type: 'boolean', required: true },
+      'riapri': { type: 'boolean', required: true },
+      'valuta': { type: 'boolean', required: true },
+      'voci': { type: 'boolean', required: true },
+    },
+  } as FormSchema<T.AzioniPossibili>,
   'CambioDelNodo': {
     name: 'CambioDelNodo',
     fields: {
@@ -346,6 +357,14 @@ export const schema = {
       'collezione': { type: 'string', required: true },
     },
   } as FormSchema<T.ContestoCruscotto>,
+  'CorpoDellaTransizione': {
+    name: 'CorpoDellaTransizione',
+    fields: {
+      'commento': { type: 'string' },
+      'motivo': { type: 'string' },
+      'nota': { type: 'string' },
+    },
+  } as FormSchema<T.CorpoDellaTransizione>,
   'CorrezioneDiStato': {
     name: 'CorrezioneDiStato',
     fields: {
@@ -715,6 +734,15 @@ export const schema = {
       'traduzioni': { type: 'object' },
     },
   } as FormSchema<T.ModelloDelModulo>,
+  'ModelloDiScheda': {
+    name: 'ModelloDiScheda',
+    fields: {
+      'etichetta': { type: 'string', required: true },
+      'nome': { type: 'string', required: true },
+      'parti': { type: 'array', required: true },
+      'traduzioni': { type: 'object' },
+    },
+  } as FormSchema<T.ModelloDiScheda>,
   'ModificaConfigurazioneSdi': {
     name: 'ModificaConfigurazioneSdi',
     fields: {
@@ -860,6 +888,15 @@ export const schema = {
       'raggiungimento': { type: 'number', required: true },
     },
   } as FormSchema<T.NuovaForzatura>,
+  'NuovaScheda': {
+    name: 'NuovaScheda',
+    fields: {
+      'esercizio': { type: 'string', required: true },
+      'modello': { type: 'string', required: true },
+      'persona': { type: 'string', required: true },
+      'valutatore': { type: 'string', required: true },
+    },
+  } as FormSchema<T.NuovaScheda>,
   'NuovaVariazione': {
     name: 'NuovaVariazione',
     fields: {
@@ -977,6 +1014,26 @@ export const schema = {
       'username': { type: 'string', required: true, minLength: 1, maxLength: 100, pattern: '^[a-z0-9._-]+$' },
     },
   } as FormSchema<T.NuovoUtente>,
+  'ObiettivoAssegnato': {
+    name: 'ObiettivoAssegnato',
+    fields: {
+      'nodo': { type: 'string', required: true },
+      'peso': { type: 'number', required: true },
+    },
+  } as FormSchema<T.ObiettivoAssegnato>,
+  'ObiettivoDellaScheda': {
+    name: 'ObiettivoDellaScheda',
+    fields: {
+      'albero': { type: 'string', required: true },
+      'chiuso': { type: 'boolean', required: true },
+      'codice': { type: 'string', required: true },
+      'nodo': { type: 'string', required: true },
+      'peso': { type: 'number', required: true },
+      'posizione': { type: 'string', required: true },
+      'raggiungimento': { type: 'number' },
+      'titolo': { type: 'string' },
+    },
+  } as FormSchema<T.ObiettivoDellaScheda>,
   'OrdineCollezioni': {
     name: 'OrdineCollezioni',
     fields: {
@@ -1029,6 +1086,25 @@ export const schema = {
       'tipo': { type: 'string', required: true },
     },
   } as FormSchema<T.Parametro>,
+  'ParteDellaScheda': {
+    name: 'ParteDellaScheda',
+    fields: {
+      'etichetta': { type: 'string', required: true },
+      'peso': { type: 'number', required: true },
+      'scala': { type: 'object' },
+      'tipo': { type: 'object', required: true },
+      'traduzioni': { type: 'object' },
+      'voci': { type: 'array' },
+    },
+  } as FormSchema<T.ParteDellaScheda>,
+  'ParteNelConto': {
+    name: 'ParteNelConto',
+    fields: {
+      'peso': { type: 'number', required: true },
+      'punteggio': { type: 'number' },
+      'tipo': { type: 'object', required: true },
+    },
+  } as FormSchema<T.ParteNelConto>,
   'Permesso': {
     name: 'Permesso',
     fields: {
@@ -1052,6 +1128,13 @@ export const schema = {
       'nome': { type: 'string', required: true },
     },
   } as FormSchema<T.Persona>,
+  'PersonaDellaScheda': {
+    name: 'PersonaDellaScheda',
+    fields: {
+      'id': { type: 'string', required: true },
+      'nome': { type: 'string', required: true },
+    },
+  } as FormSchema<T.PersonaDellaScheda>,
   'PesoDelNodo': {
     name: 'PesoDelNodo',
     fields: {
@@ -1149,6 +1232,14 @@ export const schema = {
       'riuscita': { type: 'boolean', required: true },
     },
   } as FormSchema<T.ProvaCollegamento>,
+  'PunteggioDellaVoce': {
+    name: 'PunteggioDellaVoce',
+    fields: {
+      'codice': { type: 'string', required: true },
+      'nota': { type: 'string' },
+      'punteggio': { type: 'number' },
+    },
+  } as FormSchema<T.PunteggioDellaVoce>,
   'RaggiungimentoDelPiano': {
     name: 'RaggiungimentoDelPiano',
     fields: {
@@ -1369,6 +1460,13 @@ export const schema = {
       'versione': { type: 'string', required: true },
     },
   } as FormSchema<T.Salute>,
+  'ScalaDeiPunteggi': {
+    name: 'ScalaDeiPunteggi',
+    fields: {
+      'max': { type: 'number', required: true },
+      'min': { type: 'number', required: true },
+    },
+  } as FormSchema<T.ScalaDeiPunteggi>,
   'Scelta': {
     name: 'Scelta',
     fields: {
@@ -1383,6 +1481,39 @@ export const schema = {
       'testata': { type: 'object' },
     },
   } as FormSchema<T.Scheda>,
+  'SchedaDiValutazione': {
+    name: 'SchedaDiValutazione',
+    fields: {
+      'commento': { type: 'string' },
+      'esercizio': { type: 'string', required: true },
+      'id': { type: 'string', required: true },
+      'modello': { type: 'object', required: true },
+      'motivo': { type: 'string' },
+      'nota': { type: 'string' },
+      'obiettivi': { type: 'array', required: true },
+      'parti': { type: 'array', required: true },
+      'persona': { type: 'object', required: true },
+      'provvisorio': { type: 'boolean', required: true },
+      'punteggio': { type: 'number' },
+      'puoi': { type: 'object', required: true },
+      'stato': { type: 'object', required: true },
+      'valutatore': { type: 'object', required: true },
+      'voci': { type: 'array', required: true },
+    },
+  } as FormSchema<T.SchedaDiValutazione>,
+  'SchedaInElenco': {
+    name: 'SchedaInElenco',
+    fields: {
+      'esercizio': { type: 'string', required: true },
+      'etichetta': { type: 'string', required: true },
+      'id': { type: 'string', required: true },
+      'modello': { type: 'string', required: true },
+      'persona': { type: 'object', required: true },
+      'punteggio': { type: 'number' },
+      'stato': { type: 'object', required: true },
+      'valutatore': { type: 'object', required: true },
+    },
+  } as FormSchema<T.SchedaInElenco>,
   'ScritturaValore': {
     name: 'ScritturaValore',
     fields: {
@@ -1705,6 +1836,23 @@ export const schema = {
       'totale': { type: 'string' },
     },
   } as FormSchema<T.VistaPersonale>,
+  'VoceDelModello': {
+    name: 'VoceDelModello',
+    fields: {
+      'codice': { type: 'string', required: true },
+      'descrizione': { type: 'string' },
+      'etichetta': { type: 'string', required: true },
+      'traduzioni': { type: 'object' },
+    },
+  } as FormSchema<T.VoceDelModello>,
+  'VoceDellaScheda': {
+    name: 'VoceDellaScheda',
+    fields: {
+      'codice': { type: 'string', required: true },
+      'nota': { type: 'string' },
+      'punteggio': { type: 'number' },
+    },
+  } as FormSchema<T.VoceDellaScheda>,
   'Webhook': {
     name: 'Webhook',
     fields: {

@@ -2052,6 +2052,183 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/valutazione/modelli": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** I modelli di scheda; con `lingua`, le etichette in quella lingua dove il modello le traduce. */
+        get: operations["valutazioneModelli"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/valutazione/modelli/{nome}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Scrive un modello di scheda (gli amministratori). */
+        put: operations["valutazioneModelloScrivi"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/valutazione/schede": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Le schede che chi legge vede: con `leggere` su `_valutazione` tutte, se no quelle dove è persona o valutatore. */
+        get: operations["valutazioneSchede"];
+        put?: never;
+        /** Una scheda nuova, in bozza, per una persona in un esercizio, col suo valutatore. */
+        post: operations["valutazioneSchedaCrea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/valutazione/schede/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Una scheda intera, col conto; con `lingua`, le etichette del modello e i titoli dei nodi in quella lingua. */
+        get: operations["valutazioneScheda"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/valutazione/schede/{id}/assegna": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Assegna la scheda (da bozza): con la parte degli obiettivi, ne vuole almeno uno. */
+        post: operations["valutazioneAssegna"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/valutazione/schede/{id}/chiudi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** La presa visione del valutato, col suo commento: la scheda valutata si chiude. */
+        post: operations["valutazioneChiudi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/valutazione/schede/{id}/obiettivi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Gli obiettivi della scheda, coi pesi, tutti insieme (in bozza): nodi aperti che portano indicatori, del piano
+         *     dell'esercizio della scheda.
+         */
+        put: operations["valutazioneObiettivi"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/valutazione/schede/{id}/riapri": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Riapre la scheda valutata, col motivo: torna assegnata, i raggiungimenti non sono più fissati. */
+        post: operations["valutazioneRiapri"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/valutazione/schede/{id}/valuta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Valuta la scheda (il valutatore, da assegnata): fissa i raggiungimenti e il punteggio; la nota è sua. */
+        post: operations["valutazioneValuta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/valutazione/schede/{id}/voci": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * I punteggi delle voci (il valutatore, a scheda assegnata): quelli dati si scrivono, gli altri restano; un punteggio
+         *     vuoto si toglie.
+         */
+        put: operations["valutazioneVoci"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/variazioni": {
         parameters: {
             query?: never;
@@ -2351,6 +2528,15 @@ export interface components {
             script: string;
             /** @description La transizione dopo cui parte, per `dopoLaTransizione`. */
             transizione?: string | null;
+        };
+        /** @description Che cosa può fare chi legge, adesso (fuori dal calendario, che decide alla scrittura). */
+        AzioniPossibili: {
+            assegna: boolean;
+            chiudi: boolean;
+            obiettivi: boolean;
+            riapri: boolean;
+            valuta: boolean;
+            voci: boolean;
         };
         /**
          * Format: binary
@@ -2730,6 +2916,14 @@ export interface components {
             altrimenti: string;
             campo: string;
             collezione: string;
+        };
+        CorpoDellaTransizione: {
+            /** @description Per chiudere: il commento del valutato. */
+            commento?: string | null;
+            /** @description Per riaprire: obbligatorio. */
+            motivo?: string | null;
+            /** @description Per valutare: la nota del valutatore. */
+            nota?: string | null;
         };
         CorrezioneDiStato: {
             /** @description Perché lo stato non era quello reale. Obbligatorio: resta nel registro. */
@@ -3216,6 +3410,16 @@ export interface components {
                 };
             };
         };
+        /** @description Un modello di scheda: le parti coi loro pesi. */
+        ModelloDiScheda: {
+            etichetta: string;
+            nome: string;
+            parti: components["schemas"]["ParteDellaScheda"][];
+            /** @description L'etichetta nelle altre lingue del modello dei dati. */
+            traduzioni?: {
+                [key: string]: string;
+            };
+        };
         /** @description Una configurazione da salvare. Dei segreti si scrivono solo quelli da cambiare; uno vuoto si toglie. */
         ModificaConfigurazioneSdi: {
             intermediario: string;
@@ -3394,6 +3598,15 @@ export interface components {
              */
             raggiungimento: number;
         };
+        NuovaScheda: {
+            /** Format: uuid */
+            esercizio: string;
+            modello: string;
+            /** Format: uuid */
+            persona: string;
+            /** Format: uuid */
+            valutatore: string;
+        };
         NuovaVariazione: {
             /** @description Il riferimento all'atto che la adotta (una delibera). */
             atto?: string | null;
@@ -3515,6 +3728,31 @@ export interface components {
             societa?: string[];
             username: string;
         };
+        ObiettivoAssegnato: {
+            /** Format: uuid */
+            nodo: string;
+            /** Format: double */
+            peso: number;
+        };
+        /**
+         * @description Un obiettivo della scheda: il nodo, il peso, il raggiungimento (fissato dalla valutazione in poi; prima, quello di
+         *     adesso).
+         */
+        ObiettivoDellaScheda: {
+            /** Format: uuid */
+            albero: string;
+            chiuso: boolean;
+            codice: string;
+            /** Format: uuid */
+            nodo: string;
+            /** Format: double */
+            peso: number;
+            posizione: string;
+            /** Format: double */
+            raggiungimento?: number | null;
+            /** @description Chi legge la scheda vede i titoli dei suoi obiettivi, anche senza leggere la collezione. */
+            titolo?: string | null;
+        };
         /** @enum {string} */
         Operazione: "installazione" | "aggiornamento" | "rimozione" | "nessuna";
         OrdineCollezioni: {
@@ -3591,6 +3829,29 @@ export interface components {
          * @enum {string}
          */
         ParteDelNodo: "nodo" | "elemento" | "peso" | "indicatore" | "valore";
+        ParteDellaScheda: {
+            etichetta: string;
+            /**
+             * Format: double
+             * @description Il peso nel punteggio, in percentuale: le parti fanno 100.
+             */
+            peso: number;
+            scala?: components["schemas"]["ScalaDeiPunteggi"] | null;
+            tipo: components["schemas"]["TipoDiParte"];
+            traduzioni?: {
+                [key: string]: string;
+            };
+            /** @description Per i comportamenti: le voci. */
+            voci?: components["schemas"]["VoceDelModello"][];
+        };
+        /** @description Una parte nel conto: il suo punteggio da 0 a 100, se completo. */
+        ParteNelConto: {
+            /** Format: double */
+            peso: number;
+            /** Format: double */
+            punteggio?: number | null;
+            tipo: components["schemas"]["TipoDiParte"];
+        };
         /** @enum {string} */
         Periodicita: "annuale" | "semestrale" | "trimestrale" | "mensile";
         Permesso: {
@@ -3626,6 +3887,13 @@ export interface components {
         Persona: {
             /** Format: uuid */
             id: string;
+            nome: string;
+        };
+        /** @description Una persona come la mostra la scheda. */
+        PersonaDellaScheda: {
+            /** Format: uuid */
+            id: string;
+            /** @description Cognome e nome. */
             nome: string;
         };
         PesoDelNodo: {
@@ -3724,6 +3992,15 @@ export interface components {
         ProvaCollegamento: {
             messaggio: string;
             riuscita: boolean;
+        };
+        PunteggioDellaVoce: {
+            codice: string;
+            nota?: string | null;
+            /**
+             * Format: double
+             * @description Senza, il punteggio si toglie.
+             */
+            punteggio?: number | null;
         };
         /**
          * @description Quando parte un'azione.
@@ -3990,6 +4267,12 @@ export interface components {
         Salute: {
             versione: string;
         };
+        ScalaDeiPunteggi: {
+            /** Format: double */
+            max: number;
+            /** Format: double */
+            min: number;
+        };
         Scelta: {
             testo: string;
             valore: components["schemas"]["ValoreScelta"];
@@ -4001,6 +4284,46 @@ export interface components {
         Scheda: {
             linguette?: components["schemas"]["Linguetta"][];
             testata?: components["schemas"]["TestataScheda"] | null;
+        };
+        /** @description Una scheda intera. */
+        SchedaDiValutazione: {
+            commento?: string | null;
+            /** Format: uuid */
+            esercizio: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Il modello, nella lingua chiesta. */
+            modello: components["schemas"]["ModelloDiScheda"];
+            /** @description Perché è stata riaperta, l'ultima volta. */
+            motivo?: string | null;
+            nota?: string | null;
+            obiettivi: components["schemas"]["ObiettivoDellaScheda"][];
+            parti: components["schemas"]["ParteNelConto"][];
+            persona: components["schemas"]["PersonaDellaScheda"];
+            provvisorio: boolean;
+            /**
+             * Format: double
+             * @description Fissato dalla valutazione; prima, il conto provvisorio (se completo).
+             */
+            punteggio?: number | null;
+            puoi: components["schemas"]["AzioniPossibili"];
+            stato: components["schemas"]["StatoDellaScheda"];
+            valutatore: components["schemas"]["PersonaDellaScheda"];
+            voci: components["schemas"]["VoceDellaScheda"][];
+        };
+        /** @description Una scheda nell'elenco. */
+        SchedaInElenco: {
+            /** Format: uuid */
+            esercizio: string;
+            etichetta: string;
+            /** Format: uuid */
+            id: string;
+            modello: string;
+            persona: components["schemas"]["PersonaDellaScheda"];
+            /** Format: double */
+            punteggio?: number | null;
+            stato: components["schemas"]["StatoDellaScheda"];
+            valutatore: components["schemas"]["PersonaDellaScheda"];
         };
         /** @description Il valore di un periodo, per intero: ciò che manca diventa vuoto. */
         ScritturaValore: {
@@ -4102,6 +4425,8 @@ export interface components {
         /** @enum {string} */
         StatoDellaForzatura: "proposta" | "validata" | "respinta" | "superata";
         /** @enum {string} */
+        StatoDellaScheda: "bozza" | "assegnata" | "valutata" | "chiusa";
+        /** @enum {string} */
         StatoDellaVariazione: "aperta" | "approvata" | "respinta";
         /** @description La storia di un nodo, dalla revisione più recente. */
         StoriaDelNodo: {
@@ -4156,6 +4481,8 @@ export interface components {
             /** @description I valori dei loro indicatori passano dalla proposta e dalla validazione; senza, scritti sono validati. */
             validazione?: boolean;
         };
+        /** @enum {string} */
+        TipoDiParte: "obiettivi" | "comportamenti";
         /** @enum {string} */
         TipoDiProposta: "elemento" | "nodo_nuovo" | "nodo_chiuso" | "indicatore_nuovo" | "indicatore_modifica" | "indicatore_chiuso" | "target" | "peso_nodo";
         /** @description Un tipo d'intermediario coi suoi parametri. */
@@ -4409,6 +4736,21 @@ export interface components {
             raggruppa?: string | null;
             stato?: string | null;
             totale?: string | null;
+        };
+        VoceDelModello: {
+            codice: string;
+            descrizione?: string | null;
+            etichetta: string;
+            /** @description L'etichetta nelle altre lingue. */
+            traduzioni?: {
+                [key: string]: string;
+            };
+        };
+        VoceDellaScheda: {
+            codice: string;
+            nota?: string | null;
+            /** Format: double */
+            punteggio?: number | null;
         };
         Webhook: {
             attivo: boolean;
@@ -10143,6 +10485,594 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    valutazioneModelli: {
+        parameters: {
+            query?: {
+                /** @description Una delle lingue del modello; senza, la principale. */
+                lingua?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelloDiScheda"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    valutazioneModelloScrivi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nome: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModelloDiScheda"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ModelloDiScheda"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    valutazioneSchede: {
+        parameters: {
+            query?: {
+                esercizio?: string;
+                persona?: string;
+                /** @description Una delle lingue del modello dei dati, per le etichette dei modelli. */
+                lingua?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedaInElenco"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    valutazioneSchedaCrea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NuovaScheda"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedaDiValutazione"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    valutazioneScheda: {
+        parameters: {
+            query?: {
+                /** @description Una delle lingue del modello; senza, la principale. */
+                lingua?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedaDiValutazione"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    valutazioneAssegna: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorpoDellaTransizione"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedaDiValutazione"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    valutazioneChiudi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorpoDellaTransizione"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedaDiValutazione"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    valutazioneObiettivi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ObiettivoAssegnato"][];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedaDiValutazione"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    valutazioneRiapri: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorpoDellaTransizione"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedaDiValutazione"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    valutazioneValuta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CorpoDellaTransizione"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedaDiValutazione"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    valutazioneVoci: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PunteggioDellaVoce"][];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SchedaDiValutazione"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
             };
         };
     };

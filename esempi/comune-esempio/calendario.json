@@ -53,5 +53,16 @@
     "anno_fine": 1,
     "mese_fine": 6,
     "giorno_fine": 30
+  },
+  {
+    "codice": "valutazione",
+    "etichetta": "Valutazione individuale",
+    "collezioni": "_valutazione",
+    "anno_inizio": 1,
+    "mese_inizio": 1,
+    "giorno_inizio": 15,
+    "anno_fine": 1,
+    "mese_fine": 3,
+    "giorno_fine": 31
   }
 ]

@@ -10,6 +10,7 @@ ordito-dati.workspace = true
 ordito-ente.workspace = true
 ordito-albero.workspace = true
 ordito-piano.workspace = true
+ordito-valutazione.workspace = true
 anyhow.workspace = true
 axum.workspace = true
 rust-embed.workspace = true

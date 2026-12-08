@@ -51,6 +51,7 @@ pub fn migrazioni(schema: &'static str) -> Migrator {
 }
 
 mod raggiungimento;
+pub use raggiungimento::{RaggiungimentoDelPiano, RaggiungimentoDiUnaVoce, dell_albero as raggiungimento_dell_albero};
 mod storia;
 mod variazioni;
 

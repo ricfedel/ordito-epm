@@ -1,0 +1,54 @@
+[
+  {
+    "nome": "responsabili",
+    "etichetta": "Scheda dei responsabili",
+    "traduzioni": {
+      "en": "Managers' appraisal form"
+    },
+    "parti": [
+      {
+        "tipo": "obiettivi",
+        "etichetta": "Obiettivi di sostenibilità",
+        "traduzioni": {
+          "en": "Sustainability goals"
+        },
+        "peso": 60
+      },
+      {
+        "tipo": "comportamenti",
+        "etichetta": "Competenze",
+        "traduzioni": {
+          "en": "Skills"
+        },
+        "peso": 40,
+        "scala": {
+          "min": 1,
+          "max": 4
+        },
+        "voci": [
+          {
+            "codice": "RES",
+            "etichetta": "Orientamento al risultato",
+            "traduzioni": {
+              "en": "Results orientation"
+            }
+          },
+          {
+            "codice": "TEAM",
+            "etichetta": "Lavoro di squadra",
+            "traduzioni": {
+              "en": "Teamwork"
+            }
+          },
+          {
+            "codice": "SICU",
+            "etichetta": "Cura della sicurezza",
+            "traduzioni": {
+              "en": "Safety awareness"
+            }
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -38,6 +38,7 @@ declare global {
     'elenco-moduli': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/dati-ui/src/modello/elenco-moduli/elenco-moduli').props>;
     'elenco-progetti': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/base-ui/src/amministrazione/elenco-progetti/elenco-progetti').props>;
     'elenco-ruoli': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/base-ui/src/amministrazione/elenco-ruoli/elenco-ruoli').props>;
+    'elenco-schede': import('nucleo').ElementOf<typeof import('../features/valutazione/elenco-schede/elenco-schede').props>;
     'elenco-societa': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/base-ui/src/amministrazione/elenco-societa/elenco-societa').props>;
     'elenco-sorgenti': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/base-ui/src/amministrazione/elenco-sorgenti/elenco-sorgenti').props>;
     'elenco-token': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/base-ui/src/amministrazione/elenco-token/elenco-token').props>;
@@ -79,6 +80,7 @@ declare global {
     'scheda-flusso': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/dati-ui/src/modello/scheda-flusso/scheda-flusso').props>;
     'scheda-indicatore': import('nucleo').ElementOf<typeof import('../features/piano/scheda-indicatore/scheda-indicatore').props>;
     'scheda-ruolo': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/base-ui/src/amministrazione/scheda-ruolo/scheda-ruolo').props>;
+    'scheda-valutazione': import('nucleo').ElementOf<typeof import('../features/valutazione/scheda-valutazione/scheda-valutazione').props>;
     'scheda-webhook': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/base-ui/src/amministrazione/scheda-webhook/scheda-webhook').props>;
     'sdi-elemento': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/dati-ui/src/contenuti/sdi-elemento/sdi-elemento').props>;
     'selettore-elementi': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/dati-ui/src/contenuti/selettore-elementi/selettore-elementi').props>;

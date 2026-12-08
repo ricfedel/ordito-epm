@@ -79,6 +79,12 @@
         "leggere": true,
         "modificare": true,
         "promuovere": true
+      },
+      {
+        "collezione": "_valutazione",
+        "leggere": true,
+        "creare": true,
+        "modificare": true
       }
     ]
   },
