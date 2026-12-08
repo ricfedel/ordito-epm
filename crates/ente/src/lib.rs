@@ -70,10 +70,6 @@ impl Fase {
     }
 }
 
-fn data(v: Option<&Value>) -> Option<NaiveDate> {
-    v.and_then(Value::as_str).and_then(|s| NaiveDate::parse_from_str(s.get(..10)?, "%Y-%m-%d").ok())
-}
-
 fn it(d: Option<NaiveDate>) -> String {
     d.map(|d| d.format("%d/%m/%Y").to_string()).unwrap_or_else(|| "?".into())
 }
@@ -87,27 +83,36 @@ impl Calendario {
     /// Si può scrivere adesso un elemento di `c` dell'esercizio `esercizio`? Le righe lette restano lette fino alla
     /// fine della transazione: chi intanto chiude la fase aspetta, e poi vede questa scrittura.
     async fn esigi(&self, db: &mut PgConnection, c: &Collezione, esercizio: Uuid) -> Esito<()> {
-        let riga: Option<(Option<String>, Value)> = sqlx::query_as("select stato, dati from elemento where collezione = 'esercizi' and id = $1 for share")
-            .bind(esercizio)
-            .fetch_optional(&mut *db)
-            .await?;
-        let Some((stato, dati)) = riga else { return Ok(()) };
-        let anno = dati.get("anno").map(Value::to_string).unwrap_or_default();
+        // I dati stanno nelle tabelle delle collezioni (Ordito R-132); le righe si leggono e restano lette nel catalogo.
+        let Some(schema) = ordito_dati::tabelle::schema_del_prodotto(&mut *db).await? else { return Ok(()) };
+        let s = ordito_dati::tabelle::q(&schema);
+        let riga: Option<(Option<String>, Option<i64>)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+            "select e.stato, x.anno from elemento e join {s}.esercizi x on x.id = e.id where e.collezione = 'esercizi' and e.id = $1 for share of e"
+        )))
+        .bind(esercizio)
+        .fetch_optional(&mut *db)
+        .await?;
+        let Some((stato, anno)) = riga else { return Ok(()) };
+        let anno = anno.map(|a| a.to_string()).unwrap_or_default();
         if stato.as_deref() == Some("chiuso") {
             return Err(Errore::Conflitto(format!("L'esercizio {anno} è chiuso: «{}» non si scrive più", c.etichetta)));
         }
-        let righe: Vec<Value> = sqlx::query_scalar("select dati from elemento where collezione = 'fasi_esercizio' and dati ->> 'dell_esercizio' = $1 for share")
-            .bind(esercizio.to_string())
-            .fetch_all(&mut *db)
-            .await?;
+        type RigaFase = (Option<String>, Option<NaiveDate>, Option<NaiveDate>, Option<bool>, Option<String>);
+        let righe: Vec<RigaFase> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+            "select f.etichetta, f.dal, f.al, f.chiusa, f.collezioni from elemento e join {s}.fasi_esercizio f on f.id = e.id
+              where e.collezione = 'fasi_esercizio' and f.dell_esercizio = $1 for share of e"
+        )))
+        .bind(esercizio)
+        .fetch_all(&mut *db)
+        .await?;
         let fasi: Vec<Fase> = righe
-            .iter()
-            .map(|f| Fase {
-                etichetta: f.get("etichetta").and_then(Value::as_str).unwrap_or_default().to_owned(),
-                dal: data(f.get("dal")),
-                al: data(f.get("al")),
-                chiusa: f.get("chiusa").and_then(Value::as_bool).unwrap_or(false),
-                collezioni: f.get("collezioni").and_then(Value::as_str).unwrap_or_default().split(',').map(|x| x.trim().to_owned()).filter(|x| !x.is_empty()).collect(),
+            .into_iter()
+            .map(|(etichetta, dal, al, chiusa, collezioni)| Fase {
+                etichetta: etichetta.unwrap_or_default(),
+                dal,
+                al,
+                chiusa: chiusa.unwrap_or(false),
+                collezioni: collezioni.unwrap_or_default().split(',').map(|x| x.trim().to_owned()).filter(|x| !x.is_empty()).collect(),
             })
             .filter(|f| f.collezioni.contains(&c.nome))
             .collect();
@@ -123,12 +128,21 @@ impl Calendario {
     }
 
     /// Gli esercizi toccati da una scrittura: quello dei dati nuovi e, in una modifica, quello di prima.
-    async fn toccati(db: &mut PgConnection, id: Option<Uuid>, dati: &Map<String, Value>) -> Esito<Vec<Uuid>> {
+    async fn toccati(db: &mut PgConnection, c: &Collezione, id: Option<Uuid>, dati: &Map<String, Value>) -> Esito<Vec<Uuid>> {
         let mut esercizi: Vec<Uuid> = esercizio_di(dati).into_iter().collect();
-        if let Some(id) = id {
-            let prima: Option<Option<String>> =
-                sqlx::query_scalar("select dati ->> 'esercizio' from elemento where id = $1").bind(id).fetch_optional(&mut *db).await?;
-            if let Some(e) = prima.flatten().and_then(|s| Uuid::parse_str(&s).ok())
+        if let Some(id) = id
+            && c.campo("esercizio").is_some()
+            && let Some(schema) = ordito_dati::tabelle::schema_del_prodotto(&mut *db).await?
+        {
+            let prima: Option<Option<Uuid>> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+                "select esercizio from {}.{} where id = $1",
+                ordito_dati::tabelle::q(&schema),
+                ordito_dati::tabelle::q(&c.nome)
+            )))
+            .bind(id)
+            .fetch_optional(&mut *db)
+            .await?;
+            if let Some(e) = prima.flatten()
                 && !esercizi.contains(&e)
             {
                 esercizi.push(e);
@@ -153,7 +167,7 @@ impl Regole for Calendario {
             if DEL_CALENDARIO.contains(&c.nome.as_str()) {
                 return Ok(());
             }
-            for e in Self::toccati(db, id, dati).await? {
+            for e in Self::toccati(db, c, id, dati).await? {
                 self.esigi(db, c, e).await?;
             }
             Ok(())
