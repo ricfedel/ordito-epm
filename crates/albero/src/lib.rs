@@ -19,8 +19,11 @@
 //! I permessi: la risorsa `_alberi` dei ruoli (leggere, creare alberi e riporti, modificare i nodi); per il riporto
 //! anche la creazione nelle collezioni, e le regole del prodotto su ogni elemento nuovo. Il titolo di un nodo si vede
 //! se si leggono gli elementi della sua collezione.
+//!
+//! Le lingue (R6): `?lingua=en` dà i titoli dei nodi nella lingua chiesta, dove il campo del titolo è traducibile e la
+//! traduzione c'è (se no quello della principale), e le etichette dei tipi d'albero dal loro blocco `traduzioni`.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{BTreeMap, HashMap, HashSet};
 
 use axum::Json;
 use axum::extract::{Path, Query, State};
@@ -33,6 +36,7 @@ use ordito_dati::flussi::Transizione;
 use ordito_dati::modello::{Collezione, Modello, TipoCampo};
 use ordito_dati::regole::Regole;
 use ordito_dati::storia::{Lavoro, Motivo};
+use ordito_dati::traduzioni::LinguaChiesta;
 use serde::{Deserialize, Serialize};
 use serde_json::{Map, Value, json};
 use sqlx::migrate::Migrator;
@@ -78,6 +82,9 @@ pub struct TipoAlbero {
     pub nome: String,
     pub etichetta: String,
     pub scala: Vec<TipoDiNodo>,
+    /// L'etichetta nelle altre lingue del modello: `{ "en": "Sustainability plan" }`.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub traduzioni: BTreeMap<String, String>,
 }
 
 /// Una collezione sulla scala di un tipo d'albero.
@@ -106,6 +113,14 @@ fn campo_titolo() -> String {
 }
 
 impl TipoAlbero {
+    /// L'etichetta nella lingua `lingua`, dove il tipo la traduce.
+    pub fn nella_lingua(mut self, lingua: Option<&str>) -> Self {
+        if let Some(t) = lingua.and_then(|l| self.traduzioni.get(l)) {
+            self.etichetta = t.clone();
+        }
+        self
+    }
+
     /// Il tipo di nodo di una collezione sulla scala.
     pub fn gradino(&self, collezione: &str) -> Option<&TipoDiNodo> {
         self.scala.iter().find(|t| t.collezione == collezione)
@@ -198,13 +213,32 @@ pub struct FiltroAlberi {
 // I tipi
 // ---------------------------------------------------------------------------------------------------------------
 
-/// I tipi d'albero.
-#[utoipa::path(get, path = "/api/alberi/tipi", tag = "alberi", operation_id = "alberiTipi",
-    responses((status = 200, body = Vec<TipoAlbero>), (status = 403, body = ordito_base::errore::ProblemDetail)))]
-async fn tipi(State(stato): State<Stato>, chi: Chi) -> Esito<Json<Vec<TipoAlbero>>> {
+/// I tipi d'albero; con `lingua`, le etichette in quella lingua dove il tipo le traduce.
+#[utoipa::path(get, path = "/api/alberi/tipi", tag = "alberi", operation_id = "alberiTipi", params(LinguaChiesta),
+    responses((status = 200, body = Vec<TipoAlbero>), (status = 400, body = ordito_base::errore::ProblemDetail),
+        (status = 403, body = ordito_base::errore::ProblemDetail)))]
+async fn tipi(State(stato): State<Stato>, chi: Chi, Query(l): Query<LinguaChiesta>) -> Esito<Json<Vec<TipoAlbero>>> {
     chi.ruolo.esigi(Azione::Leggere, RISORSA, ETICHETTA)?;
+    let modello = stato.modello().await?;
+    let lingua = lingua_del_modello(&modello, l.lingua.as_deref())?;
     let righe: Vec<(Value,)> = sqlx::query_as("select definizione from albero_tipo order by nome").fetch_all(&stato.db).await?;
-    righe.into_iter().map(|(d,)| serde_json::from_value(d).map_err(|e| Errore::Interno(e.into()))).collect::<Esito<_>>().map(Json)
+    righe
+        .into_iter()
+        .map(|(d,)| serde_json::from_value::<TipoAlbero>(d).map(|t| t.nella_lingua(lingua.as_deref())).map_err(|e| Errore::Interno(e.into())))
+        .collect::<Esito<_>>()
+        .map(Json)
+}
+
+/// La lingua chiesta, se è una delle lingue del modello oltre la principale; `None` per la principale o senza. Un
+/// codice che il modello non ha è un 400. (Le etichette valgono anche sullo schema di Trama, dove i dati non si
+/// traducono: per questo non basta `traduzioni::lingua_chiesta`.)
+fn lingua_del_modello(modello: &Modello, chiesta: Option<&str>) -> Esito<Option<String>> {
+    match chiesta.map(str::trim).filter(|l| !l.is_empty()) {
+        None => Ok(None),
+        Some(l) if modello.lingue.first().is_some_and(|p| p == l) => Ok(None),
+        Some(l) if modello.lingue.iter().any(|x| x == l) => Ok(Some(l.to_owned())),
+        Some(l) => Err(Errore::campo("lingua", format!("La lingua «{l}» non è fra quelle del modello"))),
+    }
 }
 
 /// Scrive un tipo d'albero (gli amministratori). La scala si controlla sul modello di adesso.
@@ -259,6 +293,14 @@ fn esigi_tipo(modello: &Modello, tipo: &TipoAlbero) -> Esito<()> {
     }
     if tipo.scala.is_empty() {
         return Err(Errore::campo("scala", "La scala ha almeno una collezione"));
+    }
+    for (l, t) in &tipo.traduzioni {
+        if !ordito_dati::traduzioni::lingua_valida(l) {
+            return Err(Errore::campo("traduzioni", format!("«{l}» non è un codice di lingua (it, en, de-CH)")));
+        }
+        if t.trim().is_empty() {
+            return Err(Errore::campo(&format!("traduzioni.{l}"), "Manca l'etichetta"));
+        }
     }
     let mut viste = HashSet::new();
     for (i, t) in tipo.scala.iter().enumerate() {
@@ -376,27 +418,29 @@ async fn blocca(tx: &mut Transaction<'static, Postgres>, id: Uuid) -> Esito<Albe
         .ok_or_else(|| Errore::NonTrovato("L'albero non c'è".into()))
 }
 
-/// Un albero intero, con i titoli degli elementi, in una query.
-#[utoipa::path(get, path = "/api/alberi/{id}", tag = "alberi", operation_id = "alberiLeggi", params(("id" = Uuid, Path)),
-    responses((status = 200, body = AlberoLetto), (status = 403, body = ordito_base::errore::ProblemDetail),
-        (status = 404, body = ordito_base::errore::ProblemDetail)))]
-async fn leggi(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>) -> Esito<Json<AlberoLetto>> {
+/// Un albero intero, con i titoli degli elementi, in una query; con `lingua`, i titoli in quella lingua.
+#[utoipa::path(get, path = "/api/alberi/{id}", tag = "alberi", operation_id = "alberiLeggi", params(("id" = Uuid, Path), LinguaChiesta),
+    responses((status = 200, body = AlberoLetto), (status = 400, body = ordito_base::errore::ProblemDetail),
+        (status = 403, body = ordito_base::errore::ProblemDetail), (status = 404, body = ordito_base::errore::ProblemDetail)))]
+async fn leggi(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>, Query(l): Query<LinguaChiesta>) -> Esito<Json<AlberoLetto>> {
     chi.ruolo.esigi(Azione::Leggere, RISORSA, ETICHETTA)?;
+    let modello = stato.modello().await?;
+    let lingua = ordito_dati::traduzioni::lingua_chiesta(&modello, l.lingua.as_deref())?;
     let mut db = stato.db.acquire().await?;
     let albero = albero(&mut db, id).await?;
     let tipo = tipo_di(&mut db, &albero.tipo).await?;
-    let modello = stato.modello().await?;
-    let nodi = nodi(&mut db, &modello, &chi, &tipo, id, None).await?;
+    let nodi = nodi(&mut db, &modello, &chi, &tipo, id, None, lingua.as_deref()).await?;
     Ok(Json(AlberoLetto { albero, nodi }))
 }
 
-/// I nodi di un albero (o uno solo), col titolo dell'elemento dalla tabella della sua collezione.
-async fn nodi(db: &mut PgConnection, modello: &Modello, chi: &Chi, tipo: &TipoAlbero, albero: Uuid, solo: Option<Uuid>) -> Esito<Vec<NodoAlbero>> {
+/// I nodi di un albero (o uno solo), col titolo dell'elemento dalla tabella della sua collezione; con `lingua`, dalla
+/// tabella nella lingua, dove il titolo tradotto prende il posto di quello della principale.
+async fn nodi(db: &mut PgConnection, modello: &Modello, chi: &Chi, tipo: &TipoAlbero, albero: Uuid, solo: Option<Uuid>, lingua: Option<&str>) -> Esito<Vec<NodoAlbero>> {
     let mut giunte = String::new();
     let mut titoli = Vec::new();
     for (i, t) in tipo.scala.iter().enumerate() {
         let Ok(c) = modello.collezione(&t.collezione) else { continue };
-        let Some(tabella) = modello.tabella(c) else { continue };
+        let Some(tabella) = ordito_dati::traduzioni::tabella_nella_lingua(modello, c, lingua) else { continue };
         if !chi.ruolo.puo(Azione::Leggere, &c.nome) || !c.campi.iter().any(|f| f.nome == t.titolo && testuale(&f.tipo)) {
             continue;
         }
@@ -426,7 +470,7 @@ async fn un_nodo(stato: &Stato, chi: &Chi, albero: Uuid, id: Uuid) -> Esito<Nodo
     let a = self::albero(&mut db, albero).await?;
     let tipo = tipo_di(&mut db, &a.tipo).await?;
     let modello = stato.modello().await?;
-    nodi(&mut db, &modello, chi, &tipo, albero, Some(id)).await?.pop().ok_or_else(|| Errore::NonTrovato("Il nodo non c'è".into()))
+    nodi(&mut db, &modello, chi, &tipo, albero, Some(id), None).await?.pop().ok_or_else(|| Errore::NonTrovato("Il nodo non c'è".into()))
 }
 
 // ---------------------------------------------------------------------------------------------------------------

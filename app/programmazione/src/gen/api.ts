@@ -21,6 +21,7 @@ export type Attraverso = components['schemas']['Attraverso'];
 export type AzioneDellaCollezione = components['schemas']['AzioneDellaCollezione'];
 export type Binario = components['schemas']['Binario'];
 export type CalcoloIndicatore = components['schemas']['CalcoloIndicatore'];
+export type CambioDelNodo = components['schemas']['CambioDelNodo'];
 export type CambioNelPiano = components['schemas']['CambioNelPiano'];
 export type CambioPassword = components['schemas']['CambioPassword'];
 export type Campo = components['schemas']['Campo'];
@@ -112,6 +113,7 @@ export type Pacchetto = components['schemas']['Pacchetto'];
 export type PaginaDiElementi = components['schemas']['PaginaDiElementi'];
 export type PaginaDiFile = components['schemas']['PaginaDiFile'];
 export type Parametro = components['schemas']['Parametro'];
+export type ParteDelNodo = components['schemas']['ParteDelNodo'];
 export type Periodicita = components['schemas']['Periodicita'];
 export type Permesso = components['schemas']['Permesso'];
 export type Persona = components['schemas']['Persona'];
@@ -133,6 +135,7 @@ export type RegolaDellaCollezione = components['schemas']['RegolaDellaCollezione
 export type RelazioneDelPiano = components['schemas']['RelazioneDelPiano'];
 export type Revisione = components['schemas']['Revisione'];
 export type RevisioneCompleta = components['schemas']['RevisioneCompleta'];
+export type RevisioneDelNodo = components['schemas']['RevisioneDelNodo'];
 export type RevisioneDelPiano = components['schemas']['RevisioneDelPiano'];
 export type RevisioneDiElemento = components['schemas']['RevisioneDiElemento'];
 export type RevisioneDiRisorsa = components['schemas']['RevisioneDiRisorsa'];
@@ -161,6 +164,7 @@ export type StatoDelFlusso = components['schemas']['StatoDelFlusso'];
 export type StatoDelValore = components['schemas']['StatoDelValore'];
 export type StatoDellaForzatura = components['schemas']['StatoDellaForzatura'];
 export type StatoDellaVariazione = components['schemas']['StatoDellaVariazione'];
+export type StoriaDelNodo = components['schemas']['StoriaDelNodo'];
 export type Suggerimenti = components['schemas']['Suggerimenti'];
 export type TestataScheda = components['schemas']['TestataScheda'];
 export type TipoAlbero = components['schemas']['TipoAlbero'];
@@ -237,15 +241,15 @@ export const alberiApi = {
   /** Sposta un nodo, col suo sottoalbero, sotto un altro padre o fra i suoi fratelli; le posizioni si ricalcolano. — POST /api/alberi/nodi/{nodo}/sposta */
   alberiNodoSposta: (params: operations['alberiNodoSposta']['parameters']['path'] & { body: NonNullable<operations['alberiNodoSposta']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
     request<operations['alberiNodoSposta']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/alberi/nodi/{nodo}/sposta', params), body: params.body }, options),
-  /** I tipi d'albero. — GET /api/alberi/tipi */
-  alberiTipi: (params: Record<string, never> = {}, options?: RequestOptions) =>
-    request<operations['alberiTipi']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/alberi/tipi' }, options),
+  /** I tipi d'albero; con `lingua`, le etichette in quella lingua dove il tipo le traduce. — GET /api/alberi/tipi */
+  alberiTipi: (params: NonNullable<operations['alberiTipi']['parameters']['query']> = {}, options?: RequestOptions) =>
+    request<operations['alberiTipi']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/alberi/tipi', query: { 'lingua': params['lingua'] } }, options),
   /** Scrive un tipo d'albero (gli amministratori). La scala si controlla sul modello di adesso. — PUT /api/alberi/tipi/{nome} */
   alberiTipoScrivi: (params: operations['alberiTipoScrivi']['parameters']['path'] & { body: NonNullable<operations['alberiTipoScrivi']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
     request<operations['alberiTipoScrivi']['responses'][200]['content']['application/json']>({ method: 'PUT', path: fillPath('/api/alberi/tipi/{nome}', params), body: params.body }, options),
-  /** Un albero intero, con i titoli degli elementi, in una query. — GET /api/alberi/{id} */
-  alberiLeggi: (params: operations['alberiLeggi']['parameters']['path'], options?: RequestOptions) =>
-    request<operations['alberiLeggi']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/alberi/{id}', params) }, options),
+  /** Un albero intero, con i titoli degli elementi, in una query; con `lingua`, i titoli in quella lingua. — GET /api/alberi/{id} */
+  alberiLeggi: (params: operations['alberiLeggi']['parameters']['path'] & NonNullable<operations['alberiLeggi']['parameters']['query']>, options?: RequestOptions) =>
+    request<operations['alberiLeggi']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/alberi/{id}', params), query: { 'lingua': params['lingua'] } }, options),
   /** Un nodo nuovo, per un elemento che c'è già. — POST /api/alberi/{id}/nodi */
   alberiNodoCrea: (params: operations['alberiNodoCrea']['parameters']['path'] & { body: NonNullable<operations['alberiNodoCrea']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
     request<operations['alberiNodoCrea']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/alberi/{id}/nodi', params), body: params.body }, options),
@@ -660,6 +664,10 @@ chiede validazione è validato, e un consuntivo fuori target vuole la motivazion
   /** Il peso di un nodo fra i fratelli, nel raggiungimento del padre. — PUT /api/piano/nodi/{nodo}/peso */
   pianoNodoPeso: (params: operations['pianoNodoPeso']['parameters']['path'] & { body: NonNullable<operations['pianoNodoPeso']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
     request<void>({ method: 'PUT', path: fillPath('/api/piano/nodi/{nodo}/peso', params), body: params.body }, options),
+  /** La storia di un nodo: le revisioni che hanno toccato il nodo, il suo elemento, il peso, i suoi indicatori e i loro
+valori, ciascuna coi cambi. — GET /api/piano/nodi/{nodo}/storia */
+  pianoStoriaDelNodo: (params: operations['pianoStoriaDelNodo']['parameters']['path'], options?: RequestOptions) =>
+    request<operations['pianoStoriaDelNodo']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/piano/nodi/{nodo}/storia', params) }, options),
   /** Gli indicatori aperti di un albero passano a quello dell'esercizio nuovo, sui nodi aperti con lo stesso codice
 interno che portano indicatori e non hanno già un indicatore con lo stesso codice. I valori nascono vuoti; la base
 è l'ultimo consuntivo, se c'è. — POST /api/piano/riporta */

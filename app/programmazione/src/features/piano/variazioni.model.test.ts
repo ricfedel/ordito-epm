@@ -1,7 +1,7 @@
 // variazioni.model.test.ts
 import { describe, it, expect } from 'vitest';
-import type { IndicatoreDelPiano, NodoAlbero } from '@gen/api';
-import { bozzaVuota, descrivi, indicatoriScelti, leggibile, nodiScelti, nomeCampo, proposta, type Contesto } from './variazioni.model';
+import type { CambioDelNodo, IndicatoreDelPiano, NodoAlbero } from '@gen/api';
+import { bozzaVuota, descrivi, descriviCambio, valoreDelCambio, indicatoriScelti, leggibile, nodiScelti, nomeCampo, proposta, type Contesto } from './variazioni.model';
 
 const nodo = (id: string, posizione: string, titolo: string, chiuso = false): NodoAlbero => ({
   id, padre: null, elemento: `e-${id}`, collezione: 'operativi', titolo, codice: id, posizione, profondita: 0, ordine: 1, chiusoIl: chiuso ? '2027-01-01T00:00:00Z' : null,
@@ -42,5 +42,19 @@ describe('variazioni.model', () => {
   it('i campi e i valori del confronto', () => {
     expect(nomeCampo({ campo: 'target', periodo: 2, prima: 1, dopo: 2 })).toBe('Target (periodo 2)');
     expect([leggibile(null), leggibile(true), leggibile(34.5), leggibile('x')]).toEqual(['—', 'sì', '34,5', 'x']);
+  });
+
+  it('i cambi della storia di un nodo', () => {
+    const c = (x: Partial<CambioDelNodo>): CambioDelNodo =>
+      ({ parte: 'nodo', indicatore: null, codice: null, nome: null, campo: 'padre', periodo: null, prima: null, dopo: null, ...x });
+    const etichetta = (campo: string) => (campo === 'titolo' ? 'Titolo dell\'obiettivo' : undefined);
+    expect(descriviCambio(c({}), etichetta)).toEqual({ di: 'Nodo', campo: 'Padre', nato: false });
+    expect(descriviCambio(c({ parte: 'elemento', campo: 'titolo' }), etichetta)).toEqual({ di: 'Elemento', campo: 'Titolo dell\'obiettivo', nato: false });
+    expect(descriviCambio(c({ parte: 'elemento', campo: '_stato' }), etichetta).campo).toBe('Stato');
+    expect(descriviCambio(c({ parte: 'valore', codice: 'I1', nome: 'Tempi medi', campo: 'target', periodo: 2 }), etichetta))
+      .toEqual({ di: 'I1 · Tempi medi (periodo 2)', campo: 'Target', nato: false });
+    expect(descriviCambio(c({ parte: 'indicatore', nome: 'Tempi medi', campo: 'nato', dopo: 'Tempi medi' }), etichetta)).toEqual({ di: 'Tempi medi', campo: '', nato: true });
+    expect(valoreDelCambio(c({ parte: 'valore', campo: 'stato' }), 'in_lavorazione')).toBe('In lavorazione');
+    expect(valoreDelCambio(c({ parte: 'valore', campo: 'target' }), 25)).toBe('25');
   });
 });

@@ -8,6 +8,7 @@ import { conteggi, daTesto, righeConsuntivo, type RigaConsuntivo } from '../pian
 import 'ordito-base-ui/condivisi/finestra-modale/finestra-modale';
 import view from './consuntivazione-piano.view';
 import styles from './consuntivazione-piano.css?inline';
+import { conLinguaDeiDati } from '../lingua-dei-dati';
 
 export type Bozza = { consuntivo?: string; motivazione?: string };
 
@@ -19,7 +20,7 @@ export const events = {};
 export const state = (_: Props<typeof props>) => {
   const lettura = task(async (albero: string, abort) => {
     const o = { signal: abort };
-    const [letto, piano] = await Promise.all([alberiApi.alberiLeggi({ id: albero }, o), pianoApi.pianoDellAlbero({ albero }, o)]);
+    const [letto, piano] = await Promise.all([alberiApi.alberiLeggi(await conLinguaDeiDati({ id: albero }), o), pianoApi.pianoDellAlbero({ albero }, o)]);
     return { nodi: letto.nodi, piano };
   });
   const filtro = signal('');

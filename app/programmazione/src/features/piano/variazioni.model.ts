@@ -1,10 +1,11 @@
 // variazioni.model.ts — le funzioni pure delle variazioni, della storia e della relazione: i nomi dei tipi di proposta,
 // la descrizione di una proposta coi nomi dell'albero, la bozza della finestra che diventa una proposta, le scelte dei
-// bersagli (quelli che ci sono e quelli che nascono nella variazione), i campi del confronto. Senza stato.
+// bersagli (quelli che ci sono e quelli che nascono nella variazione), i campi del confronto e i cambi della storia di
+// un nodo. Senza stato.
 
 import { frase, t, traduci } from 'nucleo';
-import type { CampoDelPiano, IndicatoreDelPiano, NodoAlbero, PropostaDiVariazione, PropostaNellaVariazione, TipoDiProposta } from '@gen/api';
-import { daTesto } from './piano.model';
+import type { CambioDelNodo, CampoDelPiano, IndicatoreDelPiano, NodoAlbero, PropostaDiVariazione, PropostaNellaVariazione, TipoDiProposta } from '@gen/api';
+import { daTesto, STATI } from './piano.model';
 
 export const TIPI: Record<TipoDiProposta, string> = {
   elemento: frase('Cambia il titolo di un nodo'),
@@ -119,6 +120,8 @@ export const CAMPI: Record<string, string> = {
   posizione: frase('Posizione'), padre: frase('Padre'), chiuso: frase('Chiuso'), peso: frase('Peso'), titolo: frase('Titolo'),
   codice: frase('Codice'), nome: frase('Nome'), unita: frase('Unità'), andamento: frase('Andamento'), periodicita: frase('Periodicità'),
   decimali: frase('Decimali'), base: frase('Base'), tolleranza: frase('Tolleranza'), target: frase('Target'),
+  ordine: frase('Ordine'), consuntivo: frase('Consuntivo'), motivazione: frase('Motivazione'), stato: frase('Stato'),
+  motivo: frase('Motivo'), _stato: frase('Stato'),
 };
 export const nomeCampo = (c: CampoDelPiano): string =>
   `${CAMPI[c.campo] ? traduci(CAMPI[c.campo]!) : c.campo}${c.periodo ? ` (${t('periodo {periodo}', { periodo: String(c.periodo) })})` : ''}`;
@@ -131,3 +134,23 @@ export const leggibile = (v: unknown): string => {
   if (typeof v === 'number') return v.toLocaleString('it-IT');
   return typeof v === 'string' ? v : JSON.stringify(v);
 };
+
+/** Un cambio della storia di un nodo, in parole: di che cosa (l'indicatore col codice), il campo, e se è nato.
+ *  `etichettaCampo` dà l'etichetta di un campo dell'elemento, dal modello. */
+export const descriviCambio = (
+  c: CambioDelNodo,
+  etichettaCampo: (campo: string) => string | undefined,
+): { di: string; campo: string; nato: boolean } => {
+  const indicatore = c.codice || c.nome ? [c.codice, c.nome].filter(Boolean).join(' · ') : t('Indicatore');
+  const di = c.parte === 'nodo' ? t('Nodo')
+    : c.parte === 'elemento' ? t('Elemento')
+    : c.parte === 'peso' ? t('Peso')
+    : c.periodo ? `${indicatore} (${t('periodo {periodo}', { periodo: String(c.periodo) })})` : indicatore;
+  if (c.campo === 'nato') return { di, campo: '', nato: true };
+  const nome = c.parte === 'elemento' && c.campo !== '_stato' ? etichettaCampo(c.campo) : undefined;
+  return { di, campo: nome ?? (CAMPI[c.campo] ? traduci(CAMPI[c.campo]!) : c.campo), nato: false };
+};
+
+/** Un valore prima o dopo nella storia di un nodo: lo stato di un valore col suo nome, il resto come nel confronto. */
+export const valoreDelCambio = (c: CambioDelNodo, v: unknown): string =>
+  c.parte === 'valore' && c.campo === 'stato' && typeof v === 'string' && v in STATI ? traduci(STATI[v as keyof typeof STATI].etichetta) : leggibile(v);

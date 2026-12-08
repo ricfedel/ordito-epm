@@ -515,8 +515,19 @@
         "tags": [
           "alberi"
         ],
-        "summary": "I tipi d'albero.",
+        "summary": "I tipi d'albero; con `lingua`, le etichette in quella lingua dove il tipo le traduce.",
         "operationId": "alberiTipi",
+        "parameters": [
+          {
+            "name": "lingua",
+            "in": "query",
+            "description": "Una delle lingue del modello; senza, la principale.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -526,6 +537,15 @@
                   "items": {
                     "$ref": "#/components/schemas/TipoAlbero"
                   }
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -614,7 +634,7 @@
         "tags": [
           "alberi"
         ],
-        "summary": "Un albero intero, con i titoli degli elementi, in una query.",
+        "summary": "Un albero intero, con i titoli degli elementi, in una query; con `lingua`, i titoli in quella lingua.",
         "operationId": "alberiLeggi",
         "parameters": [
           {
@@ -625,6 +645,15 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "lingua",
+            "in": "query",
+            "description": "Una delle lingue del modello; senza, la principale.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -633,6 +662,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AlberoLetto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -5182,6 +5220,55 @@
         }
       }
     },
+    "/api/piano/nodi/{nodo}/storia": {
+      "get": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "La storia di un nodo: le revisioni che hanno toccato il nodo, il suo elemento, il peso, i suoi indicatori e i loro\nvalori, ciascuna coi cambi.",
+        "operationId": "pianoStoriaDelNodo",
+        "parameters": [
+          {
+            "name": "nodo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoriaDelNodo"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/piano/riporta": {
       "post": {
         "tags": [
@@ -8053,6 +8140,53 @@
           "rapporto",
           "differenza"
         ]
+      },
+      "CambioDelNodo": {
+        "type": "object",
+        "description": "Un cambio in una revisione: la parte, il campo, prima e dopo. `campo` è `nato` quando la parte nasce, e allora\n`dopo` dice quale (il codice del nodo, il titolo dell'elemento, il nome dell'indicatore).",
+        "required": [
+          "parte",
+          "campo",
+          "prima",
+          "dopo"
+        ],
+        "properties": {
+          "campo": {
+            "type": "string"
+          },
+          "codice": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "dopo": {},
+          "indicatore": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Per un indicatore o un valore: l'indicatore, col codice e il nome di adesso (o di quando c'era)."
+          },
+          "nome": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "parte": {
+            "$ref": "#/components/schemas/ParteDelNodo"
+          },
+          "periodo": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "prima": {}
+        }
       },
       "CambioNelPiano": {
         "type": "string",
@@ -11729,6 +11863,17 @@
           }
         }
       },
+      "ParteDelNodo": {
+        "type": "string",
+        "description": "Di che cosa è un cambio nella storia di un nodo.",
+        "enum": [
+          "nodo",
+          "elemento",
+          "peso",
+          "indicatore",
+          "valore"
+        ]
+      },
       "Periodicita": {
         "type": "string",
         "enum": [
@@ -12366,6 +12511,57 @@
           }
         ],
         "description": "Una revisione con quello che ha cambiato."
+      },
+      "RevisioneDelNodo": {
+        "type": "object",
+        "description": "Una revisione che ha toccato il nodo, coi suoi cambi.",
+        "required": [
+          "revisione",
+          "quando",
+          "autore",
+          "motivo",
+          "cambi"
+        ],
+        "properties": {
+          "atto": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "autore": {
+            "type": "string"
+          },
+          "cambi": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CambioDelNodo"
+            }
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "nome": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Il nome di una variazione, e l'atto che l'ha adottata."
+          },
+          "nota": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quando": {
+            "type": "string"
+          },
+          "revisione": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
       },
       "RevisioneDelPiano": {
         "type": "object",
@@ -13314,6 +13510,40 @@
           "respinta"
         ]
       },
+      "StoriaDelNodo": {
+        "type": "object",
+        "description": "La storia di un nodo, dalla revisione più recente.",
+        "required": [
+          "nodo",
+          "albero",
+          "codice",
+          "collezione",
+          "revisioni"
+        ],
+        "properties": {
+          "albero": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "codice": {
+            "type": "string"
+          },
+          "collezione": {
+            "type": "string",
+            "description": "La collezione dell'elemento, per le etichette dei campi."
+          },
+          "nodo": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revisioni": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RevisioneDelNodo"
+            }
+          }
+        }
+      },
       "Suggerimenti": {
         "type": "string",
         "description": "Da dove vengono i valori che un campo stringa propone.",
@@ -13372,6 +13602,16 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/TipoDiNodo"
+            }
+          },
+          "traduzioni": {
+            "type": "object",
+            "description": "L'etichetta nelle altre lingue del modello: `{ \"en\": \"Sustainability plan\" }`.",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
             }
           }
         }

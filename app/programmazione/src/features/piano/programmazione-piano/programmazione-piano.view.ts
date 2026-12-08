@@ -37,11 +37,13 @@ export default ({ s, p }: Ctx, a: Actions) => {
           ${nodo ? html`
             <div class="carta testata">
               <h2>${nodo.titolo ?? nodo.codice}</h2>
-              <p class="nota">${t('Posizione')} ${nodo.posizione} ${t('· codice')} ${nodo.codice}${nodo.chiusoIl ? ' · chiuso' : ''}</p>
-              ${nodo.chiusoIl ? nothing : html`<div class="comandi">
+              <p class="nota">${t('Posizione')} ${nodo.posizione} ${t('· codice')} ${nodo.codice}${nodo.chiusoIl ? t(' · chiuso') : ''}</p>
+              <div class="comandi">
+                ${nodo.chiusoIl ? nothing : html`
                 <button class="pulsante" ?disabled=${!ammesseSotto(s.tipo.get(), nodo).length} @click=${() => a.apriAggiunta(nodo)}>${t('Aggiungi sotto')}</button>
-                <button class="pulsante pericolo" ?disabled=${s.comando.pending.get()} @click=${() => a.chiudiNodo(nodo.id)}>${t('Chiudi il nodo')}</button>
-              </div>`}
+                <button class="pulsante pericolo" ?disabled=${s.comando.pending.get()} @click=${() => a.chiudiNodo(nodo.id)}>${t('Chiudi il nodo')}</button>`}
+                <a class="pulsante" href=${`/piano/${p.albero.get()}/nodi/${nodo.id}/storia`}>${t('Storia del nodo')}</a>
+              </div>
             </div>
             ${s.portaIndicatori.get() ? html`<indicatori-nodo .nodo=${nodo} .indicatori=${s.indicatori.get()}
               @cambiato=${() => a.carica()}></indicatori-nodo>` : html`<p class="nota">${t('Questo nodo non porta indicatori.')}</p>`}`

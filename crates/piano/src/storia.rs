@@ -8,6 +8,10 @@
 //! - **Il confronto** dice i nodi e gli indicatori nati, chiusi o cambiati fra `da` e `a`: per i nodi la posizione, il
 //!   padre e i campi dell'elemento; per gli indicatori la definizione e i target. I consuntivi non fanno parte del
 //!   piano e non entrano.
+//! - **La storia di un nodo** (R6): le revisioni che l'hanno toccato, dalla più recente, ciascuna coi suoi cambi: la
+//!   posizione e la chiusura del nodo, i campi del suo elemento, il peso, i suoi indicatori e i loro valori. Ogni cambio
+//!   è la differenza fra una riga di storia e quella prima della stessa risorsa; un nodo, un elemento o un indicatore
+//!   nato dice solo che è nato. Un valore e un peso senza righe prima erano quelli di partenza (vuoto, 1).
 //! - **Chi legge**: le risorse `_alberi` e `_piano`; i campi e il titolo di un elemento solo a chi legge la sua
 //!   collezione, come nella lettura dell'albero.
 
@@ -32,7 +36,7 @@ use uuid::Uuid;
 use crate::{IndicatoreDelPiano, Periodicita, RigaIndicatore, RigaValore, componi};
 
 pub fn rotte() -> OpenApiRouter<Stato> {
-    OpenApiRouter::new().routes(routes!(stato_alla)).routes(routes!(confronto)).routes(routes!(revisioni))
+    OpenApiRouter::new().routes(routes!(stato_alla)).routes(routes!(confronto)).routes(routes!(revisioni)).routes(routes!(del_nodo))
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -153,6 +157,67 @@ pub struct RevisioneDelPiano {
     /// Il nome di una variazione, e l'atto che l'ha adottata.
     pub nome: Option<String>,
     pub atto: Option<String>,
+}
+
+/// Di che cosa è un cambio nella storia di un nodo.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, ToSchema)]
+#[serde(rename_all = "snake_case")]
+pub enum ParteDelNodo {
+    /// Il nodo nell'albero: codice, padre, ordine, chiusura.
+    Nodo,
+    /// I campi del suo elemento, e il suo stato.
+    Elemento,
+    /// Il peso fra i fratelli.
+    Peso,
+    /// La definizione di un suo indicatore.
+    Indicatore,
+    /// Un valore di un suo indicatore, per periodo.
+    Valore,
+}
+
+/// Un cambio in una revisione: la parte, il campo, prima e dopo. `campo` è `nato` quando la parte nasce, e allora
+/// `dopo` dice quale (il codice del nodo, il titolo dell'elemento, il nome dell'indicatore).
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct CambioDelNodo {
+    pub parte: ParteDelNodo,
+    /// Per un indicatore o un valore: l'indicatore, col codice e il nome di adesso (o di quando c'era).
+    pub indicatore: Option<Uuid>,
+    pub codice: Option<String>,
+    pub nome: Option<String>,
+    pub campo: String,
+    pub periodo: Option<i16>,
+    pub prima: Value,
+    pub dopo: Value,
+}
+
+/// Una revisione che ha toccato il nodo, coi suoi cambi.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct RevisioneDelNodo {
+    pub revisione: i64,
+    #[serde(serialize_with = "ordito_base::tempo::istante")]
+    #[schema(value_type = String)]
+    pub quando: DateTime<Utc>,
+    pub autore: String,
+    pub motivo: String,
+    pub nota: Option<String>,
+    /// Il nome di una variazione, e l'atto che l'ha adottata.
+    pub nome: Option<String>,
+    pub atto: Option<String>,
+    pub cambi: Vec<CambioDelNodo>,
+}
+
+/// La storia di un nodo, dalla revisione più recente.
+#[derive(Debug, Serialize, ToSchema)]
+#[serde(rename_all = "camelCase")]
+pub struct StoriaDelNodo {
+    pub nodo: Uuid,
+    pub albero: Uuid,
+    pub codice: String,
+    /// La collezione dell'elemento, per le etichette dei campi.
+    pub collezione: String,
+    pub revisioni: Vec<RevisioneDelNodo>,
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -587,4 +652,218 @@ mod prove {
         let c = confronta(&p(), &p());
         assert!(c.nodi.is_empty() && c.indicatori.is_empty());
     }
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// La storia di un nodo
+// ---------------------------------------------------------------------------------------------------------------
+
+/// Una riga di storia di una risorsa del nodo, in ordine di revisione.
+struct Riga {
+    revisione: i64,
+    parte: ParteDelNodo,
+    /// La risorsa: il nodo, l'elemento, un indicatore, un valore (`<indicatore>:<periodo>`).
+    chiave: String,
+    azione: String,
+    dati: Option<Map<String, Value>>,
+}
+
+/// La storia di un nodo: le revisioni che hanno toccato il nodo, il suo elemento, il peso, i suoi indicatori e i loro
+/// valori, ciascuna coi cambi.
+#[utoipa::path(get, path = "/api/piano/nodi/{nodo}/storia", tag = "piano", operation_id = "pianoStoriaDelNodo",
+    params(("nodo" = Uuid, Path)),
+    responses((status = 200, body = StoriaDelNodo), (status = 403, body = ordito_base::errore::ProblemDetail),
+        (status = 404, body = ordito_base::errore::ProblemDetail)))]
+async fn del_nodo(State(stato): State<Stato>, chi: Chi, Path(nodo): Path<Uuid>) -> Esito<Json<StoriaDelNodo>> {
+    esigi_lettura(&chi)?;
+    let modello = stato.modello().await?;
+    let mut db = stato.db.acquire().await?;
+    Ok(Json(storia_del_nodo(&mut db, &modello, &chi, nodo).await?))
+}
+
+pub async fn storia_del_nodo(db: &mut PgConnection, modello: &Modello, chi: &Chi, nodo: Uuid) -> Esito<StoriaDelNodo> {
+    let (albero, elemento, codice, collezione): (Uuid, Uuid, String, String) = sqlx::query_as(
+        "select n.albero, n.elemento, n.codice, e.collezione from albero_nodo n join elemento e on e.id = n.elemento where n.id = $1",
+    )
+    .bind(nodo)
+    .fetch_optional(&mut *db)
+    .await?
+    .ok_or_else(|| Errore::NonTrovato("Il nodo non c'è".into()))?;
+    let leggibile = modello.collezione(&collezione).is_ok_and(|c| chi.ruolo.puo(Azione::Leggere, &c.nome));
+
+    // Le righe del nodo, del peso, degli indicatori e dei loro valori dalla storia delle risorse; quelle dell'elemento
+    // dal registro del motore (lo stato di un passaggio di flusso sta nelle sue colonne).
+    let mut righe: Vec<Riga> = sqlx::query_as::<_, (i64, String, String, String, Option<Value>)>(
+        "with ind as (select distinct chiave from base.storia where risorsa = 'indicatore' and dati->>'nodo' = $1::text)
+         select revisione, risorsa, chiave, azione, dati from base.storia
+          where (risorsa in ('albero_nodo', 'peso_nodo') and chiave = $1::text)
+             or (risorsa = 'indicatore' and chiave in (select chiave from ind))
+             or (risorsa = 'valore' and split_part(chiave, ':', 1) in (select chiave from ind))
+          order by revisione, id",
+    )
+    .bind(nodo)
+    .fetch_all(&mut *db)
+    .await?
+    .into_iter()
+    .map(|(revisione, risorsa, chiave, azione, dati)| Riga {
+        revisione,
+        parte: match risorsa.as_str() {
+            "albero_nodo" => ParteDelNodo::Nodo,
+            "peso_nodo" => ParteDelNodo::Peso,
+            "indicatore" => ParteDelNodo::Indicatore,
+            _ => ParteDelNodo::Valore,
+        },
+        chiave,
+        azione,
+        dati: dati.as_ref().map(ordito_dati::storia::mappa),
+    })
+    .collect();
+    if leggibile {
+        let registro: Vec<(i64, String, Option<Value>, Option<String>)> = sqlx::query_as(
+            "select revisione, azione, dati, stato_dopo from registro where elemento = $1 and revisione is not null order by revisione, id",
+        )
+        .bind(elemento)
+        .fetch_all(&mut *db)
+        .await?;
+        for (revisione, azione, dati, stato_dopo) in registro {
+            // Un passaggio di flusso senza dati: lo stato si aggiunge a quelli di prima.
+            let mut dati = dati.as_ref().map(ordito_dati::storia::mappa);
+            if dati.is_none() {
+                let prima = righe.iter().rev().find(|r| r.parte == ParteDelNodo::Elemento).and_then(|r| r.dati.clone());
+                dati = prima;
+            }
+            if let (Some(d), Some(s)) = (dati.as_mut(), stato_dopo) {
+                d.insert(STATO.into(), Value::String(s));
+            }
+            righe.push(Riga { revisione, parte: ParteDelNodo::Elemento, chiave: elemento.to_string(), azione, dati });
+        }
+        righe.sort_by_key(|r| r.revisione);
+    }
+
+    // I nomi degli indicatori (l'ultimo che hanno avuto) e i codici dei nodi, per dire i padri.
+    let mut indicatori: HashMap<String, (Option<String>, Option<String>)> = HashMap::new();
+    for r in righe.iter().filter(|r| r.parte == ParteDelNodo::Indicatore) {
+        if let Some(d) = &r.dati {
+            indicatori.insert(r.chiave.clone(), (testo(d, "codice"), testo(d, "nome")));
+        }
+    }
+    let codici: HashMap<String, String> = sqlx::query_as::<_, (Uuid, String)>("select id, codice from albero_nodo where albero = $1")
+        .bind(albero)
+        .fetch_all(&mut *db)
+        .await?
+        .into_iter()
+        .map(|(id, c)| (id.to_string(), c))
+        .collect();
+    let tipo = ordito_albero::albero_di_esercizio(&mut *db, albero).await?.tipo;
+    let campo_titolo = ordito_albero::tipo_di(&mut *db, &tipo)
+        .await?
+        .gradino(&collezione)
+        .map_or_else(|| "titolo".to_owned(), |t| t.titolo.clone());
+
+    let mut cambi: Vec<(i64, CambioDelNodo)> = Vec::new();
+    let mut ultime: HashMap<(ParteDelNodo, String), Map<String, Value>> = HashMap::new();
+    for r in righe {
+        let (indicatore, periodo) = match r.parte {
+            ParteDelNodo::Indicatore => (Some(r.chiave.clone()), None),
+            ParteDelNodo::Valore => {
+                let (i, p) = r.chiave.split_once(':').unwrap_or((&r.chiave, ""));
+                (Some(i.to_owned()), p.parse::<i16>().ok())
+            }
+            _ => (None, None),
+        };
+        let (codice, nome) = indicatore.as_ref().and_then(|i| indicatori.get(i).cloned()).unwrap_or_default();
+        let cambio = |campo: &str, prima: Value, dopo: Value| CambioDelNodo {
+            parte: r.parte,
+            indicatore: indicatore.as_deref().and_then(|i| Uuid::parse_str(i).ok()),
+            codice: codice.clone(),
+            nome: nome.clone(),
+            campo: campo.to_owned(),
+            periodo,
+            prima,
+            dopo,
+        };
+        let chiave = (r.parte, r.chiave.clone());
+        let prima = ultime.get(&chiave).cloned();
+        let Some(dopo) = r.dati.clone() else {
+            if r.azione == "eliminato" {
+                cambi.push((r.revisione, cambio("eliminato", Value::Null, Value::Bool(true))));
+            }
+            ultime.remove(&chiave);
+            continue;
+        };
+        ultime.insert(chiave, dopo.clone());
+        // Il valore e il peso partono da quelli di partenza; il resto, alla prima riga, nasce.
+        let partenza = match r.parte {
+            ParteDelNodo::Valore => Some(Map::from_iter([("stato".to_owned(), Value::String("in_lavorazione".into()))])),
+            ParteDelNodo::Peso => Some(Map::from_iter([("peso".to_owned(), serde_json::json!(1.0))])),
+            _ => None,
+        };
+        let Some(prima) = prima.or(partenza) else {
+            let chi_e = match r.parte {
+                ParteDelNodo::Nodo => dopo.get("codice").cloned(),
+                ParteDelNodo::Elemento => dopo.get(&campo_titolo).cloned(),
+                _ => dopo.get("nome").cloned(),
+            };
+            cambi.push((r.revisione, cambio(NATO, Value::Null, chi_e.unwrap_or(Value::Null))));
+            continue;
+        };
+        let salta: &[&str] = match r.parte {
+            ParteDelNodo::Nodo => &["albero", "elemento"],
+            ParteDelNodo::Indicatore => &["nodo", "ordine"],
+            _ => &[],
+        };
+        let chiavi: BTreeSet<&String> = prima.keys().chain(dopo.keys()).filter(|k| !salta.contains(&k.as_str())).collect();
+        for k in chiavi {
+            let (mut p, mut d) = (prima.get(k).cloned().unwrap_or(Value::Null), dopo.get(k).cloned().unwrap_or(Value::Null));
+            if numeri_uguali(&p, &d) || p == d {
+                continue;
+            }
+            // Il padre si dice col codice del nodo, che non cambia.
+            if r.parte == ParteDelNodo::Nodo && k == "padre" {
+                let codice = |v: &Value| v.as_str().and_then(|id| codici.get(id)).map_or(Value::Null, |c| Value::String(c.clone()));
+                (p, d) = (codice(&p), codice(&d));
+            }
+            cambi.push((r.revisione, cambio(k, p, d)));
+        }
+    }
+
+    // Le revisioni, dalla più recente, coi loro cambi nell'ordine in cui sono avvenuti.
+    let ids: Vec<i64> = cambi.iter().map(|(r, _)| *r).collect::<BTreeSet<_>>().into_iter().collect();
+    let teste: Vec<RevisioneDelPiano> =
+        sqlx::query_as("select id as revisione, quando, chi_nome as autore, motivo, nota, nome, atto from revisione where id = any($1) order by id desc")
+            .bind(&ids)
+            .fetch_all(&mut *db)
+            .await?;
+    let mut per_revisione: HashMap<i64, Vec<CambioDelNodo>> = HashMap::new();
+    for (r, c) in cambi {
+        per_revisione.entry(r).or_default().push(c);
+    }
+    let revisioni = teste
+        .into_iter()
+        .map(|t| RevisioneDelNodo {
+            cambi: per_revisione.remove(&t.revisione).unwrap_or_default(),
+            revisione: t.revisione,
+            quando: t.quando,
+            autore: t.autore,
+            motivo: t.motivo,
+            nota: t.nota,
+            nome: t.nome,
+            atto: t.atto,
+        })
+        .collect();
+    Ok(StoriaDelNodo { nodo, albero, codice, collezione, revisioni })
+}
+
+/// Il campo che nella storia di un nodo dice che una parte è nata.
+const NATO: &str = "nato";
+/// Il campo dello stato dell'elemento, dai passaggi di flusso.
+const STATO: &str = "_stato";
+
+fn testo(d: &Map<String, Value>, k: &str) -> Option<String> {
+    d.get(k).and_then(Value::as_str).map(str::to_owned)
+}
+
+/// `20` e `20.0` sono lo stesso numero (un `numeric` riletto può cambiare forma).
+fn numeri_uguali(a: &Value, b: &Value) -> bool {
+    matches!((a.as_f64(), b.as_f64()), (Some(x), Some(y)) if x == y)
 }

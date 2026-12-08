@@ -17,7 +17,10 @@
           "titolo"
         ]
       }
-    ]
+    ],
+    "traduzioni": {
+      "en": "Organisation chart"
+    }
   },
   {
     "nome": "sostenibilita",
@@ -49,6 +52,9 @@
         ],
         "indicatori": true
       }
-    ]
+    ],
+    "traduzioni": {
+      "en": "Sustainability plan"
+    }
   }
 ]

@@ -1,5 +1,5 @@
 // consuntivazione-piano.view.ts
-import { html, bind, nothing, t } from 'nucleo';
+import { html, bind, nothing, t, traduci } from 'nucleo';
 import { messaggio } from 'ordito-base-ui/condivisi/messaggio';
 import { numero, STATI, type RigaConsuntivo } from '../piano.model';
 import type { Ctx, Actions } from './consuntivazione-piano';
@@ -49,7 +49,7 @@ export default (c: Ctx, a: Actions) => {
                 .value=${b?.motivazione ?? r.valore.motivazione ?? ''} @input=${(e: Event) => a.bozza(r.chiave, 'motivazione', (e.target as HTMLTextAreaElement).value)}></textarea>
               ${r.valore.motivo ? html`<p class="motivo">${t('Respinto:')} ${r.valore.motivo}</p>` : nothing}</div></td>
             <td data-etichetta=${t('Scostamento')} class=${`cifra${r.valore.fuoriTarget ? ' fuori' : ''}`}>${numero(r.valore.scostamento, d)}</td>
-            <td data-etichetta=${t('Stato')}><span class=${STATI[r.valore.stato].classe}>${STATI[r.valore.stato].etichetta}</span></td>
+            <td data-etichetta=${t('Stato')}><span class=${STATI[r.valore.stato].classe}>${traduci(STATI[r.valore.stato].etichetta)}</span></td>
             <td><div class="comandi-riga">${comandi(c, a, r)}</div></td>
           </tr>`;
         })}</tbody></table>` : s.lettura.data.get() ? html`<p class="vuoto">${t('Nessun valore')}${s.filtro.get() ? ' in questo stato' : ''}.</p>` : nothing}

@@ -9,6 +9,7 @@ import '../proposta-variazione/proposta-variazione';
 import type { Contesto } from '../variazioni.model';
 import view from './variazioni-piano.view';
 import styles from './variazioni-piano.css?inline';
+import { conLinguaDeiDati } from '../lingua-dei-dati';
 
 export const props = {
   albero: prop.string(),
@@ -19,7 +20,7 @@ export const state = (_: Props<typeof props>) => {
   const lettura = task(async (albero: string, abort) => {
     const o = { signal: abort };
     const [letto, tipi, piano, variazioni] = await Promise.all([
-      alberiApi.alberiLeggi({ id: albero }, o), alberiApi.alberiTipi({}, o), pianoApi.pianoDellAlbero({ albero }, o), pianoApi.pianoVariazioni({ albero }, o),
+      alberiApi.alberiLeggi(await conLinguaDeiDati({ id: albero }), o), alberiApi.alberiTipi(await conLinguaDeiDati({}), o), pianoApi.pianoDellAlbero({ albero }, o), pianoApi.pianoVariazioni({ albero }, o),
     ]);
     return { letto, tipo: tipi.find((t) => t.nome === letto.albero.tipo) ?? null, piano, variazioni };
   });
