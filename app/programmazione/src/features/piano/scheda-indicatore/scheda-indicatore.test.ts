@@ -8,7 +8,7 @@ vi.mock('@gen/api');
 
 const indicatore: IndicatoreDelPiano = {
   id: 'i1', nodo: 'n1', codice: 'I1', nome: 'Tempi medi', unita: 'giorni', andamento: 'decrescente', periodicita: 'semestrale',
-  decimali: 1, base: 30, tolleranza: 0, ordine: 1, chiuso: false, validazione: true, valori: [],
+  decimali: 1, base: 30, tolleranza: 0, peso: 1, ordine: 1, chiuso: false, validazione: true, valori: [],
 };
 
 describe('scheda-indicatore', () => {

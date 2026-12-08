@@ -2,7 +2,7 @@
 //! revisione con nome e atto, o respinte col motivo.
 //!
 //! - **Le proposte** cambiano i campi di un elemento, fanno nascere un nodo (con il suo elemento) o lo chiudono, fanno
-//!   nascere, cambiano o chiudono un indicatore, cambiano un target. Una proposta può nominare un nodo o un indicatore
+//!   nascere, cambiano o chiudono un indicatore, cambiano un target o il peso di un nodo. Una proposta può nominare un nodo o un indicatore
 //!   che nasce in un'altra proposta della stessa variazione, venuta prima: al posto dell'id c'è quello della proposta.
 //! - **Finché la variazione è aperta** il piano in vigore non cambia: le proposte stanno nella variazione. Ogni proposta
 //!   nuova si prova applicando tutta la variazione in una transazione che poi si annulla, con i controlli di sempre.
@@ -68,6 +68,8 @@ pub enum TipoDiProposta {
     IndicatoreChiuso,
     /// Cambia il target di un periodo dell'indicatore `bersaglio` (`periodo`, `target`; senza, vuoto).
     Target,
+    /// Cambia il peso del nodo `bersaglio` (`peso`).
+    PesoNodo,
 }
 
 /// Una proposta di una variazione. `bersaglio` e `padre` possono nominare l'id di una proposta che viene prima, al
@@ -97,6 +99,8 @@ pub struct PropostaDiVariazione {
     pub periodo: Option<i16>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub target: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub peso: Option<f64>,
 }
 
 #[derive(Debug, Serialize, ToSchema)]
@@ -349,6 +353,7 @@ fn esigi_forma(p: &PropostaDiVariazione) -> Esito<()> {
         TipoDiProposta::IndicatoreNuovo if p.indicatore.is_none() => return manca("indicatore"),
         TipoDiProposta::IndicatoreModifica if p.modifica.is_none() => return manca("modifica"),
         TipoDiProposta::Target if p.periodo.is_none() => return manca("periodo"),
+        TipoDiProposta::PesoNodo if p.peso.is_none() => return manca("peso"),
         _ => {}
     }
     if p.tipo != TipoDiProposta::NodoNuovo && p.bersaglio.is_none() {
@@ -605,6 +610,11 @@ async fn uno(
                 .await?;
             let (consuntivo, motivazione) = ora.unwrap_or((None, None));
             crate::scrivi_valore_in(lavoro, chi, id, periodo, Some(p.target), consuntivo, motivazione).await
+        }
+        TipoDiProposta::PesoNodo => {
+            let nodo = bersaglio.unwrap_or_default();
+            esigi_nell_albero(lavoro.tx(), "select albero from albero_nodo where id = $1", nodo, a.id, "Il nodo").await?;
+            crate::raggiungimento::peso_in(lavoro, chi, nodo, p.peso.unwrap_or(1.0)).await
         }
     }
 }

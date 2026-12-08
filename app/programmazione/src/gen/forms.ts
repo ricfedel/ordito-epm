@@ -571,6 +571,22 @@ export const schema = {
       'transizioni': { type: 'array' },
     },
   } as FormSchema<T.Flusso>,
+  'ForzaturaDelPiano': {
+    name: 'ForzaturaDelPiano',
+    fields: {
+      'chiusaDa': { type: 'string' },
+      'chiusaIl': { type: 'string' },
+      'creataDa': { type: 'string' },
+      'creataIl': { type: 'string', required: true },
+      'id': { type: 'string', required: true },
+      'indicatore': { type: 'string' },
+      'motivo': { type: 'string', required: true },
+      'nodo': { type: 'string' },
+      'raggiungimento': { type: 'number', required: true },
+      'rifiuto': { type: 'string' },
+      'stato': { type: 'object', required: true },
+    },
+  } as FormSchema<T.ForzaturaDelPiano>,
   'Gruppo': {
     name: 'Gruppo',
     fields: {
@@ -603,6 +619,7 @@ export const schema = {
       'nome': { type: 'string', required: true },
       'ordine': { type: 'integer', required: true },
       'periodicita': { type: 'object', required: true },
+      'peso': { type: 'number', required: true },
       'tolleranza': { type: 'number', required: true },
       'unita': { type: 'string', required: true },
       'validazione': { type: 'boolean', required: true },
@@ -720,6 +737,7 @@ export const schema = {
       'decimali': { type: 'integer' },
       'nome': { type: 'string' },
       'periodicita': { type: 'object' },
+      'peso': { type: 'number' },
       'tolleranza': { type: 'number' },
       'unita': { type: 'string' },
     },
@@ -803,6 +821,7 @@ export const schema = {
       'id': { type: 'string', required: true },
       'ordine': { type: 'integer', required: true },
       'padre': { type: 'string' },
+      'peso': { type: 'number', required: true },
       'posizione': { type: 'string', required: true },
       'profondita': { type: 'integer', required: true },
       'titolo': { type: 'string' },
@@ -819,6 +838,15 @@ export const schema = {
       'titolo': { type: 'string' },
     },
   } as FormSchema<T.NodoNelConfronto>,
+  'NuovaForzatura': {
+    name: 'NuovaForzatura',
+    fields: {
+      'indicatore': { type: 'string' },
+      'motivo': { type: 'string' },
+      'nodo': { type: 'string' },
+      'raggiungimento': { type: 'number', required: true },
+    },
+  } as FormSchema<T.NuovaForzatura>,
   'NuovaVariazione': {
     name: 'NuovaVariazione',
     fields: {
@@ -878,6 +906,7 @@ export const schema = {
       'decimali': { type: 'integer' },
       'nome': { type: 'string', required: true },
       'periodicita': { type: 'object', required: true },
+      'peso': { type: 'number' },
       'tolleranza': { type: 'number' },
       'unita': { type: 'string' },
     },
@@ -1010,6 +1039,12 @@ export const schema = {
       'nome': { type: 'string', required: true },
     },
   } as FormSchema<T.Persona>,
+  'PesoDelNodo': {
+    name: 'PesoDelNodo',
+    fields: {
+      'peso': { type: 'number', required: true },
+    },
+  } as FormSchema<T.PesoDelNodo>,
   'PianoAllaRevisione': {
     name: 'PianoAllaRevisione',
     fields: {
@@ -1081,6 +1116,7 @@ export const schema = {
       'ordine': { type: 'integer' },
       'padre': { type: 'string' },
       'periodo': { type: 'integer' },
+      'peso': { type: 'number' },
       'target': { type: 'number' },
       'tipo': { type: 'object', required: true },
     },
@@ -1100,6 +1136,25 @@ export const schema = {
       'riuscita': { type: 'boolean', required: true },
     },
   } as FormSchema<T.ProvaCollegamento>,
+  'RaggiungimentoDelPiano': {
+    name: 'RaggiungimentoDelPiano',
+    fields: {
+      'albero': { type: 'string', required: true },
+      'indicatori': { type: 'array', required: true },
+      'nodi': { type: 'array', required: true },
+    },
+  } as FormSchema<T.RaggiungimentoDelPiano>,
+  'RaggiungimentoDiUnaVoce': {
+    name: 'RaggiungimentoDiUnaVoce',
+    fields: {
+      'calcolato': { type: 'number' },
+      'effettivo': { type: 'number' },
+      'forzatura': { type: 'object' },
+      'indicatore': { type: 'string' },
+      'nodo': { type: 'string', required: true },
+      'peso': { type: 'number', required: true },
+    },
+  } as FormSchema<T.RaggiungimentoDiUnaVoce>,
   'RegolaDellaCollezione': {
     name: 'RegolaDellaCollezione',
     fields: {
@@ -1109,6 +1164,13 @@ export const schema = {
       'nome': { type: 'string', required: true },
     },
   } as FormSchema<T.RegolaDellaCollezione>,
+  'RelazioneDelPiano': {
+    name: 'RelazioneDelPiano',
+    fields: {
+      'piano': { type: 'object', required: true },
+      'raggiungimento': { type: 'object', required: true },
+    },
+  } as FormSchema<T.RelazioneDelPiano>,
   'Revisione': {
     name: 'Revisione',
     fields: {
@@ -1188,6 +1250,12 @@ export const schema = {
       'testo': { type: 'string', required: true },
     },
   } as FormSchema<T.RichiestaImportazione>,
+  'RifiutoDellaForzatura': {
+    name: 'RifiutoDellaForzatura',
+    fields: {
+      'motivo': { type: 'string' },
+    },
+  } as FormSchema<T.RifiutoDellaForzatura>,
   'RifiutoDellaVariazione': {
     name: 'RifiutoDellaVariazione',
     fields: {

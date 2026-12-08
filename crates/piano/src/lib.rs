@@ -50,6 +50,7 @@ pub fn migrazioni(schema: &'static str) -> Migrator {
     ordito_base::avvio::migrazioni_del_prodotto(sqlx::migrate!("./migrations"), schema, "piano")
 }
 
+mod raggiungimento;
 mod storia;
 mod variazioni;
 
@@ -57,6 +58,7 @@ pub fn rotte() -> OpenApiRouter<Stato> {
     OpenApiRouter::new()
         .merge(storia::rotte())
         .merge(variazioni::rotte())
+        .merge(raggiungimento::rotte())
         .routes(routes!(del_nodo, crea))
         .routes(routes!(modifica))
         .routes(routes!(chiudi))
@@ -186,6 +188,8 @@ pub struct IndicatoreDelPiano {
     pub decimali: i16,
     pub base: Option<f64>,
     pub tolleranza: f64,
+    /// Il peso nel raggiungimento del nodo.
+    pub peso: f64,
     pub ordine: i32,
     pub chiuso: bool,
     /// I valori passano dalla proposta e dalla validazione.
@@ -225,6 +229,9 @@ pub struct NuovoIndicatore {
     pub base: Option<f64>,
     #[serde(default)]
     pub tolleranza: f64,
+    /// Il peso nel raggiungimento del nodo; senza, 1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub peso: Option<f64>,
 }
 
 /// Quello che cambia di un indicatore; ciò che manca resta com'è.
@@ -245,6 +252,8 @@ pub struct ModificaIndicatore {
     pub base: Option<f64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tolleranza: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub peso: Option<f64>,
 }
 
 /// Il valore di un periodo, per intero: ciò che manca diventa vuoto.
@@ -313,12 +322,13 @@ pub(crate) struct RigaIndicatore {
     pub(crate) decimali: i16,
     pub(crate) base: Option<f64>,
     pub(crate) tolleranza: f64,
+    pub(crate) peso: f64,
     pub(crate) ordine: i32,
     pub(crate) chiuso: bool,
 }
 
 const INDICATORE: &str = "select i.id, i.nodo, i.codice, i.nome, i.unita, i.andamento, i.periodicita, i.decimali, i.base::float8 as base,
-                                 i.tolleranza::float8 as tolleranza, i.ordine, i.chiuso_il is not null as chiuso
+                                 i.tolleranza::float8 as tolleranza, i.peso::float8 as peso, i.ordine, i.chiuso_il is not null as chiuso
                             from indicatore i join albero_nodo n on n.id = i.nodo";
 
 /// Gli indicatori scelti da `dove` (sugli alias `i` e `n`), coi valori: due query.
@@ -392,6 +402,7 @@ pub(crate) async fn componi(db: &mut PgConnection, righe: Vec<RigaIndicatore>, v
                 decimali: r.decimali,
                 base: r.base,
                 tolleranza: r.tolleranza,
+                peso: r.peso,
                 ordine: r.ordine,
                 chiuso: r.chiuso,
                 validazione: validazione.get(&r.nodo).copied().unwrap_or(false),
@@ -451,7 +462,7 @@ async fn esigi_quando_e_chi(tx: &mut Transaction<'static, Postgres>, chi: &Chi, 
 async fn foto_indicatore(tx: &mut Transaction<'static, Postgres>, id: Uuid) -> Esito<Option<Value>> {
     Ok(sqlx::query_scalar(
         "select jsonb_build_object('nodo', nodo, 'codice', codice, 'nome', nome, 'unita', unita, 'andamento', andamento, 'periodicita', periodicita,
-                'decimali', decimali, 'base', base, 'tolleranza', tolleranza, 'chiuso', chiuso_il is not null)
+                'decimali', decimali, 'base', base, 'tolleranza', tolleranza, 'peso', peso, 'chiuso', chiuso_il is not null)
            from indicatore where id = $1",
     )
     .bind(id)
@@ -476,6 +487,13 @@ async fn foto_valore(tx: &mut Transaction<'static, Postgres>, id: Uuid, periodo:
 
 fn codice_valido(s: &str) -> bool {
     !s.is_empty() && s.len() <= 40 && s.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
+}
+
+fn esigi_peso(peso: Option<f64>) -> Esito<()> {
+    if peso.is_some_and(|p| !(p.is_finite() && p >= 0.0)) {
+        return Err(Errore::campo("peso", "Il peso non è negativo"));
+    }
+    Ok(())
 }
 
 fn esigi_numeri(decimali: i16, tolleranza: f64) -> Esito<()> {
@@ -508,6 +526,7 @@ pub(crate) async fn crea_in(lavoro: &mut Lavoro<'_>, chi: &Chi, nodo: Uuid, n: N
         return Err(Errore::campo("nome", "Manca il nome"));
     }
     esigi_numeri(n.decimali, n.tolleranza)?;
+    esigi_peso(n.peso)?;
     let (nd, _) = nodo_aperto(lavoro.tx(), nodo).await?;
     esigi_quando_e_chi(lavoro.tx(), chi, nd.esercizio, &[TARGET], Azione::Modificare).await?;
     // Gli indicatori di uno stesso nodo nascono in fila.
@@ -534,8 +553,8 @@ pub(crate) async fn crea_in(lavoro: &mut Lavoro<'_>, chi: &Chi, nodo: Uuid, n: N
     }
     let id = Uuid::new_v4();
     sqlx::query(
-        "insert into indicatore (id, nodo, codice, nome, unita, andamento, periodicita, decimali, base, tolleranza, ordine)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, round($9::numeric, $8), $10, $11)",
+        "insert into indicatore (id, nodo, codice, nome, unita, andamento, periodicita, decimali, base, tolleranza, ordine, peso)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, round($9::numeric, $8), $10, $11, coalesce($12, 1))",
     )
     .bind(id)
     .bind(nodo)
@@ -548,6 +567,7 @@ pub(crate) async fn crea_in(lavoro: &mut Lavoro<'_>, chi: &Chi, nodo: Uuid, n: N
     .bind(n.base)
     .bind(n.tolleranza)
     .bind(quanti as i32 + 1)
+    .bind(n.peso)
     .execute(&mut **lavoro.tx())
     .await?;
     nascono_i_valori(lavoro.tx(), id, n.periodicita).await?;
@@ -591,6 +611,7 @@ pub(crate) async fn modifica_in(lavoro: &mut Lavoro<'_>, chi: &Chi, id: Uuid, m:
         return Err(Errore::campo("nome", "Manca il nome"));
     }
     esigi_numeri(m.decimali.unwrap_or(0), m.tolleranza.unwrap_or(0.0))?;
+    esigi_peso(m.peso)?;
     let (nodo, chiuso, periodicita) = blocca(lavoro.tx(), id).await?;
     if chiuso {
         return Err(Errore::regola("piano.chiuso", "L'indicatore è chiuso"));
@@ -612,7 +633,8 @@ pub(crate) async fn modifica_in(lavoro: &mut Lavoro<'_>, chi: &Chi, id: Uuid, m:
     sqlx::query(
         "update indicatore set nome = coalesce($2, nome), unita = coalesce($3, unita), andamento = coalesce($4, andamento),
                 periodicita = coalesce($5, periodicita), decimali = coalesce($6, decimali),
-                base = round(coalesce($7::numeric, base), coalesce($6, decimali)), tolleranza = coalesce($8, tolleranza)
+                base = round(coalesce($7::numeric, base), coalesce($6, decimali)), tolleranza = coalesce($8, tolleranza),
+                peso = coalesce($9, peso)
           where id = $1",
     )
     .bind(id)
@@ -623,6 +645,7 @@ pub(crate) async fn modifica_in(lavoro: &mut Lavoro<'_>, chi: &Chi, id: Uuid, m:
     .bind(m.decimali)
     .bind(m.base)
     .bind(m.tolleranza)
+    .bind(m.peso)
     .execute(&mut **lavoro.tx())
     .await?;
     let dopo = foto_indicatore(lavoro.tx(), id).await?;
@@ -893,10 +916,10 @@ async fn riporta(State(stato): State<Stato>, chi: Chi, Corpo(r): Corpo<RiportoPi
         }
         let id = Uuid::new_v4();
         let periodicita: String = sqlx::query_scalar(
-            "insert into indicatore (id, nodo, codice, nome, unita, andamento, periodicita, decimali, base, tolleranza, ordine)
+            "insert into indicatore (id, nodo, codice, nome, unita, andamento, periodicita, decimali, base, tolleranza, ordine, peso)
              select $1, $2, i.codice, i.nome, i.unita, i.andamento, i.periodicita, i.decimali,
                     coalesce((select v.consuntivo from valore v where v.indicatore = i.id and v.consuntivo is not null order by v.periodo desc limit 1), i.base),
-                    i.tolleranza, (select count(*) + 1 from indicatore x where x.nodo = $2)
+                    i.tolleranza, (select count(*) + 1 from indicatore x where x.nodo = $2), i.peso
                from indicatore i where i.id = $3
              returning periodicita",
         )

@@ -10,7 +10,7 @@ const nodo: NodoAlbero = { id: 'n1', padre: null, elemento: 'e1', collezione: 'o
 const valore = { periodo: 1, etichetta: '1° semestre', target: 25, consuntivo: 27, scostamento: -2, fuoriTarget: true, motivazione: 'Personale', stato: 'proposto' as const, motivo: null };
 const indicatore: IndicatoreDelPiano = {
   id: 'i1', nodo: 'n1', codice: 'I1', nome: 'Tempi medi', unita: 'giorni', andamento: 'decrescente', periodicita: 'annuale',
-  decimali: 1, base: 30, tolleranza: 0, ordine: 1, chiuso: false, validazione: true, valori: [valore],
+  decimali: 1, base: 30, tolleranza: 0, peso: 1, ordine: 1, chiuso: false, validazione: true, valori: [valore],
 };
 
 describe('indicatori-nodo', () => {

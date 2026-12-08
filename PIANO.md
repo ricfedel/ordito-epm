@@ -189,6 +189,15 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
   nodi ora si scrivono nelle fasi che aprono `_alberi`. In Ordito (R-136) `crea_con_righe` e `modifica_con_righe` sono
   pubbliche, per scrivere elementi nel lavoro della variazione. Prova `la_variazione_del_piano` (§8.3, §8.4).
 
+- **R3c fatta** (8 dicembre 2026). Il modulo `raggiungimento` del crate `piano` (migrazione 0003: `peso` sugli
+  indicatori, tabelle `peso_nodo` e `forzatura`). Il raggiungimento di un valore validato con target e consuntivo è 100
+  se non è fuori target, altrimenti il rapporto secondo l'andamento, fra 0 e 100; quello dell'indicatore la media dei
+  suoi periodi; quello del nodo la media pesata di indicatori e figli aperti. Le forzature (su nodo o indicatore, col
+  motivo, nelle fasi che aprono `_consuntivi`) si validano o si respingono col motivo da chi valida i valori; la
+  validata prende il posto del calcolato anche per il padre, una nuova supera la vecchia. Il peso di un nodo si scrive
+  con `_target` o con una variazione (`peso_nodo`). La relazione legge il piano all'ultima revisione prima della fine
+  dell'esercizio (o `alla`) coi consuntivi di adesso. Prova `raggiungimento_forzature_e_relazione`.
+
 ## 8. Le prove che non si saltano
 
 1. Ogni scrittura del prodotto passa da un `Lavoro` e lascia la sua revisione.

@@ -70,6 +70,8 @@ pub struct NodoAllaRevisione {
     pub profondita: i32,
     pub ordine: i32,
     pub chiuso: bool,
+    /// Il peso fra i fratelli nel raggiungimento del padre.
+    pub peso: f64,
     /// I campi dell'elemento allora; senza, se chi legge non vede la collezione.
     #[schema(value_type = Option<HashMap<String, Value>>)]
     pub dati: Option<Map<String, Value>>,
@@ -179,7 +181,7 @@ async fn stato_alla(State(stato): State<Stato>, chi: Chi, Path(albero): Path<Uui
     esigi_revisione("alla", q.alla)?;
     let modello = stato.modello().await?;
     let mut db = stato.db.acquire().await?;
-    Ok(Json(piano_alla(&mut db, &modello, &chi, albero, q.alla).await?))
+    Ok(Json(piano_alla(&mut db, &modello, &chi, albero, q.alla, false).await?))
 }
 
 /// Che cosa è cambiato nel piano di un albero fra le revisioni `da` e `a`.
@@ -196,8 +198,8 @@ async fn confronto(State(stato): State<Stato>, chi: Chi, Path(albero): Path<Uuid
     }
     let modello = stato.modello().await?;
     let mut db = stato.db.acquire().await?;
-    let prima = piano_alla(&mut db, &modello, &chi, albero, q.da).await?;
-    let dopo = piano_alla(&mut db, &modello, &chi, albero, q.a).await?;
+    let prima = piano_alla(&mut db, &modello, &chi, albero, q.da, false).await?;
+    let dopo = piano_alla(&mut db, &modello, &chi, albero, q.a, false).await?;
     Ok(Json(confronta(&prima, &dopo)))
 }
 
@@ -245,8 +247,9 @@ struct RigaNodo {
     profondita: i32,
 }
 
-/// Il piano di un albero subito dopo la revisione `alla`.
-pub async fn piano_alla(db: &mut PgConnection, modello: &Modello, chi: &Chi, albero: Uuid, alla: i64) -> Esito<PianoAllaRevisione> {
+/// Il piano di un albero subito dopo la revisione `alla`. Con `consuntivi_di_oggi`, i consuntivi, le motivazioni e gli
+/// stati dei valori sono quelli di adesso (la relazione); i target restano quelli di allora.
+pub async fn piano_alla(db: &mut PgConnection, modello: &Modello, chi: &Chi, albero: Uuid, alla: i64, consuntivi_di_oggi: bool) -> Esito<PianoAllaRevisione> {
     let a = ordito_albero::albero_di_esercizio(&mut *db, albero).await?;
     let tipo = ordito_albero::tipo_di(&mut *db, &a.tipo).await?;
     // L'ultima riga di ogni nodo fino alla revisione; la posizione da padre e ordine di allora, come la ricalcola
@@ -285,6 +288,18 @@ pub async fn piano_alla(db: &mut PgConnection, modello: &Modello, chi: &Chi, alb
     .fetch_all(&mut *db)
     .await?;
     let registro: HashMap<Uuid, (String, Value)> = registro.into_iter().map(|(e, c, d)| (e, (c, d))).collect();
+    let pesi: HashMap<String, f64> = sqlx::query_as::<_, (String, Option<f64>)>(
+        "select distinct on (chiave) chiave, (dati->>'peso')::float8 from base.storia
+          where risorsa = 'peso_nodo' and revisione <= $2 and chiave = any($1) and azione <> 'eliminato'
+          order by chiave, revisione desc, id desc",
+    )
+    .bind(righe.iter().map(|r| r.id.to_string()).collect::<Vec<_>>())
+    .bind(alla)
+    .fetch_all(&mut *db)
+    .await?
+    .into_iter()
+    .filter_map(|(k, p)| p.map(|p| (k, p)))
+    .collect();
     let attuali: HashMap<Uuid, String> =
         sqlx::query_as::<_, (Uuid, String)>("select id, collezione from elemento where id = any($1)").bind(&elementi).fetch_all(&mut *db).await?.into_iter().collect();
 
@@ -314,6 +329,7 @@ pub async fn piano_alla(db: &mut PgConnection, modello: &Modello, chi: &Chi, alb
                 profondita: r.profondita,
                 ordine: r.ordine,
                 chiuso: r.chiuso,
+                peso: pesi.get(&r.id.to_string()).copied().unwrap_or(1.0),
                 dati,
             }
         })
@@ -329,7 +345,8 @@ pub async fn piano_alla(db: &mut PgConnection, modello: &Modello, chi: &Chi, alb
          select s.chiave::uuid as id, (s.dati->>'nodo')::uuid as nodo, s.dati->>'codice' as codice, s.dati->>'nome' as nome,
                 coalesce(s.dati->>'unita', '') as unita, s.dati->>'andamento' as andamento, s.dati->>'periodicita' as periodicita,
                 coalesce((s.dati->>'decimali')::int2, 0::int2) as decimali, (s.dati->>'base')::float8 as base,
-                coalesce((s.dati->>'tolleranza')::float8, 0) as tolleranza, coalesce(i.ordine, 0) as ordine,
+                coalesce((s.dati->>'tolleranza')::float8, 0) as tolleranza, coalesce((s.dati->>'peso')::float8, 1) as peso,
+                coalesce(i.ordine, 0) as ordine,
                 coalesce((s.dati->>'chiuso')::bool, false) as chiuso
            from s left join indicatore i on i.id = s.chiave::uuid
           where s.azione <> 'eliminato'",
@@ -354,6 +371,20 @@ pub async fn piano_alla(db: &mut PgConnection, modello: &Modello, chi: &Chi, alb
     .fetch_all(&mut *db)
     .await?;
     let scritti: HashMap<String, Value> = scritti.into_iter().collect();
+    // Per la relazione: consuntivo, motivazione, stato e motivo di adesso.
+    type DiOggi = (Uuid, i16, Option<f64>, Option<String>, String, Option<String>);
+    let oggi: HashMap<(Uuid, i16), DiOggi> = if consuntivi_di_oggi {
+        let ids: Vec<Uuid> = righe.iter().map(|r| r.id).collect();
+        sqlx::query_as::<_, DiOggi>("select indicatore, periodo, consuntivo::float8, motivazione, stato, motivo from valore where indicatore = any($1)")
+            .bind(&ids)
+            .fetch_all(&mut *db)
+            .await?
+            .into_iter()
+            .map(|r| ((r.0, r.1), r))
+            .collect()
+    } else {
+        HashMap::new()
+    };
     let numero = |v: &Value, k: &str| v.get(k).and_then(Value::as_f64);
     let testo = |v: &Value, k: &str| v.get(k).and_then(Value::as_str).map(str::to_owned);
     let mut valori: Vec<RigaValore> = Vec::new();
@@ -372,6 +403,9 @@ pub async fn piano_alla(db: &mut PgConnection, modello: &Modello, chi: &Chi, alb
                 ),
                 None => (r.id, periodo, None, None, None, "in_lavorazione".into(), None),
             });
+            if let (Some(v), Some((_, _, consuntivo, motivazione, stato, motivo))) = (valori.last_mut(), oggi.get(&(r.id, periodo))) {
+                (v.3, v.4, v.5, v.6) = (*consuntivo, motivazione.clone(), stato.clone(), motivo.clone());
+            }
         }
     }
     let indicatori = componi(&mut *db, righe, valori).await?;
@@ -407,6 +441,7 @@ pub fn confronta(prima: &PianoAllaRevisione, dopo: &PianoAllaRevisione) -> Confr
             campo("posizione", Value::String(p.posizione.clone()), Value::String(n.posizione.clone())),
             campo("padre", padre(p.padre, &posizioni_prima), padre(n.padre, &posizioni_dopo)),
             campo("chiuso", Value::Bool(p.chiuso), Value::Bool(n.chiuso)),
+            campo("peso", j(&p.peso), j(&n.peso)),
         ]
         .into_iter()
         .flatten()
@@ -440,6 +475,7 @@ pub fn confronta(prima: &PianoAllaRevisione, dopo: &PianoAllaRevisione) -> Confr
             campo("decimali", j(&p.decimali), j(&i.decimali)),
             campo("base", j(&p.base), j(&i.base)),
             campo("tolleranza", j(&p.tolleranza), j(&i.tolleranza)),
+            campo("peso", j(&p.peso), j(&i.peso)),
             campo("chiuso", j(&p.chiuso), j(&i.chiuso)),
         ]
         .into_iter()
@@ -482,6 +518,7 @@ mod prove {
             profondita: 0,
             ordine: 1,
             chiuso,
+            peso: 1.0,
             dati: Some(Map::from_iter([("titolo".to_owned(), Value::String(titolo.into()))])),
         }
     }
@@ -498,6 +535,7 @@ mod prove {
             decimali: 0,
             base: None,
             tolleranza: 0.0,
+            peso: 1.0,
             ordine: 1,
             chiuso: false,
             validazione: false,

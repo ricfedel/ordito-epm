@@ -4029,6 +4029,165 @@
         }
       }
     },
+    "/api/piano/alberi/{albero}/forzature": {
+      "get": {
+        "tags": [
+          "piano"
+        ],
+        "operationId": "pianoForzature",
+        "parameters": [
+          {
+            "name": "albero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ForzaturaDelPiano"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/alberi/{albero}/raggiungimento": {
+      "get": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Il raggiungimento del piano di adesso.",
+        "operationId": "pianoRaggiungimento",
+        "parameters": [
+          {
+            "name": "albero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RaggiungimentoDelPiano"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/alberi/{albero}/relazione": {
+      "get": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "La relazione: il piano all'ultima revisione dell'esercizio, coi consuntivi di adesso, il raggiungimento e le\nforzature.",
+        "operationId": "pianoRelazione",
+        "parameters": [
+          {
+            "name": "albero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "alla",
+            "in": "query",
+            "description": "Senza, l'ultima revisione prima della fine dell'esercizio (o l'ultima, se l'esercizio non è finito).",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RelazioneDelPiano"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/piano/alberi/{albero}/revisioni": {
       "get": {
         "tags": [
@@ -4233,6 +4392,205 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/forzature": {
+      "post": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Propone una forzatura: il motivo è obbligatorio. Una proposta di prima sullo stesso nodo o indicatore è superata.",
+        "operationId": "pianoForzaturaProponi",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuovaForzatura"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForzaturaDelPiano"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/forzature/{id}/respingi": {
+      "post": {
+        "tags": [
+          "piano"
+        ],
+        "operationId": "pianoForzaturaRespingi",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RifiutoDellaForzatura"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForzaturaDelPiano"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/forzature/{id}/valida": {
+      "post": {
+        "tags": [
+          "piano"
+        ],
+        "operationId": "pianoForzaturaValida",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ForzaturaDelPiano"
                 }
               }
             }
@@ -4698,6 +5056,84 @@
               }
             }
           },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/nodi/{nodo}/peso": {
+      "put": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Il peso di un nodo fra i fratelli, nel raggiungimento del padre.",
+        "operationId": "pianoNodoPeso",
+        "parameters": [
+          {
+            "name": "nodo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PesoDelNodo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {},
           "400": {
             "content": {
               "application/json": {
@@ -9471,6 +9907,75 @@
           "durata"
         ]
       },
+      "ForzaturaDelPiano": {
+        "type": "object",
+        "required": [
+          "id",
+          "raggiungimento",
+          "motivo",
+          "stato",
+          "creataIl"
+        ],
+        "properties": {
+          "chiusaDa": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chiusaIl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "creataDa": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "creataIl": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "indicatore": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "motivo": {
+            "type": "string"
+          },
+          "nodo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "raggiungimento": {
+            "type": "number",
+            "format": "double",
+            "description": "In percentuale."
+          },
+          "rifiuto": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Perché è stata respinta."
+          },
+          "stato": {
+            "$ref": "#/components/schemas/StatoDellaForzatura"
+          }
+        }
+      },
       "Gruppo": {
         "type": "object",
         "required": [
@@ -9564,6 +10069,7 @@
           "periodicita",
           "decimali",
           "tolleranza",
+          "peso",
           "ordine",
           "chiuso",
           "validazione",
@@ -9607,6 +10113,11 @@
           },
           "periodicita": {
             "$ref": "#/components/schemas/Periodicita"
+          },
+          "peso": {
+            "type": "number",
+            "format": "double",
+            "description": "Il peso nel raggiungimento del nodo."
           },
           "tolleranza": {
             "type": "number",
@@ -10123,6 +10634,13 @@
               }
             ]
           },
+          "peso": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
           "tolleranza": {
             "type": [
               "number",
@@ -10431,7 +10949,8 @@
           "posizione",
           "profondita",
           "ordine",
-          "chiuso"
+          "chiuso",
+          "peso"
         ],
         "properties": {
           "chiuso": {
@@ -10472,6 +10991,11 @@
               "null"
             ],
             "format": "uuid"
+          },
+          "peso": {
+            "type": "number",
+            "format": "double",
+            "description": "Il peso fra i fratelli nel raggiungimento del padre."
           },
           "posizione": {
             "type": "string"
@@ -10527,6 +11051,41 @@
             ]
           }
         }
+      },
+      "NuovaForzatura": {
+        "type": "object",
+        "required": [
+          "raggiungimento"
+        ],
+        "properties": {
+          "indicatore": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nodo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Il nodo o l'indicatore, uno dei due."
+          },
+          "raggiungimento": {
+            "type": "number",
+            "format": "double",
+            "description": "In percentuale, da 0 a 100."
+          }
+        },
+        "additionalProperties": false
       },
       "NuovaVariazione": {
         "type": "object",
@@ -10748,6 +11307,14 @@
           },
           "periodicita": {
             "$ref": "#/components/schemas/Periodicita"
+          },
+          "peso": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Il peso nel raggiungimento del nodo; senza, 1."
           },
           "tolleranza": {
             "type": "number",
@@ -11243,6 +11810,19 @@
           }
         }
       },
+      "PesoDelNodo": {
+        "type": "object",
+        "required": [
+          "peso"
+        ],
+        "properties": {
+          "peso": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "additionalProperties": false
+      },
       "PianoAllaRevisione": {
         "type": "object",
         "description": "Il piano di un albero com'era a una revisione: i nodi nell'ordine delle posizioni, gli indicatori coi valori.",
@@ -11505,6 +12085,13 @@
             ],
             "format": "int32"
           },
+          "peso": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
           "target": {
             "type": [
               "number",
@@ -11565,6 +12152,83 @@
           "pianificata"
         ]
       },
+      "RaggiungimentoDelPiano": {
+        "type": "object",
+        "required": [
+          "albero",
+          "nodi",
+          "indicatori"
+        ],
+        "properties": {
+          "albero": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "indicatori": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RaggiungimentoDiUnaVoce"
+            }
+          },
+          "nodi": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RaggiungimentoDiUnaVoce"
+            },
+            "description": "I nodi nell'ordine dell'albero."
+          }
+        }
+      },
+      "RaggiungimentoDiUnaVoce": {
+        "type": "object",
+        "description": "Il raggiungimento di un nodo o di un indicatore: quello calcolato e quello che vale, che con una forzatura validata\nè il suo. `forzatura` è l'ultima proposta o validata.",
+        "required": [
+          "nodo",
+          "peso"
+        ],
+        "properties": {
+          "calcolato": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "effettivo": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "forzatura": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ForzaturaDelPiano"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "indicatore": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "nodo": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Il nodo, o il nodo dell'indicatore."
+          },
+          "peso": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "RegolaDellaCollezione": {
         "type": "object",
         "description": "Una regola della collezione (R-090): una condizione che i dati di un elemento devono rispettare dopo ogni scrittura,\ncome «lo sconto non supera il 30% senza la direzione» o «il totale delle righe resta sotto il fido». Legge quello che\nlegge una condizione di transizione: i campi, le righe delle o2m, `utente`, `responsabile`, `ruolo.<nome>`, `oggi`\ne `stato` (quello dopo la scrittura). Vale se la condizione è vera o sconosciuta (un dato che manca non la viola).",
@@ -11595,6 +12259,22 @@
           }
         },
         "additionalProperties": false
+      },
+      "RelazioneDelPiano": {
+        "type": "object",
+        "description": "La relazione: il piano all'ultima revisione dell'esercizio, coi consuntivi di adesso, e il raggiungimento.",
+        "required": [
+          "piano",
+          "raggiungimento"
+        ],
+        "properties": {
+          "piano": {
+            "$ref": "#/components/schemas/PianoAllaRevisione"
+          },
+          "raggiungimento": {
+            "$ref": "#/components/schemas/RaggiungimentoDelPiano"
+          }
+        }
       },
       "Revisione": {
         "type": "object",
@@ -11925,6 +12605,18 @@
           "testo": {
             "type": "string",
             "description": "Il file CSV, con la riga delle intestazioni."
+          }
+        },
+        "additionalProperties": false
+      },
+      "RifiutoDellaForzatura": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "additionalProperties": false
@@ -12605,6 +13297,15 @@
           "respinto"
         ]
       },
+      "StatoDellaForzatura": {
+        "type": "string",
+        "enum": [
+          "proposta",
+          "validata",
+          "respinta",
+          "superata"
+        ]
+      },
       "StatoDellaVariazione": {
         "type": "string",
         "enum": [
@@ -12757,7 +13458,8 @@
           "indicatore_nuovo",
           "indicatore_modifica",
           "indicatore_chiuso",
-          "target"
+          "target",
+          "peso_nodo"
         ]
       },
       "TipoIntermediario": {
