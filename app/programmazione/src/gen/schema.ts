@@ -710,6 +710,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/elementi/{id}/traduzioni": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Le traduzioni di un elemento, in tutte le lingue del modello. */
+        get: operations["traduzioni"];
+        /**
+         * Scrive le traduzioni di un elemento nelle lingue che compaiono, ognuna per intero. Vuole quello che vuole la
+         *     modifica dell'elemento: il permesso, il perimetro e le regole del prodotto (il calendario di un esercizio chiuso).
+         */
+        put: operations["scriviTraduzioni"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/elementi/{id}/transizioni/{transizione}": {
         parameters: {
             query?: never;
@@ -960,6 +981,23 @@ export interface paths {
         post?: never;
         /** Elimina un flusso che nessuna collezione usa. Tolto «pubblicazione», torna quello predefinito. */
         delete: operations["eliminaFlusso"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/modello/lingue": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Scrive le lingue del modello e le traduzioni delle sue etichette (gli amministratori). */
+        put: operations["salvaLingue"];
+        post?: never;
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -2107,6 +2145,11 @@ export interface components {
             /** @description avviso: il testo. */
             testo?: string | null;
             tipo: components["schemas"]["TipoCampo"];
+            /**
+             * @description Il valore si scrive in ogni lingua del modello (R-134): quello della principale nella colonna, gli altri in
+             *     `traduzione`. Solo per i campi di testo.
+             */
+            traducibile?: boolean;
             /** @description Nessun altro elemento della collezione ha lo stesso valore. */
             univoco?: boolean;
             /**
@@ -2733,6 +2776,16 @@ export interface components {
         };
         /** @enum {string} */
         Larghezza: "mezza" | "piena";
+        /** @description Le lingue del modello e le traduzioni delle sue etichette, come stanno nella tabella `lingue`. */
+        LingueDelModello: {
+            /** @description La principale per prima. */
+            lingue?: string[];
+            traduzioni?: {
+                [key: string]: {
+                    [key: string]: string;
+                };
+            };
+        };
         /**
          * @description Una linguetta della scheda: dei gruppi come pannelli, o le righe collegate di un o2m come tabella (col numero, con
          *     `conta`). Con `attraverso`, le righe di un'altra collezione che puntano alle righe collegate (gli invii ai contatti
@@ -2768,6 +2821,17 @@ export interface components {
             cruscotti?: components["schemas"]["Cruscotto"][];
             /** @description I flussi degli stati; «pubblicazione» c'è anche se non si dichiara. */
             flussi?: components["schemas"]["Flusso"][];
+            /** @description Le lingue dei dati (R-134), la principale per prima: `["it", "en"]`. Senza, una lingua sola. */
+            lingue?: string[];
+            /**
+             * @description Le etichette del modello nelle altre lingue (R-134), per lingua e per percorso:
+             *     `{ "en": { "collezioni.obiettivi.etichetta": "Objectives" } }` (vedi `traduzioni::CHIAVI`).
+             */
+            traduzioni?: {
+                [key: string]: {
+                    [key: string]: string;
+                };
+            };
         };
         /** @description Le parti del modello che il modulo porta. */
         ModelloDelModulo: {
@@ -2775,6 +2839,15 @@ export interface components {
             collezioni?: components["schemas"]["Collezione"][];
             cruscotti?: components["schemas"]["Cruscotto"][];
             flussi?: components["schemas"]["Flusso"][];
+            /**
+             * @description Le etichette delle sue parti nelle altre lingue (R-134), come il blocco `traduzioni` del modello: valgono quelle
+             *     delle lingue che il modello ha.
+             */
+            traduzioni?: {
+                [key: string]: {
+                    [key: string]: string;
+                };
+            };
         };
         /** @description Una configurazione da salvare. Dei segreti si scrivono solo quelli da cambiare; uno vuoto si toglie. */
         ModificaConfigurazioneSdi: {
@@ -3556,6 +3629,27 @@ export interface components {
          * @enum {string}
          */
         TonoMisura: "pericolo";
+        /**
+         * @description Le traduzioni da scrivere, per lingua: ogni lingua che compare si riscrive per intero (un campo che manca o è vuoto
+         *     si toglie); quelle che non compaiono restano come sono. La principale si scrive con la modifica dell'elemento.
+         */
+        TraduzioniDaScrivere: {
+            testi: {
+                [key: string]: {
+                    [key: string]: string | null;
+                };
+            };
+        };
+        /** @description Le traduzioni di un elemento: le lingue, i campi traducibili, i testi per lingua (la principale compresa). */
+        TraduzioniDiElemento: {
+            campi: string[];
+            lingue: string[];
+            testi: {
+                [key: string]: {
+                    [key: string]: string;
+                };
+            };
+        };
         Transizione: {
             a: string;
             /**
@@ -4737,6 +4831,11 @@ export interface operations {
                  *     condizioni (R-103). Al posto di `pagina`, che conta gli elementi da saltare: con molti elementi è più veloce.
                  */
                 dopo?: string;
+                /**
+                 * @description I campi traducibili in questa lingua del modello (R-134): li dà, ci ordina, filtra e cerca; dove la traduzione
+                 *     manca, la principale. Senza, la principale.
+                 */
+                lingua?: string;
             };
             header?: never;
             path: {
@@ -4821,7 +4920,10 @@ export interface operations {
     };
     crea: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Una delle lingue del modello; senza, la principale. */
+                lingua?: string;
+            };
             header?: never;
             path: {
                 collezione: string;
@@ -5200,7 +5302,10 @@ export interface operations {
     };
     leggi: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Una delle lingue del modello; senza, la principale. */
+                lingua?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -5215,6 +5320,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Elemento"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
                 };
             };
             404: {
@@ -5260,7 +5373,10 @@ export interface operations {
     };
     modifica: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Una delle lingue del modello; senza, la principale. */
+                lingua?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -5613,6 +5729,96 @@ export interface operations {
                 content?: never;
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    traduzioni: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TraduzioniDiElemento"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    scriviTraduzioni: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TraduzioniDaScrivere"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TraduzioniDiElemento"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -6095,7 +6301,10 @@ export interface operations {
     };
     modello: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Una delle lingue del modello; senza, la principale. */
+                lingua?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -6108,6 +6317,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Modello"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
                 };
             };
             401: {
@@ -6372,6 +6589,45 @@ export interface operations {
                 content?: never;
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    salvaLingue: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LingueDelModello"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LingueDelModello"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -7084,6 +7340,8 @@ export interface operations {
                 q: string;
                 /** @description Quanti risultati per collezione, al più 20 (5). */
                 quanti?: number;
+                /** @description Cerca nei campi traducibili in questa lingua del modello (R-134). */
+                lingua?: string;
             };
             header?: never;
             path?: never;

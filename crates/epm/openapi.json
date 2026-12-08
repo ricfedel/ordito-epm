@@ -1445,6 +1445,15 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "lingua",
+            "in": "query",
+            "description": "I campi traducibili in questa lingua del modello (R-134): li dà, ci ordina, filtra e cerca; dove la traduzione\nmanca, la principale. Senza, la principale.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -1545,6 +1554,15 @@
             "name": "collezione",
             "in": "path",
             "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "lingua",
+            "in": "query",
+            "description": "Una delle lingue del modello; senza, la principale.",
+            "required": false,
             "schema": {
               "type": "string"
             }
@@ -2044,6 +2062,15 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          {
+            "name": "lingua",
+            "in": "query",
+            "description": "Una delle lingue del modello; senza, la principale.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
           }
         ],
         "responses": {
@@ -2052,6 +2079,15 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Elemento"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -2104,6 +2140,15 @@
             "schema": {
               "type": "string",
               "format": "uuid"
+            }
+          },
+          {
+            "name": "lingua",
+            "in": "query",
+            "description": "Una delle lingue del modello; senza, la principale.",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -2509,6 +2554,114 @@
           "403": {},
           "404": {},
           "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/elementi/{id}/traduzioni": {
+      "get": {
+        "tags": [
+          "elementi"
+        ],
+        "summary": "Le traduzioni di un elemento, in tutte le lingue del modello.",
+        "operationId": "traduzioni",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TraduzioniDiElemento"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {}
+        }
+      },
+      "put": {
+        "tags": [
+          "elementi"
+        ],
+        "summary": "Scrive le traduzioni di un elemento nelle lingue che compaiono, ognuna per intero. Vuole quello che vuole la\nmodifica dell'elemento: il permesso, il perimetro e le regole del prodotto (il calendario di un esercizio chiuso).",
+        "operationId": "scriviTraduzioni",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TraduzioniDaScrivere"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TraduzioniDiElemento"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {},
+          "409": {
             "content": {
               "application/json": {
                 "schema": {
@@ -3177,12 +3330,32 @@
         ],
         "summary": "Il modello dei contenuti: cartelle, flussi, collezioni e campi.",
         "operationId": "modello",
+        "parameters": [
+          {
+            "name": "lingua",
+            "in": "query",
+            "description": "Una delle lingue del modello; senza, la principale.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Modello"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
                 }
               }
             }
@@ -3491,6 +3664,54 @@
           "403": {},
           "404": {},
           "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/modello/lingue": {
+      "put": {
+        "tags": [
+          "modello"
+        ],
+        "summary": "Scrive le lingue del modello e le traduzioni delle sue etichette (gli amministratori).",
+        "operationId": "salvaLingue",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LingueDelModello"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LingueDelModello"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
             "content": {
               "application/json": {
                 "schema": {
@@ -4398,6 +4619,15 @@
             "schema": {
               "type": "integer",
               "format": "int64"
+            }
+          },
+          {
+            "name": "lingua",
+            "in": "query",
+            "description": "Cerca nei campi traducibili in questa lingua del modello (R-134).",
+            "required": false,
+            "schema": {
+              "type": "string"
             }
           }
         ],
@@ -6849,6 +7079,10 @@
           "tipo": {
             "$ref": "#/components/schemas/TipoCampo"
           },
+          "traducibile": {
+            "type": "boolean",
+            "description": "Il valore si scrive in ogni lingua del modello (R-134): quello della principale nella colonna, gli altri in\n`traduzione`. Solo per i campi di testo."
+          },
           "univoco": {
             "type": "boolean",
             "description": "Nessun altro elemento della collezione ha lo stesso valore."
@@ -8634,6 +8868,34 @@
           "piena"
         ]
       },
+      "LingueDelModello": {
+        "type": "object",
+        "description": "Le lingue del modello e le traduzioni delle sue etichette, come stanno nella tabella `lingue`.",
+        "properties": {
+          "lingue": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "La principale per prima."
+          },
+          "traduzioni": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "propertyNames": {
+                "type": "string"
+              }
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "Linguetta": {
         "type": "object",
         "description": "Una linguetta della scheda: dei gruppi come pannelli, o le righe collegate di un o2m come tabella (col numero, con\n`conta`). Con `attraverso`, le righe di un'altra collezione che puntano alle righe collegate (gli invii ai contatti\ndell'account).",
@@ -8776,6 +9038,29 @@
               "$ref": "#/components/schemas/Flusso"
             },
             "description": "I flussi degli stati; «pubblicazione» c'è anche se non si dichiara."
+          },
+          "lingue": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Le lingue dei dati (R-134), la principale per prima: `[\"it\", \"en\"]`. Senza, una lingua sola."
+          },
+          "traduzioni": {
+            "type": "object",
+            "description": "Le etichette del modello nelle altre lingue (R-134), per lingua e per percorso:\n`{ \"en\": { \"collezioni.obiettivi.etichetta\": \"Objectives\" } }` (vedi `traduzioni::CHIAVI`).",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "propertyNames": {
+                "type": "string"
+              }
+            },
+            "propertyNames": {
+              "type": "string"
+            }
           }
         },
         "additionalProperties": false
@@ -8806,6 +9091,22 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/Flusso"
+            }
+          },
+          "traduzioni": {
+            "type": "object",
+            "description": "Le etichette delle sue parti nelle altre lingue (R-134), come il blocco `traduzioni` del modello: valgono quelle\ndelle lingue che il modello ha.",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "propertyNames": {
+                "type": "string"
+              }
+            },
+            "propertyNames": {
+              "type": "string"
             }
           }
         },
@@ -11379,6 +11680,71 @@
         "enum": [
           "pericolo"
         ]
+      },
+      "TraduzioniDaScrivere": {
+        "type": "object",
+        "description": "Le traduzioni da scrivere, per lingua: ogni lingua che compare si riscrive per intero (un campo che manca o è vuoto\nsi toglie); quelle che non compaiono restano come sono. La principale si scrive con la modifica dell'elemento.",
+        "required": [
+          "testi"
+        ],
+        "properties": {
+          "testi": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "propertyNames": {
+                "type": "string"
+              }
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "TraduzioniDiElemento": {
+        "type": "object",
+        "description": "Le traduzioni di un elemento: le lingue, i campi traducibili, i testi per lingua (la principale compresa).",
+        "required": [
+          "lingue",
+          "campi",
+          "testi"
+        ],
+        "properties": {
+          "campi": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "lingue": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "testi": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string"
+              },
+              "propertyNames": {
+                "type": "string"
+              }
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
       },
       "Transizione": {
         "type": "object",
