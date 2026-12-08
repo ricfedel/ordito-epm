@@ -38,6 +38,7 @@ ordito-epm/
 │   ├── piano/          indicatori, valori, consuntivi
 │   ├── emissioni/      l'inventario delle emissioni (R9)
 │   ├── rischi/         il registro dei rischi (R8)
+│   ├── standard/       gli standard di rendicontazione (R10)
 │   ├── valutazione/    le schede della valutazione individuale (R7)
 │   └── epm/            il binario del prodotto (come crates/cms di Ordito)
 ├── app/
@@ -110,6 +111,7 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
 | **R7** | La valutazione individuale (§9): il modello di scheda nel pacchetto (`valutazione.json`), la scheda di una persona per esercizio col valutatore, gli obiettivi presi dal piano e i comportamenti su una scala, il flusso e il punteggio | `la_valutazione_individuale` in `make test` e la scheda nei giri di `make prove-esempi` verdi; le pagine guardate in italiano e in inglese, desktop e telefono |
 | **R8** | Il registro dei rischi (§9): la matrice nel pacchetto (`rischi.json`), i rischi sui nodi degli alberi con la valutazione inerente e i riesami, le misure di trattamento, la mappa | `il_registro_dei_rischi` in `make test` e il rischio nei giri di `make prove-esempi` verdi; le pagine guardate in italiano e in inglese, desktop e telefono |
 | **R9** | La carbon footprint (§9): il catalogo delle fonti coi fattori per anno nel pacchetto (`emissioni.json`), i dati di attività per esercizio, l'inventario coi totali per scope, la chiusura, il riporto di un totale nel piano | `l_inventario_delle_emissioni` in `make test` e l'inventario nei giri di `make prove-esempi` verdi; la pagina guardata in italiano e in inglese, desktop e telefono |
+| **R10** | Gli standard di rendicontazione ESG (§9): i requisiti degli standard nel pacchetto (`standard.json`), le risposte per esercizio dagli indicatori, dall'inventario delle emissioni, in testo o omesse, l'approvazione, il prospetto di copertura | `il_prospetto_degli_standard` in `make test` e il prospetto nei giri di `make prove-esempi` verdi; la pagina guardata in italiano e in inglese, desktop e telefono |
 
 ## Stato
 
@@ -300,6 +302,20 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
   `Lavoro`. I pacchetti d'esempio hanno sei fonti ciascuno, coi fattori segnati come **valori dimostrativi** (non
   fattori ufficiali: un cliente mette i suoi). La pagina: `/emissioni`.
 
+- **R10 fatta** (8 dicembre 2026). Crate `standard` (`ordito-standard`, tabelle `standard_catalogo`,
+  `standard_risposta`). **Il catalogo** viene dal pacchetto (`standard.json`, allineato a ogni avvio; titoli tradotti):
+  gli standard coi loro **requisiti** (codice, titolo, sezione, tipo quantitativo o qualitativo, unità, obbligatorio);
+  un catalogo nuovo non toglie un requisito con risposte né ne cambia il tipo (409). **La risposta**, una per requisito
+  ed esercizio: un quantitativo da un **indicatore** del piano dell'esercizio (il consuntivo dell'ultimo periodo
+  validato; la pagina avvisa se l'unità non è quella dello standard) o dall'**inventario delle emissioni** (totale o
+  uno scope, con `ordito_emissioni::totali_dell_esercizio`; provvisorio finché l'inventario è aperto); un qualitativo
+  con un **testo**; ogni requisito si **omette** col motivo. Chi ha `promuovere` su `_standard` **approva**; una
+  risposta riscritta torna da rivedere. **Il prospetto** dà per requisito la risposta, il valore e la copertura
+  (coperto, omesso, senza valore, mancante, non richiesto), i conti e la percentuale degli obbligatori coperti od
+  omessi. **Chi e quando**: la risorsa `_standard` col calendario e il profilo; un esercizio con risposte non si
+  elimina. Ogni scrittura è un `Lavoro`. I pacchetti d'esempio hanno ciascuno uno standard **inventato e
+  dimostrativo** (non il testo di standard reali: un cliente carica il suo). La pagina: `/standard`.
+
 ## 8. Le prove che non si saltano
 
 1. Ogni scrittura del prodotto passa da un `Lavoro` e lascia la sua revisione.
@@ -313,5 +329,5 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
 
 ## 9. Fuori da questo piano
 
-Standard ESG, assistente AI: moduli successivi, da progettare qui senza riprendere nulla dal codice di Perform+.
-La valutazione individuale è R7, i rischi R8, la carbon footprint R9.
+L'assistente AI: modulo successivo, da progettare qui senza riprendere nulla dal codice di Perform+. La valutazione
+individuale è R7, i rischi R8, la carbon footprint R9, gli standard ESG R10.

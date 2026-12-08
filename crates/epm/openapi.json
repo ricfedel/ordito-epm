@@ -8067,6 +8067,394 @@
         }
       }
     },
+    "/api/standard/catalogo": {
+      "get": {
+        "tags": [
+          "standard"
+        ],
+        "summary": "Il catalogo degli standard; con `lingua`, le etichette e i titoli in quella lingua.",
+        "operationId": "standardCatalogo",
+        "parameters": [
+          {
+            "name": "lingua",
+            "in": "query",
+            "description": "Una delle lingue del modello; senza, la principale.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogoDegliStandard"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "standard"
+        ],
+        "summary": "Scrive il catalogo (gli amministratori).",
+        "operationId": "standardCatalogoScrivi",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogoDegliStandard"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogoDegliStandard"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/standard/risposte": {
+      "put": {
+        "tags": [
+          "standard"
+        ],
+        "summary": "Risponde a un requisito (o cambia la risposta, che torna da rivedere). Un quantitativo con un indicatore del piano\ndell'esercizio o con l'inventario delle emissioni; un qualitativo con un testo; ogni requisito si omette col motivo.",
+        "operationId": "standardRispondi",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuovaRisposta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProspettoDelloStandard"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/standard/risposte/{id}": {
+      "delete": {
+        "tags": [
+          "standard"
+        ],
+        "summary": "Toglie una risposta: il requisito torna senza.",
+        "operationId": "standardRispostaElimina",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProspettoDelloStandard"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/standard/risposte/{id}/approva": {
+      "post": {
+        "tags": [
+          "standard"
+        ],
+        "summary": "Approva una risposta (chi ha `promuovere` su `_standard`).",
+        "operationId": "standardRispostaApprova",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProspettoDelloStandard"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/standard/{standard}/prospetto": {
+      "get": {
+        "tags": [
+          "standard"
+        ],
+        "summary": "Il prospetto di copertura di uno standard in un esercizio.",
+        "operationId": "standardProspetto",
+        "parameters": [
+          {
+            "name": "standard",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "esercizio",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "lingua",
+            "in": "query",
+            "description": "Una delle lingue del modello dei dati, per i titoli dei requisiti.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProspettoDelloStandard"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/storia/collezioni/{collezione}": {
       "get": {
         "tags": [
@@ -10500,6 +10888,21 @@
           }
         }
       },
+      "AzioniSulProspetto": {
+        "type": "object",
+        "required": [
+          "rispondere",
+          "approvare"
+        ],
+        "properties": {
+          "approvare": {
+            "type": "boolean"
+          },
+          "rispondere": {
+            "type": "boolean"
+          }
+        }
+      },
       "AzioniSulRischio": {
         "type": "object",
         "description": "Che cosa può fare chi legge (fuori dal calendario, che decide alla scrittura).",
@@ -10914,6 +11317,21 @@
           }
         },
         "additionalProperties": false
+      },
+      "CatalogoDegliStandard": {
+        "type": "object",
+        "description": "Il catalogo degli standard.",
+        "required": [
+          "standard"
+        ],
+        "properties": {
+          "standard": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StandardDiRendicontazione"
+            }
+          }
+        }
       },
       "CatalogoDelleEmissioni": {
         "type": "object",
@@ -11614,6 +12032,54 @@
         },
         "additionalProperties": false
       },
+      "ContiDelProspetto": {
+        "type": "object",
+        "required": [
+          "requisiti",
+          "obbligatori",
+          "coperti",
+          "omessi",
+          "senzaValore",
+          "mancanti",
+          "approvati",
+          "copertura"
+        ],
+        "properties": {
+          "approvati": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "coperti": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "copertura": {
+            "type": "number",
+            "format": "double",
+            "description": "I requisiti obbligatori coperti od omessi, in percentuale."
+          },
+          "mancanti": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "obbligatori": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "omessi": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "requisiti": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "senzaValore": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "ContoPerLivello": {
         "type": "object",
         "required": [
@@ -11634,6 +12100,17 @@
             "type": "string"
           }
         }
+      },
+      "Copertura": {
+        "type": "string",
+        "description": "Come è coperto un requisito.",
+        "enum": [
+          "coperto",
+          "omesso",
+          "senza_valore",
+          "mancante",
+          "non_richiesto"
+        ]
       },
       "CorpoDellaTransizione": {
         "type": "object",
@@ -12659,6 +13136,15 @@
         },
         "additionalProperties": false
       },
+      "FonteDellaRisposta": {
+        "type": "string",
+        "enum": [
+          "indicatore",
+          "emissioni",
+          "testo",
+          "omesso"
+        ]
+      },
       "FonteDiEmissione": {
         "type": "object",
         "required": [
@@ -12873,6 +13359,31 @@
           }
         },
         "additionalProperties": false
+      },
+      "IndicatoreCollegato": {
+        "type": "object",
+        "description": "L'indicatore di una risposta, come lo si mostra.",
+        "required": [
+          "id",
+          "codice",
+          "nome",
+          "unita"
+        ],
+        "properties": {
+          "codice": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "unita": {
+            "type": "string"
+          }
+        }
       },
       "IndicatoreDelPiano": {
         "type": "object",
@@ -13364,6 +13875,15 @@
             "$ref": "#/components/schemas/StatoDellaMisura"
           }
         }
+      },
+      "MisuraDelleEmissioni": {
+        "type": "string",
+        "enum": [
+          "totale",
+          "scope1",
+          "scope2",
+          "scope3"
+        ]
       },
       "MisuraRiquadro": {
         "type": "object",
@@ -14386,6 +14906,57 @@
               "null"
             ],
             "description": "`AAAA-MM-GG`."
+          }
+        },
+        "additionalProperties": false
+      },
+      "NuovaRisposta": {
+        "type": "object",
+        "required": [
+          "esercizio",
+          "standard",
+          "requisito",
+          "fonte"
+        ],
+        "properties": {
+          "esercizio": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fonte": {
+            "$ref": "#/components/schemas/FonteDellaRisposta"
+          },
+          "indicatore": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Con la fonte `indicatore`."
+          },
+          "misura": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MisuraDelleEmissioni",
+                "description": "Con la fonte `emissioni`."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "requisito": {
+            "type": "string"
+          },
+          "standard": {
+            "type": "string"
+          },
+          "testo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Con `testo`, il testo; con `omesso`, il motivo."
           }
         },
         "additionalProperties": false
@@ -15723,6 +16294,42 @@
           }
         }
       },
+      "ProspettoDelloStandard": {
+        "type": "object",
+        "description": "Il prospetto di copertura di uno standard in un esercizio.",
+        "required": [
+          "standard",
+          "etichetta",
+          "esercizio",
+          "righe",
+          "conti",
+          "puoi"
+        ],
+        "properties": {
+          "conti": {
+            "$ref": "#/components/schemas/ContiDelProspetto"
+          },
+          "esercizio": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "etichetta": {
+            "type": "string"
+          },
+          "puoi": {
+            "$ref": "#/components/schemas/AzioniSulProspetto"
+          },
+          "righe": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RigaDelProspetto"
+            }
+          },
+          "standard": {
+            "type": "string"
+          }
+        }
+      },
       "ProvaCollegamento": {
         "type": "object",
         "description": "L'esito della prova di collegamento.",
@@ -15896,6 +16503,51 @@
           },
           "raggiungimento": {
             "$ref": "#/components/schemas/RaggiungimentoDelPiano"
+          }
+        }
+      },
+      "RequisitoDelloStandard": {
+        "type": "object",
+        "required": [
+          "codice",
+          "titolo",
+          "tipo"
+        ],
+        "properties": {
+          "codice": {
+            "type": "string"
+          },
+          "obbligatorio": {
+            "type": "boolean"
+          },
+          "sezione": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "La sezione dello standard, per raggruppare."
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoDiRequisito"
+          },
+          "titolo": {
+            "type": "string"
+          },
+          "traduzioni": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "unita": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Per un quantitativo, l'unità che lo standard chiede."
           }
         }
       },
@@ -16376,6 +17028,55 @@
         },
         "additionalProperties": false
       },
+      "RigaDelProspetto": {
+        "type": "object",
+        "required": [
+          "requisito",
+          "titolo",
+          "tipo",
+          "obbligatorio",
+          "copertura"
+        ],
+        "properties": {
+          "copertura": {
+            "$ref": "#/components/schemas/Copertura"
+          },
+          "obbligatorio": {
+            "type": "boolean"
+          },
+          "requisito": {
+            "type": "string"
+          },
+          "risposta": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/RispostaAlRequisito"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "sezione": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoDiRequisito"
+          },
+          "titolo": {
+            "type": "string"
+          },
+          "unita": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "RigaDiRevisione": {
         "type": "object",
         "required": [
@@ -16815,6 +17516,84 @@
           },
           "titolo": {
             "type": "string"
+          }
+        }
+      },
+      "RispostaAlRequisito": {
+        "type": "object",
+        "required": [
+          "id",
+          "fonte",
+          "provvisorio",
+          "stato"
+        ],
+        "properties": {
+          "approvataDa": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "approvataIl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "fonte": {
+            "$ref": "#/components/schemas/FonteDellaRisposta"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "indicatore": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/IndicatoreCollegato"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "misura": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/MisuraDelleEmissioni"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "provvisorio": {
+            "type": "boolean",
+            "description": "Il valore può cambiare: l'inventario delle emissioni è ancora aperto."
+          },
+          "stato": {
+            "$ref": "#/components/schemas/StatoDellaRisposta"
+          },
+          "testo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Il testo, o il motivo dell'omissione."
+          },
+          "unita": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "valore": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Il valore dalla fonte, se c'è."
           }
         }
       },
@@ -17342,6 +18121,37 @@
         },
         "additionalProperties": false
       },
+      "StandardDiRendicontazione": {
+        "type": "object",
+        "required": [
+          "codice",
+          "etichetta",
+          "requisiti"
+        ],
+        "properties": {
+          "codice": {
+            "type": "string"
+          },
+          "etichetta": {
+            "type": "string"
+          },
+          "requisiti": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RequisitoDelloStandard"
+            }
+          },
+          "traduzioni": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "StatoCambiato": {
         "type": "object",
         "description": "Gli elementi che, cambiando il flusso della collezione, passano da uno stato a un altro.",
@@ -17447,6 +18257,13 @@
           "in_corso",
           "fatta",
           "annullata"
+        ]
+      },
+      "StatoDellaRisposta": {
+        "type": "string",
+        "enum": [
+          "da_rivedere",
+          "approvata"
         ]
       },
       "StatoDellaScheda": {
@@ -17663,6 +18480,13 @@
           "indicatore_chiuso",
           "target",
           "peso_nodo"
+        ]
+      },
+      "TipoDiRequisito": {
+        "type": "string",
+        "enum": [
+          "quantitativo",
+          "qualitativo"
         ]
       },
       "TipoIntermediario": {

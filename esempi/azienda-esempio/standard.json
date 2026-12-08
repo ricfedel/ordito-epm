@@ -1,0 +1,88 @@
+{
+  "standard": [
+    {
+      "codice": "RSE",
+      "etichetta": "Rendicontazione di sostenibilità d'esempio (standard dimostrativo, inventato)",
+      "traduzioni": {
+        "en": "Sample sustainability reporting (illustrative, made-up standard)"
+      },
+      "requisiti": [
+        {
+          "codice": "RSE-G1",
+          "titolo": "Governo della sostenibilità e ruoli",
+          "traduzioni": {
+            "en": "Sustainability governance and roles"
+          },
+          "sezione": "Governance",
+          "tipo": "qualitativo",
+          "obbligatorio": true
+        },
+        {
+          "codice": "RSE-E1",
+          "titolo": "Emissioni di gas serra totali",
+          "traduzioni": {
+            "en": "Total greenhouse gas emissions"
+          },
+          "sezione": "Ambiente",
+          "tipo": "quantitativo",
+          "unita": "t CO2e",
+          "obbligatorio": true
+        },
+        {
+          "codice": "RSE-E2",
+          "titolo": "Emissioni di scope 1",
+          "traduzioni": {
+            "en": "Scope 1 emissions"
+          },
+          "sezione": "Ambiente",
+          "tipo": "quantitativo",
+          "unita": "t CO2e",
+          "obbligatorio": true
+        },
+        {
+          "codice": "RSE-E3",
+          "titolo": "Emissioni di scope 2",
+          "traduzioni": {
+            "en": "Scope 2 emissions"
+          },
+          "sezione": "Ambiente",
+          "tipo": "quantitativo",
+          "unita": "t CO2e",
+          "obbligatorio": true
+        },
+        {
+          "codice": "RSE-E4",
+          "titolo": "Acqua prelevata per la tintoria",
+          "traduzioni": {
+            "en": "Water withdrawn for dyeing"
+          },
+          "sezione": "Ambiente",
+          "tipo": "quantitativo",
+          "unita": "m³",
+          "obbligatorio": false
+        },
+        {
+          "codice": "RSE-S1",
+          "titolo": "Ore di formazione per dipendente",
+          "traduzioni": {
+            "en": "Training hours per employee"
+          },
+          "sezione": "Sociale",
+          "tipo": "quantitativo",
+          "unita": "ore",
+          "obbligatorio": false
+        },
+        {
+          "codice": "RSE-S2",
+          "titolo": "Politica di salute e sicurezza",
+          "traduzioni": {
+            "en": "Health and safety policy"
+          },
+          "sezione": "Sociale",
+          "tipo": "qualitativo",
+          "obbligatorio": true
+        }
+      ]
+    }
+  ]
+}

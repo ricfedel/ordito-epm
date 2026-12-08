@@ -1050,6 +1050,9 @@ async fn installa_il_pacchetto(db: PgPool, nome: &str, alberi: &[&str], ruolo: &
     let (stato, c) = b.chiama("GET", "/emissioni/catalogo", Some(&admin), None).await;
     let scope: std::collections::BTreeSet<u64> = c["fonti"].as_array().unwrap().iter().map(|f| f["scope"].as_u64().unwrap()).collect();
     assert_eq!((stato, scope.into_iter().collect::<Vec<_>>()), (StatusCode::OK, vec![1, 2, 3]), "{nome}: {c}");
+    // R10: il catalogo degli standard.
+    let (stato, c) = b.chiama("GET", "/standard/catalogo", Some(&admin), None).await;
+    assert!(stato == StatusCode::OK && !c["standard"].as_array().unwrap().is_empty(), "{nome}: {c}");
     let (_, m) = b.chiama("GET", "/modello", Some(&admin), None).await;
     assert_eq!(m["lingue"].as_array().cloned().unwrap_or_default(), lingue.as_array().unwrap().clone(), "{nome}");
     // Un secondo avvio non cambia niente: né un ente in più, né una revisione nuova.
@@ -1472,4 +1475,100 @@ async fn l_inventario_delle_emissioni(db: PgPool) {
     assert_eq!(fai("DELETE", format!("/elementi/{es27}"), None).await.0, StatusCode::CONFLICT);
     let righe: i64 = sqlx::query_scalar("select count(*) from base.storia where risorsa in ('emissioni_dato', 'emissioni_inventario')").fetch_one(&db).await.unwrap();
     assert!(righe >= 8, "una riga per scrittura: {righe}");
+}
+
+/// R10: il prospetto degli standard. Il catalogo coi requisiti; le risposte da un indicatore del piano (l'ultimo
+/// consuntivo validato), dall'inventario delle emissioni (provvisorio finché è aperto), in testo, o omesse col motivo;
+/// la copertura e i conti; l'approvazione che una risposta riscritta perde; il catalogo che non toglie né cambia i
+/// requisiti con risposte; il calendario; chi legge.
+#[sqlx::test(migrations = false)]
+async fn il_prospetto_degli_standard(db: PgPool) {
+    let (b, admin) = banco_col_piano(db.clone()).await;
+    let fai = |metodo: &'static str, percorso: String, corpo: Option<Value>| {
+        let (b, admin) = (&b, &admin);
+        async move { b.chiama(metodo, &percorso, Some(admin), corpo).await }
+    };
+    for (percorso, corpo) in [("/emissioni/catalogo", ordito_emissioni::catalogo_di_prova()), ("/standard/catalogo", ordito_standard::catalogo_di_prova())] {
+        let (stato, e) = fai("PUT", percorso.into(), Some(corpo)).await;
+        assert_eq!(stato, StatusCode::OK, "{percorso}: {e}");
+    }
+    let es27 = b.crea(&admin, "esercizi", json!({ "dati": { "anno": 2027 } })).await;
+    let es28 = b.crea(&admin, "esercizi", json!({ "dati": { "anno": 2028 } })).await;
+    let indicatore = |es: String| {
+        let (b, admin, fai) = (&b, &admin, &fai);
+        async move {
+            let (_, piano) = fai("POST", "/alberi".into(), Some(json!({ "tipo": "piano", "esercizio": es }))).await;
+            let e = b.crea(admin, "azioni", json!({ "dati": { "titolo": "Pratiche più veloci", "esercizio": es } })).await;
+            let (_, n) = fai("POST", format!("/alberi/{}/nodi", piano["id"].as_str().unwrap()), Some(json!({ "elemento": e }))).await;
+            let (_, i) = fai("POST", format!("/piano/nodi/{}/indicatori", n["id"].as_str().unwrap()), Some(json!({ "nome": "Pratiche nei tempi", "unita": "%", "andamento": "crescente", "periodicita": "annuale" }))).await;
+            i["id"].as_str().unwrap().to_owned()
+        }
+    };
+    let (i27, i28) = (indicatore(es27.clone()).await, indicatore(es28.clone()).await);
+    let prospetto = || fai("GET", format!("/standard/PROVA/prospetto?esercizio={es27}"), None);
+    let riga = |p: &Value, r: &str| p["righe"].as_array().unwrap().iter().find(|x| x["requisito"] == json!(r)).unwrap().clone();
+
+    // Senza risposte: i tre obbligatori mancano.
+    let (stato, p) = prospetto().await;
+    assert_eq!(stato, StatusCode::OK, "{p}");
+    assert_eq!((p["conti"]["mancanti"].as_i64(), p["conti"]["copertura"].as_f64(), riga(&p, "P-4")["copertura"].as_str()), (Some(3), Some(0.0), Some("non_richiesto")), "{p}");
+    assert_eq!(b.chiama("GET", &format!("/standard/PROVA/prospetto?esercizio={es27}"), Some(&b.entra("anna").await), None).await.0, StatusCode::FORBIDDEN);
+    assert_eq!(fai("GET", format!("/standard/ALTRO/prospetto?esercizio={es27}"), None).await.0, StatusCode::NOT_FOUND);
+
+    // Le risposte e i loro controlli.
+    let rispondi = |requisito: &'static str, x: Value| {
+        let mut corpo = json!({ "esercizio": es27, "standard": "PROVA", "requisito": requisito });
+        corpo.as_object_mut().unwrap().extend(x.as_object().unwrap().clone());
+        fai("PUT", "/standard/risposte".into(), Some(corpo))
+    };
+    let (stato, p) = rispondi("P-2", json!({ "fonte": "indicatore", "indicatore": i27 })).await;
+    assert_eq!((stato, riga(&p, "P-2")["copertura"].as_str()), (StatusCode::OK, Some("senza_valore")), "senza consuntivo: {p}");
+    assert_eq!(rispondi("P-2", json!({ "fonte": "indicatore", "indicatore": i28 })).await.0, StatusCode::UNPROCESSABLE_ENTITY, "un altro esercizio");
+    assert_eq!(rispondi("P-3", json!({ "fonte": "indicatore", "indicatore": i27 })).await.0, StatusCode::UNPROCESSABLE_ENTITY, "un qualitativo");
+    assert_eq!(rispondi("P-4", json!({ "fonte": "omesso" })).await.0, StatusCode::BAD_REQUEST, "omettere vuole il motivo");
+    assert_eq!(rispondi("P-9", json!({ "fonte": "omesso", "testo": "x" })).await.0, StatusCode::BAD_REQUEST, "il requisito");
+    let (stato, e) = fai("PUT", format!("/piano/indicatori/{i27}/valori/1"), Some(json!({ "target": 90, "consuntivo": 92 }))).await;
+    assert_eq!(stato, StatusCode::OK, "{e}");
+    rispondi("P-1", json!({ "fonte": "emissioni", "misura": "totale" })).await;
+    rispondi("P-3", json!({ "fonte": "testo", "testo": "La politica ambientale adottata con la delibera 12." })).await;
+    let (_, p2) = rispondi("P-4", json!({ "fonte": "omesso", "testo": "I contatori arrivano nel 2028" })).await;
+    let r2 = riga(&p2, "P-2");
+    assert_eq!((r2["copertura"].as_str(), r2["risposta"]["valore"].as_f64(), r2["risposta"]["unita"].as_str()), (Some("coperto"), Some(92.0), Some("%")), "{r2}");
+    let r1 = riga(&p2, "P-1");
+    assert_eq!((r1["risposta"]["valore"].as_f64(), r1["risposta"]["provvisorio"].as_bool()), (Some(0.0), Some(true)), "inventario vuoto e aperto: {r1}");
+    assert_eq!(p2["conti"], json!({ "requisiti": 4, "obbligatori": 3, "coperti": 3, "omessi": 1, "senzaValore": 0, "mancanti": 0, "approvati": 0, "copertura": 100.0 }), "{p2}");
+
+    // L'inventario dà il valore; chiuso, non è più provvisorio.
+    fai("POST", format!("/emissioni/inventari/{es27}/dati"), Some(json!({ "fonte": "GAS", "quantita": 1000 }))).await;
+    fai("POST", format!("/emissioni/inventari/{es27}/chiudi"), None).await;
+    let r1 = riga(&prospetto().await.1, "P-1");
+    assert_eq!((r1["risposta"]["valore"].as_f64(), r1["risposta"]["provvisorio"].as_bool()), (Some(2.0), Some(false)), "{r1}");
+
+    // L'approvazione; riscritta, la risposta torna da rivedere.
+    let id3 = riga(&prospetto().await.1, "P-3")["risposta"]["id"].as_str().unwrap().to_owned();
+    let (stato, p) = fai("POST", format!("/standard/risposte/{id3}/approva"), None).await;
+    assert_eq!((stato, riga(&p, "P-3")["risposta"]["stato"].as_str(), p["conti"]["approvati"].as_i64()), (StatusCode::OK, Some("approvata"), Some(1)), "{p}");
+    assert!(riga(&p, "P-3")["risposta"]["approvataIl"].is_string());
+    assert_eq!(fai("POST", format!("/standard/risposte/{id3}/approva"), None).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    let (_, p) = rispondi("P-3", json!({ "fonte": "testo", "testo": "La politica ambientale aggiornata." })).await;
+    assert_eq!(riga(&p, "P-3")["risposta"]["stato"].as_str(), Some("da_rivedere"));
+
+    // Il catalogo non toglie un requisito con risposte e non ne cambia il tipo.
+    let mut c = ordito_standard::catalogo_di_prova();
+    c["standard"][0]["requisiti"].as_array_mut().unwrap().pop();
+    assert_eq!(fai("PUT", "/standard/catalogo".into(), Some(c)).await.0, StatusCode::CONFLICT);
+    let mut c = ordito_standard::catalogo_di_prova();
+    c["standard"][0]["requisiti"][2]["tipo"] = json!("quantitativo");
+    assert_eq!(fai("PUT", "/standard/catalogo".into(), Some(c)).await.0, StatusCode::CONFLICT);
+
+    // Togliere una risposta; l'esercizio con risposte non si elimina; il calendario ferma le scritture.
+    let id4 = riga(&prospetto().await.1, "P-4")["risposta"]["id"].as_str().unwrap().to_owned();
+    let (stato, p) = fai("DELETE", format!("/standard/risposte/{id4}"), None).await;
+    assert_eq!((stato, riga(&p, "P-4")["copertura"].as_str()), (StatusCode::OK, Some("non_richiesto")));
+    assert_eq!(fai("DELETE", format!("/elementi/{es27}"), None).await.0, StatusCode::CONFLICT);
+    b.crea(&admin, "fasi_esercizio", json!({ "dati": { "dell_esercizio": es27, "codice": "bilancio", "etichetta": "Bilancio",
+        "dal": "2020-01-01", "al": "2020-12-31", "collezioni": "_standard" } })).await;
+    assert_eq!(rispondi("P-4", json!({ "fonte": "omesso", "testo": "Ancora niente" })).await.0, StatusCode::CONFLICT);
+    let righe: i64 = sqlx::query_scalar("select count(*) from base.storia where risorsa = 'standard_risposta'").fetch_one(&db).await.unwrap();
+    assert!(righe >= 7, "una riga per scrittura: {righe}");
 }

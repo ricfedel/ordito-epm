@@ -20,6 +20,7 @@ export type Associazione = components['schemas']['Associazione'];
 export type Attraverso = components['schemas']['Attraverso'];
 export type AzioneDellaCollezione = components['schemas']['AzioneDellaCollezione'];
 export type AzioniPossibili = components['schemas']['AzioniPossibili'];
+export type AzioniSulProspetto = components['schemas']['AzioniSulProspetto'];
 export type AzioniSulRischio = components['schemas']['AzioniSulRischio'];
 export type AzioniSullInventario = components['schemas']['AzioniSullInventario'];
 export type Binario = components['schemas']['Binario'];
@@ -31,6 +32,7 @@ export type Campo = components['schemas']['Campo'];
 export type CampoDelPiano = components['schemas']['CampoDelPiano'];
 export type CampoTolto = components['schemas']['CampoTolto'];
 export type Cartella = components['schemas']['Cartella'];
+export type CatalogoDegliStandard = components['schemas']['CatalogoDegliStandard'];
 export type CatalogoDelleEmissioni = components['schemas']['CatalogoDelleEmissioni'];
 export type CategoriaDiRischio = components['schemas']['CategoriaDiRischio'];
 export type CellaDellaMappa = components['schemas']['CellaDellaMappa'];
@@ -49,7 +51,9 @@ export type ConfrontoDelPiano = components['schemas']['ConfrontoDelPiano'];
 export type Consegna = components['schemas']['Consegna'];
 export type ContenutoIniziale = components['schemas']['ContenutoIniziale'];
 export type ContestoCruscotto = components['schemas']['ContestoCruscotto'];
+export type ContiDelProspetto = components['schemas']['ContiDelProspetto'];
 export type ContoPerLivello = components['schemas']['ContoPerLivello'];
+export type Copertura = components['schemas']['Copertura'];
 export type CorpoDellaTransizione = components['schemas']['CorpoDellaTransizione'];
 export type CorrezioneDiStato = components['schemas']['CorrezioneDiStato'];
 export type Credenziali = components['schemas']['Credenziali'];
@@ -77,12 +81,14 @@ export type FattureImportate = components['schemas']['FattureImportate'];
 export type FileDaCaricare = components['schemas']['FileDaCaricare'];
 export type FileLetto = components['schemas']['FileLetto'];
 export type Flusso = components['schemas']['Flusso'];
+export type FonteDellaRisposta = components['schemas']['FonteDellaRisposta'];
 export type FonteDiEmissione = components['schemas']['FonteDiEmissione'];
 export type FormatoIndicatore = components['schemas']['FormatoIndicatore'];
 export type FormatoRiquadro = components['schemas']['FormatoRiquadro'];
 export type ForzaturaDelPiano = components['schemas']['ForzaturaDelPiano'];
 export type Gruppo = components['schemas']['Gruppo'];
 export type Indicatore = components['schemas']['Indicatore'];
+export type IndicatoreCollegato = components['schemas']['IndicatoreCollegato'];
 export type IndicatoreDelPiano = components['schemas']['IndicatoreDelPiano'];
 export type IndicatoreNelConfronto = components['schemas']['IndicatoreNelConfronto'];
 export type InventarioDelleEmissioni = components['schemas']['InventarioDelleEmissioni'];
@@ -95,6 +101,7 @@ export type MappaDeiRischi = components['schemas']['MappaDeiRischi'];
 export type MatriceDeiRischi = components['schemas']['MatriceDeiRischi'];
 export type MisuraDaRiportare = components['schemas']['MisuraDaRiportare'];
 export type MisuraDelRischio = components['schemas']['MisuraDelRischio'];
+export type MisuraDelleEmissioni = components['schemas']['MisuraDelleEmissioni'];
 export type MisuraRiquadro = components['schemas']['MisuraRiquadro'];
 export type Modello = components['schemas']['Modello'];
 export type ModelloDelModulo = components['schemas']['ModelloDelModulo'];
@@ -119,6 +126,7 @@ export type NodoDelRischio = components['schemas']['NodoDelRischio'];
 export type NodoNelConfronto = components['schemas']['NodoNelConfronto'];
 export type NuovaForzatura = components['schemas']['NuovaForzatura'];
 export type NuovaMisura = components['schemas']['NuovaMisura'];
+export type NuovaRisposta = components['schemas']['NuovaRisposta'];
 export type NuovaScheda = components['schemas']['NuovaScheda'];
 export type NuovaVariazione = components['schemas']['NuovaVariazione'];
 export type NuovaVariazioneDelPiano = components['schemas']['NuovaVariazioneDelPiano'];
@@ -161,6 +169,7 @@ export type ProcessoDelModulo = components['schemas']['ProcessoDelModulo'];
 export type Progetto = components['schemas']['Progetto'];
 export type PropostaDiVariazione = components['schemas']['PropostaDiVariazione'];
 export type PropostaNellaVariazione = components['schemas']['PropostaNellaVariazione'];
+export type ProspettoDelloStandard = components['schemas']['ProspettoDelloStandard'];
 export type ProvaCollegamento = components['schemas']['ProvaCollegamento'];
 export type PunteggioDellaVoce = components['schemas']['PunteggioDellaVoce'];
 export type Quando = components['schemas']['Quando'];
@@ -168,6 +177,7 @@ export type RaggiungimentoDelPiano = components['schemas']['RaggiungimentoDelPia
 export type RaggiungimentoDiUnaVoce = components['schemas']['RaggiungimentoDiUnaVoce'];
 export type RegolaDellaCollezione = components['schemas']['RegolaDellaCollezione'];
 export type RelazioneDelPiano = components['schemas']['RelazioneDelPiano'];
+export type RequisitoDelloStandard = components['schemas']['RequisitoDelloStandard'];
 export type Revisione = components['schemas']['Revisione'];
 export type RevisioneCompleta = components['schemas']['RevisioneCompleta'];
 export type RevisioneDelNodo = components['schemas']['RevisioneDelNodo'];
@@ -182,6 +192,7 @@ export type RiesameNuovo = components['schemas']['RiesameNuovo'];
 export type RifiutoDellaForzatura = components['schemas']['RifiutoDellaForzatura'];
 export type RifiutoDellaVariazione = components['schemas']['RifiutoDellaVariazione'];
 export type RigaDelDocumento = components['schemas']['RigaDelDocumento'];
+export type RigaDelProspetto = components['schemas']['RigaDelProspetto'];
 export type RigaDiRevisione = components['schemas']['RigaDiRevisione'];
 export type RiportoAlbero = components['schemas']['RiportoAlbero'];
 export type RiportoFatto = components['schemas']['RiportoFatto'];
@@ -190,6 +201,7 @@ export type RiportoPiano = components['schemas']['RiportoPiano'];
 export type Riquadro = components['schemas']['Riquadro'];
 export type RischioDelRegistro = components['schemas']['RischioDelRegistro'];
 export type RischioInElenco = components['schemas']['RischioInElenco'];
+export type RispostaAlRequisito = components['schemas']['RispostaAlRequisito'];
 export type RisultatiDellaCollezione = components['schemas']['RisultatiDellaCollezione'];
 export type Ruolo = components['schemas']['Ruolo'];
 export type Salute = components['schemas']['Salute'];
@@ -204,6 +216,7 @@ export type SogliaDiRischio = components['schemas']['SogliaDiRischio'];
 export type Sorgente = components['schemas']['Sorgente'];
 export type SpostaNodo = components['schemas']['SpostaNodo'];
 export type StampaDellaCollezione = components['schemas']['StampaDellaCollezione'];
+export type StandardDiRendicontazione = components['schemas']['StandardDiRendicontazione'];
 export type StatoCambiato = components['schemas']['StatoCambiato'];
 export type StatoDelFlusso = components['schemas']['StatoDelFlusso'];
 export type StatoDelRischio = components['schemas']['StatoDelRischio'];
@@ -211,6 +224,7 @@ export type StatoDelValore = components['schemas']['StatoDelValore'];
 export type StatoDellInventario = components['schemas']['StatoDellInventario'];
 export type StatoDellaForzatura = components['schemas']['StatoDellaForzatura'];
 export type StatoDellaMisura = components['schemas']['StatoDellaMisura'];
+export type StatoDellaRisposta = components['schemas']['StatoDellaRisposta'];
 export type StatoDellaScheda = components['schemas']['StatoDellaScheda'];
 export type StatoDellaVariazione = components['schemas']['StatoDellaVariazione'];
 export type StoriaDelNodo = components['schemas']['StoriaDelNodo'];
@@ -221,6 +235,7 @@ export type TipoCampo = components['schemas']['TipoCampo'];
 export type TipoDiNodo = components['schemas']['TipoDiNodo'];
 export type TipoDiParte = components['schemas']['TipoDiParte'];
 export type TipoDiProposta = components['schemas']['TipoDiProposta'];
+export type TipoDiRequisito = components['schemas']['TipoDiRequisito'];
 export type TipoIntermediario = components['schemas']['TipoIntermediario'];
 export type TipoRiquadro = components['schemas']['TipoRiquadro'];
 export type Titolo = components['schemas']['Titolo'];
@@ -850,6 +865,28 @@ quella di prima, mentre toglierla e basta non si può (ce n'è sempre una). — 
   /** Toglie una società che non ha più elementi (lo controlla il prodotto). La predefinita si toglie solo se è l'ultima. — DELETE /api/societa/{nome} */
   eliminaSocieta: (params: operations['eliminaSocieta']['parameters']['path'], options?: RequestOptions) =>
     request<void>({ method: 'DELETE', path: fillPath('/api/societa/{nome}', params) }, options),
+};
+
+export const standardApi = {
+  /** Il catalogo degli standard; con `lingua`, le etichette e i titoli in quella lingua. — GET /api/standard/catalogo */
+  standardCatalogo: (params: NonNullable<operations['standardCatalogo']['parameters']['query']> = {}, options?: RequestOptions) =>
+    request<operations['standardCatalogo']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/standard/catalogo', query: { 'lingua': params['lingua'] } }, options),
+  /** Scrive il catalogo (gli amministratori). — PUT /api/standard/catalogo */
+  standardCatalogoScrivi: (params: { body: NonNullable<operations['standardCatalogoScrivi']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['standardCatalogoScrivi']['responses'][200]['content']['application/json']>({ method: 'PUT', path: '/api/standard/catalogo', body: params.body }, options),
+  /** Risponde a un requisito (o cambia la risposta, che torna da rivedere). Un quantitativo con un indicatore del piano
+dell'esercizio o con l'inventario delle emissioni; un qualitativo con un testo; ogni requisito si omette col motivo. — PUT /api/standard/risposte */
+  standardRispondi: (params: { body: NonNullable<operations['standardRispondi']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['standardRispondi']['responses'][200]['content']['application/json']>({ method: 'PUT', path: '/api/standard/risposte', body: params.body }, options),
+  /** Toglie una risposta: il requisito torna senza. — DELETE /api/standard/risposte/{id} */
+  standardRispostaElimina: (params: operations['standardRispostaElimina']['parameters']['path'], options?: RequestOptions) =>
+    request<operations['standardRispostaElimina']['responses'][200]['content']['application/json']>({ method: 'DELETE', path: fillPath('/api/standard/risposte/{id}', params) }, options),
+  /** Approva una risposta (chi ha `promuovere` su `_standard`). — POST /api/standard/risposte/{id}/approva */
+  standardRispostaApprova: (params: operations['standardRispostaApprova']['parameters']['path'], options?: RequestOptions) =>
+    request<operations['standardRispostaApprova']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/standard/risposte/{id}/approva', params) }, options),
+  /** Il prospetto di copertura di uno standard in un esercizio. — GET /api/standard/{standard}/prospetto */
+  standardProspetto: (params: operations['standardProspetto']['parameters']['path'] & NonNullable<operations['standardProspetto']['parameters']['query']>, options?: RequestOptions) =>
+    request<operations['standardProspetto']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/standard/{standard}/prospetto', params), query: { 'esercizio': params['esercizio'], 'lingua': params['lingua'] } }, options),
 };
 
 export const storiaApi = {

@@ -8,6 +8,7 @@ await giro({
   ente: 'Tessiture Lavagnino S.p.A.',
   atto: 'Delibera del Consiglio di amministrazione del 12 marzo',
   titoli: {},
+  standard: { codice: 'RSE', emissioni: 'RSE-E1', qualitativo: 'RSE-G1', indicatore: 'RSE-S1', omesso: 'RSE-E4' },
   emissioni: [['GAS', 180000], ['ELE', 2400000], ['TRASPORTI', 350000]],
   rischi: { categoria: 'FOR' },
   valutazione: { modello: 'responsabili' },

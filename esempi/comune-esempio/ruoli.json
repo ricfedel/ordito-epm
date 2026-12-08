@@ -97,6 +97,12 @@
         "leggere": true,
         "creare": true,
         "modificare": true
+      },
+      {
+        "collezione": "_standard",
+        "leggere": true,
+        "modificare": true,
+        "promuovere": true
       }
     ]
   },
@@ -184,6 +190,11 @@
         "collezione": "_emissioni",
         "leggere": true,
         "creare": true
+      },
+      {
+        "collezione": "_standard",
+        "leggere": true,
+        "modificare": true
       }
     ]
   },
@@ -264,6 +275,10 @@
         "collezione": "_emissioni",
         "leggere": true,
         "creare": true
+      },
+      {
+        "collezione": "_standard",
+        "leggere": true
       }
     ]
   }

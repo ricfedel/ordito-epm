@@ -2080,6 +2080,95 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/standard/catalogo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Il catalogo degli standard; con `lingua`, le etichette e i titoli in quella lingua. */
+        get: operations["standardCatalogo"];
+        /** Scrive il catalogo (gli amministratori). */
+        put: operations["standardCatalogoScrivi"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/standard/risposte": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Risponde a un requisito (o cambia la risposta, che torna da rivedere). Un quantitativo con un indicatore del piano
+         *     dell'esercizio o con l'inventario delle emissioni; un qualitativo con un testo; ogni requisito si omette col motivo.
+         */
+        put: operations["standardRispondi"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/standard/risposte/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Toglie una risposta: il requisito torna senza. */
+        delete: operations["standardRispostaElimina"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/standard/risposte/{id}/approva": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approva una risposta (chi ha `promuovere` su `_standard`). */
+        post: operations["standardRispostaApprova"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/standard/{standard}/prospetto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Il prospetto di copertura di uno standard in un esercizio. */
+        get: operations["standardProspetto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/storia/collezioni/{collezione}": {
         parameters: {
             query?: never;
@@ -2821,6 +2910,10 @@ export interface components {
             valuta: boolean;
             voci: boolean;
         };
+        AzioniSulProspetto: {
+            approvare: boolean;
+            rispondere: boolean;
+        };
         /** @description Che cosa può fare chi legge (fuori dal calendario, che decide alla scrittura). */
         AzioniSulRischio: {
             chiudi: boolean;
@@ -2978,6 +3071,10 @@ export interface components {
             nome: string;
             /** Format: int32 */
             ordine: number;
+        };
+        /** @description Il catalogo degli standard. */
+        CatalogoDegliStandard: {
+            standard: components["schemas"]["StandardDiRendicontazione"][];
         };
         /** @description Il catalogo delle fonti di emissione. */
         CatalogoDelleEmissioni: {
@@ -3239,6 +3336,27 @@ export interface components {
             campo: string;
             collezione: string;
         };
+        ContiDelProspetto: {
+            /** Format: int64 */
+            approvati: number;
+            /** Format: int64 */
+            coperti: number;
+            /**
+             * Format: double
+             * @description I requisiti obbligatori coperti od omessi, in percentuale.
+             */
+            copertura: number;
+            /** Format: int64 */
+            mancanti: number;
+            /** Format: int64 */
+            obbligatori: number;
+            /** Format: int64 */
+            omessi: number;
+            /** Format: int64 */
+            requisiti: number;
+            /** Format: int64 */
+            senzaValore: number;
+        };
         ContoPerLivello: {
             /** Format: int64 */
             attuali: number;
@@ -3246,6 +3364,11 @@ export interface components {
             inerenti: number;
             livello: string;
         };
+        /**
+         * @description Come è coperto un requisito.
+         * @enum {string}
+         */
+        Copertura: "coperto" | "omesso" | "senza_valore" | "mancante" | "non_richiesto";
         CorpoDellaTransizione: {
             /** @description Per chiudere: il commento del valutato. */
             commento?: string | null;
@@ -3602,6 +3725,8 @@ export interface components {
             /** @description Senza transizioni si passa da uno stato a qualunque altro. */
             transizioni?: components["schemas"]["Transizione"][];
         };
+        /** @enum {string} */
+        FonteDellaRisposta: "indicatore" | "emissioni" | "testo" | "omesso";
         FonteDiEmissione: {
             /** @description Per lo scope 3, la categoria (per esempio «viaggi di lavoro»). */
             categoria?: string | null;
@@ -3663,6 +3788,14 @@ export interface components {
             formato?: components["schemas"]["FormatoIndicatore"] | null;
             /** @description Il testo piccolo sotto il valore, coi campi fra graffe: `budget {{budget}}`. */
             sotto?: string | null;
+        };
+        /** @description L'indicatore di una risposta, come lo si mostra. */
+        IndicatoreCollegato: {
+            codice: string;
+            /** Format: uuid */
+            id: string;
+            nome: string;
+            unita: string;
         };
         /** @description Un indicatore con i valori dei suoi periodi. */
         IndicatoreDelPiano: {
@@ -3811,6 +3944,8 @@ export interface components {
             scaduta: boolean;
             stato: components["schemas"]["StatoDellaMisura"];
         };
+        /** @enum {string} */
+        MisuraDelleEmissioni: "totale" | "scope1" | "scope2" | "scope3";
         /** @description Una misura sugli elementi: come gli aggregati, con un'etichetta. */
         MisuraRiquadro: {
             campo?: string | null;
@@ -4103,6 +4238,21 @@ export interface components {
             responsabile?: string | null;
             /** @description `AAAA-MM-GG`. */
             scadenza?: string | null;
+        };
+        NuovaRisposta: {
+            /** Format: uuid */
+            esercizio: string;
+            fonte: components["schemas"]["FonteDellaRisposta"];
+            /**
+             * Format: uuid
+             * @description Con la fonte `indicatore`.
+             */
+            indicatore?: string | null;
+            misura?: components["schemas"]["MisuraDelleEmissioni"] | null;
+            requisito: string;
+            standard: string;
+            /** @description Con `testo`, il testo; con `omesso`, il motivo. */
+            testo?: string | null;
         };
         NuovaScheda: {
             /** Format: uuid */
@@ -4522,6 +4672,16 @@ export interface components {
             ordine: number;
             proposta: components["schemas"]["PropostaDiVariazione"];
         };
+        /** @description Il prospetto di copertura di uno standard in un esercizio. */
+        ProspettoDelloStandard: {
+            conti: components["schemas"]["ContiDelProspetto"];
+            /** Format: uuid */
+            esercizio: string;
+            etichetta: string;
+            puoi: components["schemas"]["AzioniSulProspetto"];
+            righe: components["schemas"]["RigaDelProspetto"][];
+            standard: string;
+        };
         /** @description L'esito della prova di collegamento. */
         ProvaCollegamento: {
             messaggio: string;
@@ -4586,6 +4746,19 @@ export interface components {
         RelazioneDelPiano: {
             piano: components["schemas"]["PianoAllaRevisione"];
             raggiungimento: components["schemas"]["RaggiungimentoDelPiano"];
+        };
+        RequisitoDelloStandard: {
+            codice: string;
+            obbligatorio?: boolean;
+            /** @description La sezione dello standard, per raggruppare. */
+            sezione?: string | null;
+            tipo: components["schemas"]["TipoDiRequisito"];
+            titolo: string;
+            traduzioni?: {
+                [key: string]: string;
+            };
+            /** @description Per un quantitativo, l'unità che lo standard chiede. */
+            unita?: string | null;
         };
         /** @description Una revisione, senza le sue righe. */
         Revisione: {
@@ -4719,6 +4892,16 @@ export interface components {
             };
             /** Format: uuid */
             id?: string | null;
+        };
+        RigaDelProspetto: {
+            copertura: components["schemas"]["Copertura"];
+            obbligatorio: boolean;
+            requisito: string;
+            risposta?: components["schemas"]["RispostaAlRequisito"] | null;
+            sezione?: string | null;
+            tipo: components["schemas"]["TipoDiRequisito"];
+            titolo: string;
+            unita?: string | null;
         };
         RigaDiRevisione: {
             azione: string;
@@ -4854,6 +5037,26 @@ export interface components {
             responsabile?: components["schemas"]["PersonaDelRischio"] | null;
             stato: components["schemas"]["StatoDelRischio"];
             titolo: string;
+        };
+        RispostaAlRequisito: {
+            approvataDa?: string | null;
+            approvataIl?: string | null;
+            fonte: components["schemas"]["FonteDellaRisposta"];
+            /** Format: uuid */
+            id: string;
+            indicatore?: components["schemas"]["IndicatoreCollegato"] | null;
+            misura?: components["schemas"]["MisuraDelleEmissioni"] | null;
+            /** @description Il valore può cambiare: l'inventario delle emissioni è ancora aperto. */
+            provvisorio: boolean;
+            stato: components["schemas"]["StatoDellaRisposta"];
+            /** @description Il testo, o il motivo dell'omissione. */
+            testo?: string | null;
+            unita?: string | null;
+            /**
+             * Format: double
+             * @description Il valore dalla fonte, se c'è.
+             */
+            valore?: number | null;
         };
         /** @description I risultati di una collezione. */
         RisultatiDellaCollezione: {
@@ -5015,6 +5218,14 @@ export interface components {
             /** @description Il nome tecnico, unico nella collezione; è anche il nome del file. */
             nome: string;
         };
+        StandardDiRendicontazione: {
+            codice: string;
+            etichetta: string;
+            requisiti: components["schemas"]["RequisitoDelloStandard"][];
+            traduzioni?: {
+                [key: string]: string;
+            };
+        };
         /** @description Gli elementi che, cambiando il flusso della collezione, passano da uno stato a un altro. */
         StatoCambiato: {
             /** @description Quello che avranno: lo stesso nome nel flusso nuovo, o il suo iniziale; nullo se la collezione non ha più stati. */
@@ -5051,6 +5262,8 @@ export interface components {
         StatoDellaForzatura: "proposta" | "validata" | "respinta" | "superata";
         /** @enum {string} */
         StatoDellaMisura: "da_fare" | "in_corso" | "fatta" | "annullata";
+        /** @enum {string} */
+        StatoDellaRisposta: "da_rivedere" | "approvata";
         /** @enum {string} */
         StatoDellaScheda: "bozza" | "assegnata" | "valutata" | "chiusa";
         /** @enum {string} */
@@ -5112,6 +5325,8 @@ export interface components {
         TipoDiParte: "obiettivi" | "comportamenti";
         /** @enum {string} */
         TipoDiProposta: "elemento" | "nodo_nuovo" | "nodo_chiuso" | "indicatore_nuovo" | "indicatore_modifica" | "indicatore_chiuso" | "target" | "peso_nodo";
+        /** @enum {string} */
+        TipoDiRequisito: "quantitativo" | "qualitativo";
         /** @description Un tipo d'intermediario coi suoi parametri. */
         TipoIntermediario: {
             etichetta: string;
@@ -11692,6 +11907,309 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    standardCatalogo: {
+        parameters: {
+            query?: {
+                /** @description Una delle lingue del modello; senza, la principale. */
+                lingua?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogoDegliStandard"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    standardCatalogoScrivi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogoDegliStandard"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogoDegliStandard"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    standardRispondi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NuovaRisposta"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspettoDelloStandard"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    standardRispostaElimina: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspettoDelloStandard"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    standardRispostaApprova: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspettoDelloStandard"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    standardProspetto: {
+        parameters: {
+            query: {
+                esercizio: string;
+                /** @description Una delle lingue del modello dei dati, per i titoli dei requisiti. */
+                lingua?: string;
+            };
+            header?: never;
+            path: {
+                standard: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProspettoDelloStandard"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
             };
         };
     };

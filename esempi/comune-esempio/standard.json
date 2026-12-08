@@ -1,0 +1,64 @@
+{
+  "standard": [
+    {
+      "codice": "BSE",
+      "etichetta": "Bilancio sociale d'esempio (standard dimostrativo, inventato)",
+      "requisiti": [
+        {
+          "codice": "BSE-G1",
+          "titolo": "Missione, valori e organizzazione dell'ente",
+          "sezione": "Governo",
+          "tipo": "qualitativo",
+          "obbligatorio": true
+        },
+        {
+          "codice": "BSE-G2",
+          "titolo": "Strumenti di partecipazione dei cittadini",
+          "sezione": "Governo",
+          "tipo": "qualitativo",
+          "obbligatorio": false
+        },
+        {
+          "codice": "BSE-S1",
+          "titolo": "Risultati degli obiettivi di servizio",
+          "sezione": "Servizi",
+          "tipo": "quantitativo",
+          "unita": "%",
+          "obbligatorio": true
+        },
+        {
+          "codice": "BSE-S2",
+          "titolo": "Tempi medi di risposta ai cittadini",
+          "sezione": "Servizi",
+          "tipo": "quantitativo",
+          "unita": "giorni",
+          "obbligatorio": false
+        },
+        {
+          "codice": "BSE-A1",
+          "titolo": "Emissioni di gas serra dell'ente",
+          "sezione": "Ambiente",
+          "tipo": "quantitativo",
+          "unita": "t CO2e",
+          "obbligatorio": true
+        },
+        {
+          "codice": "BSE-A2",
+          "titolo": "Emissioni dall'energia comprata",
+          "sezione": "Ambiente",
+          "tipo": "quantitativo",
+          "unita": "t CO2e",
+          "obbligatorio": false
+        },
+        {
+          "codice": "BSE-A3",
+          "titolo": "Consumo d'acqua degli edifici comunali",
+          "sezione": "Ambiente",
+          "tipo": "quantitativo",
+          "unita": "m³",
+          "obbligatorio": false
+        }
+      ]
+    }
+  ]
+}

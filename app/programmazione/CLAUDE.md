@@ -24,5 +24,7 @@ Qui va solo ciò che è di questa app: il dominio, le rotte principali, il backe
   (riesami, misure, chiusura). Le API: `rischiApi`; le funzioni pure in `rischi.model.ts`.
 - `/emissioni` (R9, `src/features/emissioni/`): l'inventario delle emissioni di un esercizio (totali, dati di attività,
   chiusura, riporto nel piano). Le API: `emissioniApi`; le funzioni pure in `emissioni.model.ts`.
+- `/standard` (R10, `src/features/standard/`): il prospetto di copertura di uno standard in un esercizio (risposte,
+  approvazione). Le API: `standardApi`; le funzioni pure in `standard.model.ts`.
 - Un piano da guardare: il server avviato con `EPM_PACCHETTO=esempi/comune-esempio` su un database vuoto, poi
   `EPM_PASSWORD=… node esempi/comune-esempio/prove/giro.mjs` dalla radice (stampa l'indirizzo del piano).

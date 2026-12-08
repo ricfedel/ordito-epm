@@ -1,0 +1,22 @@
+# Gli standard di rendicontazione di EPM (R10): i requisiti degli standard nel pacchetto, le risposte per esercizio
+# (dagli indicatori del piano, dall'inventario delle emissioni, in testo o omesse col motivo), l'approvazione e il
+# prospetto di copertura.
+[package]
+name = "ordito-standard"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ordito-base.workspace = true
+ordito-dati.workspace = true
+ordito-albero.workspace = true
+ordito-ente.workspace = true
+ordito-emissioni.workspace = true
+axum.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+utoipa.workspace = true
+utoipa-axum.workspace = true
+uuid.workspace = true
