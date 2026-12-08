@@ -1,0 +1,25 @@
+# syntax=docker/dockerfile:1
+# Il binario di Ordito EPM per una VM Linux x86_64 o ARM64 (PIANO.md R5): statico, contro musl, così gira su Debian come
+# su Rocky Linux senza librerie aggiunte. Si compila in Alpine, dove musl è il target nativo, anche da un Mac arm64.
+# L'app di programmazione compilata sta dentro il binario: prima `make build-app`. Ordito arriva come secondo contesto
+# (`--build-context ordito=…`), nello stesso posto relativo che ha accanto al repository, perché EPM lo usa per percorso.
+#
+#   make binario-linux   →  ~/.cache/ordito-epm-linux/ordito-epm
+#   make binario-arm     →  ~/.cache/ordito-epm-linux-arm64/ordito-epm
+
+FROM rust:1-alpine AS compila
+# aws-lc-sys e ring compilano C (e aws-lc vuole cmake e perl).
+RUN apk add --no-cache build-base cmake perl clang linux-headers
+WORKDIR /src/progetti/ordito-epm
+COPY --from=ordito Cargo.toml /src/progetti/AI/NUCLEO/ordito/Cargo.toml
+COPY --from=ordito crates/ /src/progetti/AI/NUCLEO/ordito/crates/
+COPY Cargo.toml Cargo.lock ./
+COPY crates/ crates/
+COPY app/programmazione/dist/ app/programmazione/dist/
+RUN --mount=type=cache,target=/usr/local/cargo/registry \
+    --mount=type=cache,target=/src/progetti/ordito-epm/target \
+    cargo build --release --locked -p ordito-epm \
+    && mkdir /fuori && cp target/release/ordito-epm /fuori/
+
+FROM scratch
+COPY --from=compila /fuori/ /

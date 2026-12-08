@@ -6,7 +6,7 @@ export CARGO_TARGET_DIR ?= $(HOME)/.cache/ordito-epm/target
 export DATABASE_URL ?= postgres://epm:epm@127.0.0.1:5440/epm
 APP := app/programmazione
 
-.PHONY: db test contratto gen check avvia app build tidy prove-esempi
+.PHONY: db test contratto gen check avvia app build build-app tidy prove-esempi binario-linux binario-arm prova-binario-linux prova-vm prova-vm-locale
 
 db:
 	docker compose up -d postgres
@@ -45,3 +45,35 @@ app:
 build:
 	cd $(APP) && npm run build
 	$(CARGO) build --release -p ordito-epm
+
+# R5, il deploy su VM (docs/deploy-vm.md). Il binario statico musl con l'app dentro, compilato in un contenitore Alpine;
+# Ordito arriva come secondo contesto, dal suo posto accanto al repository.
+ORDITO_DIR ?= ../AI/NUCLEO/ordito
+DIST_LINUX ?= $(HOME)/.cache/ordito-epm-linux
+DIST_LINUX_ARM ?= $(HOME)/.cache/ordito-epm-linux-arm64
+
+build-app:
+	cd $(APP) && npm run build
+
+binario-linux: tidy build-app
+	docker buildx build -f strumenti/vm/Dockerfile.binario --build-context ordito=$(ORDITO_DIR) --platform linux/amd64 --output type=local,dest=$(DIST_LINUX) .
+	@ls -lh $(DIST_LINUX)
+
+binario-arm: tidy build-app
+	docker buildx build -f strumenti/vm/Dockerfile.binario --build-context ordito=$(ORDITO_DIR) --platform linux/arm64 --output type=local,dest=$(DIST_LINUX_ARM) .
+	@ls -lh $(DIST_LINUX_ARM)
+
+# Il binario parte su una Debian e su una Rocky Linux 9 pulite, senza librerie aggiunte.
+prova-binario-linux: binario-linux
+	for img in debian:trixie-slim rockylinux:9; do \
+	  docker run --rm --platform linux/amd64 -v $(DIST_LINUX):/b:ro $$img /b/ordito-epm contratto > /dev/null && echo "$$img: il binario parte" || exit 1; \
+	done
+
+# Il giro del runbook in contenitori: nginx, il binario col pacchetto del Comune, Postgres; giro end-to-end e riavvio.
+prova-vm:
+	DIST_LINUX=$(DIST_LINUX) strumenti/vm/prova-vm.sh
+
+# Lo stesso giro senza Docker, su una macchina Linux con nginx e Postgres (DATABASE_URL), col binario release.
+prova-vm-locale: build-app
+	$(CARGO) build --release -q -p ordito-epm
+	strumenti/vm/prova-vm-locale.sh
