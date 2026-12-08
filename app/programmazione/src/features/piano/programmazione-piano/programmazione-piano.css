@@ -1,0 +1,16 @@
+programmazione-piano { display: block; }
+programmazione-piano .pagina { --pagina-larghezza: 84rem; }
+programmazione-piano .due { display: grid; gap: 1rem; grid-template-columns: minmax(16rem, 1fr) 2fr; align-items: start; }
+programmazione-piano .nodi ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+programmazione-piano .nodi li { padding-left: calc(var(--rientro, 0) * 1rem); }
+programmazione-piano .nodi li.chiuso { opacity: 0.55; }
+programmazione-piano .voce { display: block; width: 100%; min-height: 2.75rem; padding: 0.35rem 0.5rem; border: 0; border-radius: var(--raggio); background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+programmazione-piano .voce:hover { background: color-mix(in srgb, var(--primario) 6%, transparent); }
+programmazione-piano .voce.scelta { background: color-mix(in srgb, var(--primario) 14%, transparent); font-weight: 600; }
+programmazione-piano .posizione { color: var(--testo-tenue); font-variant-numeric: tabular-nums; margin-right: 0.35rem; }
+programmazione-piano .dettaglio { display: grid; gap: 1rem; min-width: 0; }
+programmazione-piano .testata h2 { margin: 0; font-size: 1.2rem; }
+programmazione-piano .testata .comandi { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+@media (max-width: 48rem) {
+  programmazione-piano .due { grid-template-columns: 1fr; }
+}

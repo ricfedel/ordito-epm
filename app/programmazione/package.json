@@ -20,7 +20,16 @@
     "librerie": [
       "ordito-base-ui",
       "ordito-dati-ui"
-    ]
+    ],
+    "schermi": {
+      "url": "http://localhost:4220",
+      "accesso": "prove/accesso.mjs",
+      "pagine": [
+        "/piano",
+        "/contenuti",
+        "/profilo"
+      ]
+    }
   },
   "dependencies": {
     "bootstrap-icons": "^1.13.1",

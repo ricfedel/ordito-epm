@@ -3714,7 +3714,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Indicatore"
+                    "$ref": "#/components/schemas/IndicatoreDelPiano"
                   }
                 }
               }
@@ -3765,7 +3765,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Indicatore"
+                  "$ref": "#/components/schemas/IndicatoreDelPiano"
                 }
               }
             }
@@ -3841,7 +3841,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Indicatore"
+                  "$ref": "#/components/schemas/IndicatoreDelPiano"
                 }
               }
             }
@@ -3927,7 +3927,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Indicatore"
+                  "$ref": "#/components/schemas/IndicatoreDelPiano"
                 }
               }
             }
@@ -4031,7 +4031,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Indicatore"
+                  "$ref": "#/components/schemas/IndicatoreDelPiano"
                 }
               }
             }
@@ -4109,7 +4109,7 @@
                 "schema": {
                   "type": "array",
                   "items": {
-                    "$ref": "#/components/schemas/Indicatore"
+                    "$ref": "#/components/schemas/IndicatoreDelPiano"
                   }
                 }
               }
@@ -4158,7 +4158,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/Indicatore"
+                  "$ref": "#/components/schemas/IndicatoreDelPiano"
                 }
               }
             }
@@ -8501,6 +8501,82 @@
           }
         },
         "additionalProperties": false
+      },
+      "IndicatoreDelPiano": {
+        "type": "object",
+        "description": "Un indicatore con i valori dei suoi periodi.",
+        "required": [
+          "id",
+          "nodo",
+          "codice",
+          "nome",
+          "unita",
+          "andamento",
+          "periodicita",
+          "decimali",
+          "tolleranza",
+          "ordine",
+          "chiuso",
+          "validazione",
+          "valori"
+        ],
+        "properties": {
+          "andamento": {
+            "$ref": "#/components/schemas/Andamento"
+          },
+          "base": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "chiuso": {
+            "type": "boolean"
+          },
+          "codice": {
+            "type": "string"
+          },
+          "decimali": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nodo": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "ordine": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "periodicita": {
+            "$ref": "#/components/schemas/Periodicita"
+          },
+          "tolleranza": {
+            "type": "number",
+            "format": "double"
+          },
+          "unita": {
+            "type": "string"
+          },
+          "validazione": {
+            "type": "boolean",
+            "description": "I valori passano dalla proposta e dalla validazione."
+          },
+          "valori": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ValoreDelPeriodo"
+            }
+          }
+        }
       },
       "InvioSdi": {
         "type": "object",

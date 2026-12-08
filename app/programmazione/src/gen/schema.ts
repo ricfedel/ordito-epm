@@ -2691,6 +2691,30 @@ export interface components {
             /** @description Il testo piccolo sotto il valore, coi campi fra graffe: `budget {{budget}}`. */
             sotto?: string | null;
         };
+        /** @description Un indicatore con i valori dei suoi periodi. */
+        IndicatoreDelPiano: {
+            andamento: components["schemas"]["Andamento"];
+            /** Format: double */
+            base?: number | null;
+            chiuso: boolean;
+            codice: string;
+            /** Format: int32 */
+            decimali: number;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            nodo: string;
+            nome: string;
+            /** Format: int32 */
+            ordine: number;
+            periodicita: components["schemas"]["Periodicita"];
+            /** Format: double */
+            tolleranza: number;
+            unita: string;
+            /** @description I valori passano dalla proposta e dalla validazione. */
+            validazione: boolean;
+            valori: components["schemas"]["ValoreDelPeriodo"][];
+        };
         /** @description Un invio allo SDI. */
         InvioSdi: {
             /** Format: date-time */
@@ -6544,7 +6568,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Indicatore"][];
+                    "application/json": components["schemas"]["IndicatoreDelPiano"][];
                 };
             };
             403: {
@@ -6577,7 +6601,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Indicatore"];
+                    "application/json": components["schemas"]["IndicatoreDelPiano"];
                 };
             };
             400: {
@@ -6638,7 +6662,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Indicatore"];
+                    "application/json": components["schemas"]["IndicatoreDelPiano"];
                 };
             };
             403: {
@@ -6696,7 +6720,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Indicatore"];
+                    "application/json": components["schemas"]["IndicatoreDelPiano"];
                 };
             };
             400: {
@@ -6764,7 +6788,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Indicatore"];
+                    "application/json": components["schemas"]["IndicatoreDelPiano"];
                 };
             };
             400: {
@@ -6825,7 +6849,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Indicatore"][];
+                    "application/json": components["schemas"]["IndicatoreDelPiano"][];
                 };
             };
             403: {
@@ -6858,7 +6882,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Indicatore"];
+                    "application/json": components["schemas"]["IndicatoreDelPiano"];
                 };
             };
             400: {

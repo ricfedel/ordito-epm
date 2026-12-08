@@ -571,6 +571,25 @@ export const schema = {
       'sotto': { type: 'string' },
     },
   } as FormSchema<T.Indicatore>,
+  'IndicatoreDelPiano': {
+    name: 'IndicatoreDelPiano',
+    fields: {
+      'andamento': { type: 'object', required: true },
+      'base': { type: 'number' },
+      'chiuso': { type: 'boolean', required: true },
+      'codice': { type: 'string', required: true },
+      'decimali': { type: 'integer', required: true },
+      'id': { type: 'string', required: true },
+      'nodo': { type: 'string', required: true },
+      'nome': { type: 'string', required: true },
+      'ordine': { type: 'integer', required: true },
+      'periodicita': { type: 'object', required: true },
+      'tolleranza': { type: 'number', required: true },
+      'unita': { type: 'string', required: true },
+      'validazione': { type: 'boolean', required: true },
+      'valori': { type: 'array', required: true },
+    },
+  } as FormSchema<T.IndicatoreDelPiano>,
   'InvioSdi': {
     name: 'InvioSdi',
     fields: {

@@ -1,0 +1,4 @@
+scelta-piano { display: block; }
+scelta-piano .apri { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+scelta-piano .nuovo { display: grid; gap: 0.75rem; max-width: 32rem; }
+scelta-piano .nuovo h2 { margin: 0; font-size: 1.1rem; }

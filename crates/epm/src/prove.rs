@@ -43,6 +43,43 @@ fn il_contratto_ha_nomi_unici() {
     assert_eq!(nomi.len(), quante, "operationId ripetuti");
 }
 
+/// Ogni tipo che deriva `ToSchema` ha un nome suo: utoipa di due tipi con lo stesso nome tiene uno solo nel contratto,
+/// senza avvisare (il piano aveva un `Indicatore` come quello dei cruscotti del motore). Si guardano i sorgenti di EPM e
+/// quelli della base e del motore dei dati di Ordito.
+#[test]
+fn ogni_schema_del_contratto_ha_un_nome_suo() {
+    let radice = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let ordito = radice.join("../../AI/NUCLEO/ordito/crates");
+    let cartelle = [radice.join("epm/src"), radice.join("ente/src"), radice.join("albero/src"), radice.join("piano/src"), ordito.join("dati/src"), ordito.join("base/src")];
+    let mut visti: std::collections::HashMap<String, String> = std::collections::HashMap::new();
+    for voce in cartelle.iter().flat_map(|c| std::fs::read_dir(c).unwrap().flatten()) {
+        let percorso = voce.path();
+        if percorso.extension().is_none_or(|e| e != "rs") || percorso.file_name().unwrap().to_string_lossy().starts_with("._") {
+            continue;
+        }
+        let testo = std::fs::read_to_string(&percorso).unwrap();
+        let righe: Vec<&str> = testo.lines().collect();
+        for (i, riga) in righe.iter().enumerate() {
+            if !(riga.trim_start().starts_with("#[derive(") && riga.contains("ToSchema")) {
+                continue;
+            }
+            for seguente in &righe[i + 1..] {
+                let t = seguente.trim_start();
+                let d = t.strip_prefix("pub ").unwrap_or(t);
+                if let Some(nome) = d.strip_prefix("struct ").or_else(|| d.strip_prefix("enum ")) {
+                    let nome = nome.split(|c: char| !c.is_alphanumeric() && c != '_').next().unwrap().to_owned();
+                    let dove = percorso.display().to_string();
+                    if let Some(prima) = visti.insert(nome.clone(), dove.clone()) {
+                        panic!("lo schema «{nome}» è dichiarato due volte: {prima} e {dove}");
+                    }
+                    break;
+                }
+            }
+        }
+    }
+    assert!(visti.len() > 60, "{}", visti.len());
+}
+
 /// Un modulo di prova sopra l'ente: gli obiettivi, che la fase di programmazione apre, e gli appunti, che nessuna fase
 /// elenca; tutti e due appartengono a un esercizio.
 fn prova() -> Value {

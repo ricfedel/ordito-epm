@@ -156,6 +156,17 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
   consuntivo. Un piano di cento nodi (4 strategici, 16 operativi, 80 azioni) si scrive, si consuntiva e si valida in
   3,4 s in debug. Le pagine Nucleo con la R2b.
 
+- **R2b fatta** (8 dicembre 2026). Le pagine Nucleo del piano nell'app di programmazione, con la sezione «Piano» in
+  cima al menù e le risorse `_alberi` e `_piano` fra quelle dei ruoli: **Piani** (gli alberi degli esercizi, e uno
+  nuovo per tipo ed esercizio), **Programmazione** (l'albero a sinistra; a destra il nodo, i suoi indicatori con i
+  target per periodo, la finestra per un nodo nuovo, che crea l'elemento e il nodo, e quella dell'indicatore) e
+  **Consuntivazione** (una riga per periodo di ogni indicatore aperto: consuntivo, motivazione, scostamento, stato,
+  proponi, valida, respingi col motivo in una finestra; filtro e conteggi per stato). `prove/comune-esempio.mjs` scrive
+  il piano d'esempio del Comune di Valdoria (21 nodi) su un database di sviluppo; il giro programmazione,
+  consuntivazione, rifiuto e validazione è stato fatto nel browser, su desktop e telefono. Di passaggio: lo schema
+  `Indicatore` del piano copriva quello dei cruscotti del motore; ora è `IndicatoreDelPiano`, e la prova
+  `ogni_schema_del_contratto_ha_un_nome_suo` guarda i sorgenti di EPM, della base e del motore.
+
 ## 8. Le prove che non si saltano
 
 1. Ogni scrittura del prodotto passa da un `Lavoro` e lascia la sua revisione.

@@ -67,6 +67,7 @@ export type FormatoIndicatore = components['schemas']['FormatoIndicatore'];
 export type FormatoRiquadro = components['schemas']['FormatoRiquadro'];
 export type Gruppo = components['schemas']['Gruppo'];
 export type Indicatore = components['schemas']['Indicatore'];
+export type IndicatoreDelPiano = components['schemas']['IndicatoreDelPiano'];
 export type InvioSdi = components['schemas']['InvioSdi'];
 export type Larghezza = components['schemas']['Larghezza'];
 export type Linguetta = components['schemas']['Linguetta'];

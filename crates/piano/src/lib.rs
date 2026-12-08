@@ -170,7 +170,7 @@ impl StatoDelValore {
 /// Un indicatore con i valori dei suoi periodi.
 #[derive(Debug, Serialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
-pub struct Indicatore {
+pub struct IndicatoreDelPiano {
     pub id: Uuid,
     pub nodo: Uuid,
     pub codice: String,
@@ -310,7 +310,7 @@ const INDICATORE: &str = "select i.id, i.nodo, i.codice, i.nome, i.unita, i.anda
                             from indicatore i join albero_nodo n on n.id = i.nodo";
 
 /// Gli indicatori scelti da `dove` (sugli alias `i` e `n`), coi valori: due query.
-async fn indicatori(db: &mut PgConnection, dove: &str, id: Uuid) -> Esito<Vec<Indicatore>> {
+async fn indicatori(db: &mut PgConnection, dove: &str, id: Uuid) -> Esito<Vec<IndicatoreDelPiano>> {
     let righe: Vec<RigaIndicatore> =
         sqlx::query_as(sqlx::AssertSqlSafe(format!("{INDICATORE} where {dove} order by n.posizione, i.ordine"))).bind(id).fetch_all(&mut *db).await?;
     if righe.is_empty() {
@@ -362,7 +362,7 @@ async fn indicatori(db: &mut PgConnection, dove: &str, id: Uuid) -> Esito<Vec<In
                     }
                 })
                 .collect();
-            Indicatore {
+            IndicatoreDelPiano {
                 id: r.id,
                 nodo: r.nodo,
                 codice: r.codice,
@@ -382,22 +382,22 @@ async fn indicatori(db: &mut PgConnection, dove: &str, id: Uuid) -> Esito<Vec<In
         .collect())
 }
 
-async fn uno(db: &mut PgConnection, id: Uuid) -> Esito<Indicatore> {
+async fn uno(db: &mut PgConnection, id: Uuid) -> Esito<IndicatoreDelPiano> {
     indicatori(db, "i.id = $1", id).await?.pop().ok_or_else(|| Errore::NonTrovato("L'indicatore non c'è".into()))
 }
 
 /// Gli indicatori di un nodo, coi valori.
 #[utoipa::path(get, path = "/api/piano/nodi/{nodo}/indicatori", tag = "piano", operation_id = "pianoIndicatori", params(("nodo" = Uuid, Path)),
-    responses((status = 200, body = Vec<Indicatore>), (status = 403, body = ordito_base::errore::ProblemDetail)))]
-async fn del_nodo(State(stato): State<Stato>, chi: Chi, Path(nodo): Path<Uuid>) -> Esito<Json<Vec<Indicatore>>> {
+    responses((status = 200, body = Vec<IndicatoreDelPiano>), (status = 403, body = ordito_base::errore::ProblemDetail)))]
+async fn del_nodo(State(stato): State<Stato>, chi: Chi, Path(nodo): Path<Uuid>) -> Esito<Json<Vec<IndicatoreDelPiano>>> {
     chi.ruolo.esigi(Azione::Leggere, RISORSA, ETICHETTA)?;
     Ok(Json(indicatori(&mut *stato.db.acquire().await?, "i.nodo = $1", nodo).await?))
 }
 
 /// Tutti gli indicatori di un albero coi valori, nell'ordine dei nodi: la consuntivazione.
 #[utoipa::path(get, path = "/api/piano/alberi/{albero}", tag = "piano", operation_id = "pianoDellAlbero", params(("albero" = Uuid, Path)),
-    responses((status = 200, body = Vec<Indicatore>), (status = 403, body = ordito_base::errore::ProblemDetail)))]
-async fn dell_albero(State(stato): State<Stato>, chi: Chi, Path(albero): Path<Uuid>) -> Esito<Json<Vec<Indicatore>>> {
+    responses((status = 200, body = Vec<IndicatoreDelPiano>), (status = 403, body = ordito_base::errore::ProblemDetail)))]
+async fn dell_albero(State(stato): State<Stato>, chi: Chi, Path(albero): Path<Uuid>) -> Esito<Json<Vec<IndicatoreDelPiano>>> {
     chi.ruolo.esigi(Azione::Leggere, RISORSA, ETICHETTA)?;
     Ok(Json(indicatori(&mut *stato.db.acquire().await?, "n.albero = $1", albero).await?))
 }
@@ -472,10 +472,10 @@ fn esigi_numeri(decimali: i16, tolleranza: f64) -> Esito<()> {
 /// Un indicatore nuovo su un nodo, con un valore vuoto per periodo.
 #[utoipa::path(post, path = "/api/piano/nodi/{nodo}/indicatori", tag = "piano", operation_id = "pianoIndicatoreCrea", params(("nodo" = Uuid, Path)),
     request_body = NuovoIndicatore,
-    responses((status = 200, body = Indicatore), (status = 400, body = ordito_base::errore::ProblemDetail), (status = 403, body = ordito_base::errore::ProblemDetail),
+    responses((status = 200, body = IndicatoreDelPiano), (status = 400, body = ordito_base::errore::ProblemDetail), (status = 403, body = ordito_base::errore::ProblemDetail),
         (status = 404, body = ordito_base::errore::ProblemDetail), (status = 409, body = ordito_base::errore::ProblemDetail),
         (status = 422, body = ordito_base::errore::ProblemDetail)))]
-async fn crea(State(stato): State<Stato>, chi: Chi, Path(nodo): Path<Uuid>, Corpo(n): Corpo<NuovoIndicatore>) -> Esito<Json<Indicatore>> {
+async fn crea(State(stato): State<Stato>, chi: Chi, Path(nodo): Path<Uuid>, Corpo(n): Corpo<NuovoIndicatore>) -> Esito<Json<IndicatoreDelPiano>> {
     chi.ruolo.esigi(Azione::Modificare, RISORSA, ETICHETTA)?;
     if n.nome.trim().is_empty() {
         return Err(Errore::campo("nome", "Manca il nome"));
@@ -549,10 +549,10 @@ async fn blocca(tx: &mut Transaction<'static, Postgres>, id: Uuid) -> Esito<(Uui
 /// Cambia la definizione di un indicatore. La periodicità cambia solo finché i valori sono vuoti.
 #[utoipa::path(patch, path = "/api/piano/indicatori/{id}", tag = "piano", operation_id = "pianoIndicatoreModifica", params(("id" = Uuid, Path)),
     request_body = ModificaIndicatore,
-    responses((status = 200, body = Indicatore), (status = 400, body = ordito_base::errore::ProblemDetail), (status = 403, body = ordito_base::errore::ProblemDetail),
+    responses((status = 200, body = IndicatoreDelPiano), (status = 400, body = ordito_base::errore::ProblemDetail), (status = 403, body = ordito_base::errore::ProblemDetail),
         (status = 404, body = ordito_base::errore::ProblemDetail), (status = 409, body = ordito_base::errore::ProblemDetail),
         (status = 422, body = ordito_base::errore::ProblemDetail)))]
-async fn modifica(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>, Corpo(m): Corpo<ModificaIndicatore>) -> Esito<Json<Indicatore>> {
+async fn modifica(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>, Corpo(m): Corpo<ModificaIndicatore>) -> Esito<Json<IndicatoreDelPiano>> {
     chi.ruolo.esigi(Azione::Modificare, RISORSA, ETICHETTA)?;
     if m.nome.as_deref().is_some_and(|n| n.trim().is_empty()) {
         return Err(Errore::campo("nome", "Manca il nome"));
@@ -601,9 +601,9 @@ async fn modifica(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>, Co
 
 /// Chiude un indicatore: resta coi suoi valori, ma non si scrive più e non si riporta.
 #[utoipa::path(post, path = "/api/piano/indicatori/{id}/chiudi", tag = "piano", operation_id = "pianoIndicatoreChiudi", params(("id" = Uuid, Path)),
-    responses((status = 200, body = Indicatore), (status = 403, body = ordito_base::errore::ProblemDetail), (status = 404, body = ordito_base::errore::ProblemDetail),
+    responses((status = 200, body = IndicatoreDelPiano), (status = 403, body = ordito_base::errore::ProblemDetail), (status = 404, body = ordito_base::errore::ProblemDetail),
         (status = 409, body = ordito_base::errore::ProblemDetail), (status = 422, body = ordito_base::errore::ProblemDetail)))]
-async fn chiudi(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>) -> Esito<Json<Indicatore>> {
+async fn chiudi(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>) -> Esito<Json<IndicatoreDelPiano>> {
     chi.ruolo.esigi(Azione::Modificare, RISORSA, ETICHETTA)?;
     let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
     let (nodo, chiuso, _) = blocca(lavoro.tx(), id).await?;
@@ -676,10 +676,10 @@ fn non_vuoto(s: Option<String>) -> Option<String> {
 /// chiede validazione è validato, e un consuntivo fuori target vuole la motivazione.
 #[utoipa::path(put, path = "/api/piano/indicatori/{id}/valori/{periodo}", tag = "piano", operation_id = "pianoValoreScrivi",
     params(("id" = Uuid, Path), ("periodo" = i16, Path)), request_body = ScritturaValore,
-    responses((status = 200, body = Indicatore), (status = 400, body = ordito_base::errore::ProblemDetail), (status = 403, body = ordito_base::errore::ProblemDetail),
+    responses((status = 200, body = IndicatoreDelPiano), (status = 400, body = ordito_base::errore::ProblemDetail), (status = 403, body = ordito_base::errore::ProblemDetail),
         (status = 404, body = ordito_base::errore::ProblemDetail), (status = 409, body = ordito_base::errore::ProblemDetail),
         (status = 422, body = ordito_base::errore::ProblemDetail)))]
-async fn scrivi_valore(State(stato): State<Stato>, chi: Chi, Path((id, periodo)): Path<(Uuid, i16)>, Corpo(v): Corpo<ScritturaValore>) -> Esito<Json<Indicatore>> {
+async fn scrivi_valore(State(stato): State<Stato>, chi: Chi, Path((id, periodo)): Path<(Uuid, i16)>, Corpo(v): Corpo<ScritturaValore>) -> Esito<Json<IndicatoreDelPiano>> {
     chi.ruolo.esigi(Azione::Modificare, RISORSA, ETICHETTA)?;
     for (campo, x) in [("target", v.target), ("consuntivo", v.consuntivo)] {
         if x.is_some_and(|x| !x.is_finite()) {
@@ -752,7 +752,7 @@ pub fn transita(azione: &str, da: StatoDelValore, motivo: Option<&str>) -> Esito
 #[utoipa::path(post, path = "/api/piano/indicatori/{id}/valori/{periodo}/{transizione}", tag = "piano", operation_id = "pianoValoreTransita",
     params(("id" = Uuid, Path), ("periodo" = i16, Path), ("transizione" = String, Path, description = "proponi, valida o respingi")),
     request_body = TransizioneValore,
-    responses((status = 200, body = Indicatore), (status = 400, body = ordito_base::errore::ProblemDetail), (status = 403, body = ordito_base::errore::ProblemDetail),
+    responses((status = 200, body = IndicatoreDelPiano), (status = 400, body = ordito_base::errore::ProblemDetail), (status = 403, body = ordito_base::errore::ProblemDetail),
         (status = 404, body = ordito_base::errore::ProblemDetail), (status = 409, body = ordito_base::errore::ProblemDetail),
         (status = 422, body = ordito_base::errore::ProblemDetail)))]
 async fn transita_valore(
@@ -760,7 +760,7 @@ async fn transita_valore(
     chi: Chi,
     Path((id, periodo, azione)): Path<(Uuid, i16, String)>,
     Corpo(t): Corpo<TransizioneValore>,
-) -> Esito<Json<Indicatore>> {
+) -> Esito<Json<IndicatoreDelPiano>> {
     let permesso = if azione == "proponi" { Azione::Modificare } else { Azione::Promuovere };
     chi.ruolo.esigi(permesso, RISORSA, ETICHETTA)?;
     let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
