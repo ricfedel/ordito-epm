@@ -1,0 +1,69 @@
+{
+  "cartelle": [
+    {
+      "nome": "organizzazione",
+      "etichetta": "Organizzazione",
+      "icona": "building",
+      "ordine": 2
+    }
+  ],
+  "collezioni": [
+    {
+      "nome": "direzioni",
+      "etichetta": "Direzioni",
+      "singolare": "Direzione",
+      "icona": "building",
+      "cartella": "organizzazione",
+      "campi": [
+        {
+          "nome": "titolo",
+          "tipo": "stringa",
+          "etichetta": "Denominazione",
+          "obbligatorio": true,
+          "traducibile": true
+        },
+        {
+          "nome": "esercizio",
+          "tipo": "m2o",
+          "etichetta": "Esercizio",
+          "collezione": "esercizi"
+        }
+      ]
+    },
+    {
+      "nome": "funzioni",
+      "etichetta": "Funzioni",
+      "singolare": "Funzione",
+      "icona": "users",
+      "cartella": "organizzazione",
+      "campi": [
+        {
+          "nome": "titolo",
+          "tipo": "stringa",
+          "etichetta": "Denominazione",
+          "obbligatorio": true,
+          "traducibile": true
+        },
+        {
+          "nome": "esercizio",
+          "tipo": "m2o",
+          "etichetta": "Esercizio",
+          "collezione": "esercizi"
+        }
+      ]
+    }
+  ],
+  "traduzioni": {
+    "en": {
+      "cartelle.organizzazione.etichetta": "Organisation",
+      "collezioni.direzioni.etichetta": "Departments",
+      "collezioni.direzioni.singolare": "Department",
+      "collezioni.direzioni.campi.titolo.etichetta": "Name",
+      "collezioni.direzioni.campi.esercizio.etichetta": "Year",
+      "collezioni.funzioni.etichetta": "Functions",
+      "collezioni.funzioni.singolare": "Function",
+      "collezioni.funzioni.campi.titolo.etichetta": "Name",
+      "collezioni.funzioni.campi.esercizio.etichetta": "Year"
+    }
+  }
+}

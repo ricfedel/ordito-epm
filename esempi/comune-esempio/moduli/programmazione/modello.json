@@ -1,0 +1,108 @@
+{
+  "cartelle": [
+    {
+      "nome": "programmazione",
+      "etichetta": "Programmazione",
+      "icona": "flag",
+      "ordine": 3
+    }
+  ],
+  "collezioni": [
+    {
+      "nome": "strategici",
+      "etichetta": "Obiettivi strategici",
+      "singolare": "Obiettivo strategico",
+      "icona": "flag",
+      "cartella": "programmazione",
+      "campi": [
+        {
+          "nome": "titolo",
+          "tipo": "stringa",
+          "etichetta": "Titolo",
+          "obbligatorio": true
+        },
+        {
+          "nome": "descrizione",
+          "tipo": "testo",
+          "etichetta": "Descrizione"
+        },
+        {
+          "nome": "esercizio",
+          "tipo": "m2o",
+          "etichetta": "Esercizio",
+          "collezione": "esercizi"
+        },
+        {
+          "nome": "sdg",
+          "tipo": "m2m",
+          "etichetta": "Obiettivi dell'Agenda 2030",
+          "collezione": "sdg"
+        }
+      ]
+    },
+    {
+      "nome": "operativi",
+      "etichetta": "Obiettivi operativi",
+      "singolare": "Obiettivo operativo",
+      "icona": "flag",
+      "cartella": "programmazione",
+      "campi": [
+        {
+          "nome": "titolo",
+          "tipo": "stringa",
+          "etichetta": "Titolo",
+          "obbligatorio": true
+        },
+        {
+          "nome": "descrizione",
+          "tipo": "testo",
+          "etichetta": "Descrizione"
+        },
+        {
+          "nome": "esercizio",
+          "tipo": "m2o",
+          "etichetta": "Esercizio",
+          "collezione": "esercizi"
+        },
+        {
+          "nome": "struttura",
+          "tipo": "m2o",
+          "etichetta": "Settore responsabile",
+          "collezione": "settori"
+        }
+      ]
+    },
+    {
+      "nome": "azioni",
+      "etichetta": "Azioni",
+      "singolare": "Azione",
+      "icona": "check",
+      "cartella": "programmazione",
+      "campi": [
+        {
+          "nome": "titolo",
+          "tipo": "stringa",
+          "etichetta": "Titolo",
+          "obbligatorio": true
+        },
+        {
+          "nome": "esercizio",
+          "tipo": "m2o",
+          "etichetta": "Esercizio",
+          "collezione": "esercizi"
+        },
+        {
+          "nome": "struttura",
+          "tipo": "m2o",
+          "etichetta": "Ufficio",
+          "collezione": "uffici"
+        },
+        {
+          "nome": "scadenza",
+          "tipo": "data",
+          "etichetta": "Scadenza"
+        }
+      ]
+    }
+  ]
+}

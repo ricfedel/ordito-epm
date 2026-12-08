@@ -218,18 +218,28 @@ async fn scrivi_tipo(State(stato): State<Stato>, chi: Chi, Path(nome): Path<Stri
         return Err(Errore::campo("nome", "Il nome del corpo non è quello dell'indirizzo"));
     }
     let modello = stato.modello().await?;
-    esigi_tipo(&modello, &tipo)?;
-    let definizione = serde_json::to_value(&tipo).map_err(|e| Errore::Interno(e.into()))?;
     let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
-    let prima: Option<(Value,)> = sqlx::query_as("select definizione from albero_tipo where nome = $1 for update").bind(&nome).fetch_optional(&mut **lavoro.tx()).await?;
+    scrivi_tipo_in(&mut lavoro, &modello, &tipo).await?;
+    lavoro.chiudi().await?;
+    Ok(Json(tipo))
+}
+
+/// Scrive un tipo d'albero nel lavoro, dopo i controlli; `false` se c'era già uguale (allora non scrive niente). Lo usa
+/// anche il pacchetto d'installazione, che allinea i suoi tipi a ogni avvio.
+pub async fn scrivi_tipo_in(lavoro: &mut Lavoro<'_>, modello: &Modello, tipo: &TipoAlbero) -> Esito<bool> {
+    esigi_tipo(modello, tipo)?;
+    let definizione = serde_json::to_value(tipo).map_err(|e| Errore::Interno(e.into()))?;
+    let prima: Option<(Value,)> = sqlx::query_as("select definizione from albero_tipo where nome = $1 for update").bind(&tipo.nome).fetch_optional(&mut **lavoro.tx()).await?;
+    if prima.as_ref().is_some_and(|p| p.0 == definizione) {
+        return Ok(false);
+    }
     sqlx::query("insert into albero_tipo (nome, definizione) values ($1, $2) on conflict (nome) do update set definizione = excluded.definizione")
-        .bind(&nome)
+        .bind(&tipo.nome)
         .bind(&definizione)
         .execute(&mut **lavoro.tx())
         .await?;
-    lavoro.storia_risorsa("albero_tipo", &nome, prima.as_ref().map(|p| &p.0), Some(&definizione)).await?;
-    lavoro.chiudi().await?;
-    Ok(Json(tipo))
+    lavoro.storia_risorsa("albero_tipo", &tipo.nome, prima.as_ref().map(|p| &p.0), Some(&definizione)).await?;
+    Ok(true)
 }
 
 fn nome_semplice(s: &str) -> bool {

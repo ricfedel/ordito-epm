@@ -1,0 +1,232 @@
+[
+  {
+    "nome": "segretario",
+    "etichetta": "Segretario generale",
+    "permessi": [
+      {
+        "collezione": "ente",
+        "leggere": true
+      },
+      {
+        "collezione": "esercizi",
+        "leggere": true
+      },
+      {
+        "collezione": "fasi_esercizio",
+        "leggere": true
+      },
+      {
+        "collezione": "fasi_tipo",
+        "leggere": true
+      },
+      {
+        "collezione": "persone",
+        "leggere": true
+      },
+      {
+        "collezione": "tipi_incarico",
+        "leggere": true
+      },
+      {
+        "collezione": "incarichi",
+        "leggere": true
+      },
+      {
+        "collezione": "profili",
+        "leggere": true
+      },
+      {
+        "collezione": "sdg",
+        "leggere": true
+      },
+      {
+        "collezione": "settori",
+        "leggere": true,
+        "creare": true,
+        "modificare": true
+      },
+      {
+        "collezione": "uffici",
+        "leggere": true,
+        "creare": true,
+        "modificare": true
+      },
+      {
+        "collezione": "strategici",
+        "leggere": true,
+        "creare": true,
+        "modificare": true
+      },
+      {
+        "collezione": "operativi",
+        "leggere": true,
+        "creare": true,
+        "modificare": true
+      },
+      {
+        "collezione": "azioni",
+        "leggere": true,
+        "creare": true,
+        "modificare": true
+      },
+      {
+        "collezione": "_alberi",
+        "leggere": true,
+        "modificare": true
+      },
+      {
+        "collezione": "_piano",
+        "leggere": true,
+        "modificare": true,
+        "promuovere": true
+      }
+    ]
+  },
+  {
+    "nome": "dirigente",
+    "etichetta": "Dirigente",
+    "permessi": [
+      {
+        "collezione": "ente",
+        "leggere": true
+      },
+      {
+        "collezione": "esercizi",
+        "leggere": true
+      },
+      {
+        "collezione": "fasi_esercizio",
+        "leggere": true
+      },
+      {
+        "collezione": "fasi_tipo",
+        "leggere": true
+      },
+      {
+        "collezione": "persone",
+        "leggere": true
+      },
+      {
+        "collezione": "tipi_incarico",
+        "leggere": true
+      },
+      {
+        "collezione": "incarichi",
+        "leggere": true
+      },
+      {
+        "collezione": "profili",
+        "leggere": true
+      },
+      {
+        "collezione": "sdg",
+        "leggere": true
+      },
+      {
+        "collezione": "settori",
+        "leggere": true
+      },
+      {
+        "collezione": "uffici",
+        "leggere": true
+      },
+      {
+        "collezione": "strategici",
+        "leggere": true
+      },
+      {
+        "collezione": "operativi",
+        "leggere": true,
+        "creare": true,
+        "modificare": true
+      },
+      {
+        "collezione": "azioni",
+        "leggere": true,
+        "creare": true,
+        "modificare": true
+      },
+      {
+        "collezione": "_alberi",
+        "leggere": true,
+        "modificare": true
+      },
+      {
+        "collezione": "_piano",
+        "leggere": true,
+        "modificare": true
+      }
+    ]
+  },
+  {
+    "nome": "referente",
+    "etichetta": "Referente del controllo di gestione",
+    "permessi": [
+      {
+        "collezione": "ente",
+        "leggere": true
+      },
+      {
+        "collezione": "esercizi",
+        "leggere": true
+      },
+      {
+        "collezione": "fasi_esercizio",
+        "leggere": true
+      },
+      {
+        "collezione": "fasi_tipo",
+        "leggere": true
+      },
+      {
+        "collezione": "persone",
+        "leggere": true
+      },
+      {
+        "collezione": "tipi_incarico",
+        "leggere": true
+      },
+      {
+        "collezione": "incarichi",
+        "leggere": true
+      },
+      {
+        "collezione": "profili",
+        "leggere": true
+      },
+      {
+        "collezione": "sdg",
+        "leggere": true
+      },
+      {
+        "collezione": "settori",
+        "leggere": true
+      },
+      {
+        "collezione": "uffici",
+        "leggere": true
+      },
+      {
+        "collezione": "strategici",
+        "leggere": true
+      },
+      {
+        "collezione": "operativi",
+        "leggere": true
+      },
+      {
+        "collezione": "azioni",
+        "leggere": true
+      },
+      {
+        "collezione": "_alberi",
+        "leggere": true
+      },
+      {
+        "collezione": "_piano",
+        "leggere": true,
+        "modificare": true
+      }
+    ]
+  }
+]

@@ -206,6 +206,17 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
   forzature da proporre, validare o respingere). Guardate nel browser sul Comune di Valdoria, desktop e telefono, senza
   chiamate fallite. Non c'è ancora una storia del singolo nodo: si legge dal confronto.
 
+- **R4 fatta** (8 dicembre 2026). Il pacchetto d'installazione (`crates/epm/src/pacchetto.rs`, `EPM_PACCHETTO`):
+  `moduli/` (allineati a ogni avvio), `ruoli.json` (a ogni avvio quelli che mancano: un modulo dà permessi solo sulle
+  sue collezioni, il pacchetto anche su quelle dell'ente e sulle risorse), `alberi.json` (i tipi d'albero, a ogni
+  avvio; uno uguale non si riscrive), `calendario.json` e `installazione.json` (al primo avvio: le lingue prima dei
+  moduli, che tengono le traduzioni solo nelle lingue del modello; poi l'ente e le fasi tipo per codice). I due
+  pacchetti in `esempi/`: il Comune di Valdoria e Tessiture Lavagnino S.p.A. (in italiano e in inglese), coi 17 SDG.
+  Le prove: `il_pacchetto_del_comune_si_installa` e `il_pacchetto_dell_azienda_si_installa` in `make test`; i giri
+  end-to-end (`esempi/strumenti/giro.mjs` con lo scenario di ciascuno) con `make prove-esempi`, sul server della 8118
+  e un database nuovo per pacchetto. Restano in italiano, con l'interfaccia in inglese: i titoli nei nodi degli alberi
+  (l'API degli alberi non prende ancora `?lingua`), le etichette dei tipi d'albero e quelle del modulo dell'ente.
+
 ## 8. Le prove che non si saltano
 
 1. Ogni scrittura del prodotto passa da un `Lavoro` e lascia la sua revisione.

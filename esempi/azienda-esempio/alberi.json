@@ -1,0 +1,54 @@
+[
+  {
+    "nome": "organigramma",
+    "etichetta": "Organigramma",
+    "scala": [
+      {
+        "collezione": "direzioni",
+        "gradino": 1,
+        "riporta": [
+          "titolo"
+        ]
+      },
+      {
+        "collezione": "funzioni",
+        "gradino": 2,
+        "riporta": [
+          "titolo"
+        ]
+      }
+    ]
+  },
+  {
+    "nome": "sostenibilita",
+    "etichetta": "Piano di sostenibilità",
+    "scala": [
+      {
+        "collezione": "ambiti",
+        "gradino": 1,
+        "riporta": [
+          "titolo",
+          "pilastro"
+        ]
+      },
+      {
+        "collezione": "obiettivi",
+        "gradino": 2,
+        "riporta": [
+          "titolo",
+          "descrizione"
+        ],
+        "indicatori": true,
+        "validazione": true
+      },
+      {
+        "collezione": "iniziative",
+        "gradino": 3,
+        "riporta": [
+          "titolo"
+        ],
+        "indicatori": true
+      }
+    ]
+  }
+]

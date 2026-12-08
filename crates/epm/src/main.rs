@@ -31,6 +31,7 @@ use uuid::Uuid;
 use utoipa::OpenApi;
 use utoipa_axum::router::OpenApiRouter;
 
+pub mod pacchetto;
 #[cfg(test)]
 mod prove;
 
@@ -144,6 +145,10 @@ async fn main() -> anyhow::Result<()> {
     // Il modulo dell'ente prima di quelli del pacchetto, che possono dipenderne.
     ordito_dati::moduli::allinea(&stato, vec![ordito_ente::pacchetto()?]).await?;
     ordito_dati::moduli::allinea_dalla_cartella(&stato).await?;
+    // R4: il pacchetto d'installazione (moduli, alberi; al primo avvio calendario, lingue ed ente).
+    if let Some(p) = pacchetto::dall_ambiente()? {
+        pacchetto::allinea(&stato, &p).await?;
+    }
     ordito_dati::pianificate::avvia(&stato);
     ordito_dati::indici::avvia(&stato);
     avvio::servi(app(stato)).await

@@ -6,7 +6,7 @@ export CARGO_TARGET_DIR ?= $(HOME)/.cache/ordito-epm/target
 export DATABASE_URL ?= postgres://epm:epm@127.0.0.1:5440/epm
 APP := app/programmazione
 
-.PHONY: db test contratto gen check avvia app build tidy
+.PHONY: db test contratto gen check avvia app build tidy prove-esempi
 
 db:
 	docker compose up -d postgres
@@ -18,6 +18,12 @@ tidy:
 test: tidy
 	$(CARGO) clippy -q --workspace --all-targets -- -D warnings
 	$(CARGO) test --workspace
+
+# R4: i giri end-to-end dei due pacchetti d'esempio, ciascuno su un database vuoto (server sulla 8118).
+prove-esempi: tidy
+	$(CARGO) build -q -p ordito-epm
+	esempi/strumenti/prova.sh comune-esempio
+	esempi/strumenti/prova.sh azienda-esempio
 
 contratto: tidy
 	$(CARGO) run -q -p ordito-epm -- contratto > crates/epm/openapi.json.nuovo && mv crates/epm/openapi.json.nuovo crates/epm/openapi.json

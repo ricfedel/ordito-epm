@@ -1,0 +1,153 @@
+{
+  "cartelle": [
+    {
+      "nome": "sostenibilita",
+      "etichetta": "Sostenibilità",
+      "icona": "leaf",
+      "ordine": 3
+    }
+  ],
+  "collezioni": [
+    {
+      "nome": "ambiti",
+      "etichetta": "Ambiti ESG",
+      "singolare": "Ambito ESG",
+      "icona": "leaf",
+      "cartella": "sostenibilita",
+      "campi": [
+        {
+          "nome": "titolo",
+          "tipo": "stringa",
+          "etichetta": "Titolo",
+          "obbligatorio": true,
+          "traducibile": true
+        },
+        {
+          "nome": "esercizio",
+          "tipo": "m2o",
+          "etichetta": "Esercizio",
+          "collezione": "esercizi"
+        },
+        {
+          "nome": "pilastro",
+          "tipo": "scelta",
+          "etichetta": "Pilastro",
+          "obbligatorio": true,
+          "scelte": [
+            {
+              "valore": "ambiente",
+              "testo": "Ambiente"
+            },
+            {
+              "valore": "sociale",
+              "testo": "Sociale"
+            },
+            {
+              "valore": "governance",
+              "testo": "Governance"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "nome": "obiettivi",
+      "etichetta": "Obiettivi di sostenibilità",
+      "singolare": "Obiettivo di sostenibilità",
+      "icona": "flag",
+      "cartella": "sostenibilita",
+      "campi": [
+        {
+          "nome": "titolo",
+          "tipo": "stringa",
+          "etichetta": "Titolo",
+          "obbligatorio": true,
+          "traducibile": true
+        },
+        {
+          "nome": "descrizione",
+          "tipo": "testo",
+          "etichetta": "Descrizione",
+          "traducibile": true
+        },
+        {
+          "nome": "esercizio",
+          "tipo": "m2o",
+          "etichetta": "Esercizio",
+          "collezione": "esercizi"
+        },
+        {
+          "nome": "struttura",
+          "tipo": "m2o",
+          "etichetta": "Direzione responsabile",
+          "collezione": "direzioni"
+        },
+        {
+          "nome": "sdg",
+          "tipo": "m2m",
+          "etichetta": "Obiettivi dell'Agenda 2030",
+          "collezione": "sdg"
+        }
+      ]
+    },
+    {
+      "nome": "iniziative",
+      "etichetta": "Iniziative",
+      "singolare": "Iniziativa",
+      "icona": "check",
+      "cartella": "sostenibilita",
+      "campi": [
+        {
+          "nome": "titolo",
+          "tipo": "stringa",
+          "etichetta": "Titolo",
+          "obbligatorio": true,
+          "traducibile": true
+        },
+        {
+          "nome": "esercizio",
+          "tipo": "m2o",
+          "etichetta": "Esercizio",
+          "collezione": "esercizi"
+        },
+        {
+          "nome": "struttura",
+          "tipo": "m2o",
+          "etichetta": "Funzione",
+          "collezione": "funzioni"
+        },
+        {
+          "nome": "scadenza",
+          "tipo": "data",
+          "etichetta": "Scadenza"
+        }
+      ]
+    }
+  ],
+  "traduzioni": {
+    "en": {
+      "cartelle.sostenibilita.etichetta": "Sustainability",
+      "collezioni.ambiti.etichetta": "ESG areas",
+      "collezioni.ambiti.singolare": "ESG area",
+      "collezioni.ambiti.campi.titolo.etichetta": "Title",
+      "collezioni.ambiti.campi.esercizio.etichetta": "Year",
+      "collezioni.ambiti.campi.pilastro.etichetta": "Pillar",
+      "collezioni.ambiti.campi.pilastro.scelte.ambiente": "Environment",
+      "collezioni.ambiti.campi.pilastro.scelte.sociale": "Social",
+      "collezioni.ambiti.campi.pilastro.scelte.governance": "Governance",
+      "collezioni.obiettivi.etichetta": "Sustainability goals",
+      "collezioni.obiettivi.singolare": "Sustainability goal",
+      "collezioni.obiettivi.campi.titolo.etichetta": "Title",
+      "collezioni.obiettivi.campi.descrizione.etichetta": "Description",
+      "collezioni.obiettivi.campi.esercizio.etichetta": "Year",
+      "collezioni.obiettivi.campi.struttura.etichetta": "Responsible department",
+      "collezioni.obiettivi.campi.sdg.etichetta": "2030 Agenda goals",
+      "collezioni.iniziative.etichetta": "Initiatives",
+      "collezioni.iniziative.singolare": "Initiative",
+      "collezioni.iniziative.campi.titolo.etichetta": "Title",
+      "collezioni.iniziative.campi.esercizio.etichetta": "Year",
+      "collezioni.iniziative.campi.struttura.etichetta": "Function",
+      "collezioni.iniziative.campi.scadenza.etichetta": "Deadline"
+    }
+  }
+}

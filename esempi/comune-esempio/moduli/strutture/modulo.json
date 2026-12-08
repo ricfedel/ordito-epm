@@ -1,0 +1,9 @@
+{
+  "nome": "strutture",
+  "versione": "1.0.0",
+  "etichetta": "Strutture",
+  "descrizione": "L'organigramma del Comune: settori e uffici, per esercizio.",
+  "dipende": {
+    "ente": "^1.1"
+  }
+}

@@ -1,0 +1,158 @@
+[
+  {
+    "nome": "sostenibilita",
+    "etichetta": "Responsabile della sostenibilità",
+    "permessi": [
+      {
+        "collezione": "ente",
+        "leggere": true
+      },
+      {
+        "collezione": "esercizi",
+        "leggere": true
+      },
+      {
+        "collezione": "fasi_esercizio",
+        "leggere": true
+      },
+      {
+        "collezione": "fasi_tipo",
+        "leggere": true
+      },
+      {
+        "collezione": "persone",
+        "leggere": true
+      },
+      {
+        "collezione": "tipi_incarico",
+        "leggere": true
+      },
+      {
+        "collezione": "incarichi",
+        "leggere": true
+      },
+      {
+        "collezione": "profili",
+        "leggere": true
+      },
+      {
+        "collezione": "sdg",
+        "leggere": true
+      },
+      {
+        "collezione": "direzioni",
+        "leggere": true,
+        "creare": true,
+        "modificare": true
+      },
+      {
+        "collezione": "funzioni",
+        "leggere": true,
+        "creare": true,
+        "modificare": true
+      },
+      {
+        "collezione": "ambiti",
+        "leggere": true,
+        "creare": true,
+        "modificare": true
+      },
+      {
+        "collezione": "obiettivi",
+        "leggere": true,
+        "creare": true,
+        "modificare": true
+      },
+      {
+        "collezione": "iniziative",
+        "leggere": true,
+        "creare": true,
+        "modificare": true
+      },
+      {
+        "collezione": "_alberi",
+        "leggere": true,
+        "modificare": true
+      },
+      {
+        "collezione": "_piano",
+        "leggere": true,
+        "modificare": true,
+        "promuovere": true
+      }
+    ]
+  },
+  {
+    "nome": "referente_esg",
+    "etichetta": "Referente ESG",
+    "permessi": [
+      {
+        "collezione": "ente",
+        "leggere": true
+      },
+      {
+        "collezione": "esercizi",
+        "leggere": true
+      },
+      {
+        "collezione": "fasi_esercizio",
+        "leggere": true
+      },
+      {
+        "collezione": "fasi_tipo",
+        "leggere": true
+      },
+      {
+        "collezione": "persone",
+        "leggere": true
+      },
+      {
+        "collezione": "tipi_incarico",
+        "leggere": true
+      },
+      {
+        "collezione": "incarichi",
+        "leggere": true
+      },
+      {
+        "collezione": "profili",
+        "leggere": true
+      },
+      {
+        "collezione": "sdg",
+        "leggere": true
+      },
+      {
+        "collezione": "direzioni",
+        "leggere": true
+      },
+      {
+        "collezione": "funzioni",
+        "leggere": true
+      },
+      {
+        "collezione": "ambiti",
+        "leggere": true
+      },
+      {
+        "collezione": "obiettivi",
+        "leggere": true
+      },
+      {
+        "collezione": "iniziative",
+        "leggere": true,
+        "creare": true,
+        "modificare": true
+      },
+      {
+        "collezione": "_alberi",
+        "leggere": true
+      },
+      {
+        "collezione": "_piano",
+        "leggere": true,
+        "modificare": true
+      }
+    ]
+  }
+]

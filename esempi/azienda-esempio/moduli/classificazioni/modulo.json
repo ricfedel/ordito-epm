@@ -1,0 +1,9 @@
+{
+  "nome": "classificazioni",
+  "versione": "1.0.0",
+  "etichetta": "Classificazioni",
+  "descrizione": "I 17 obiettivi dell'Agenda 2030 (SDG), in italiano e in inglese.",
+  "dipende": {
+    "ente": "^1.1"
+  }
+}

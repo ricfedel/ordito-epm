@@ -1,0 +1,44 @@
+{
+  "cartelle": [
+    {
+      "nome": "classificazioni",
+      "etichetta": "Classificazioni",
+      "icona": "tag",
+      "ordine": 4
+    }
+  ],
+  "collezioni": [
+    {
+      "nome": "sdg",
+      "etichetta": "Obiettivi dell'Agenda 2030",
+      "singolare": "Obiettivo dell'Agenda 2030",
+      "icona": "globe",
+      "cartella": "classificazioni",
+      "campi": [
+        {
+          "nome": "numero",
+          "tipo": "intero",
+          "etichetta": "Numero",
+          "obbligatorio": true,
+          "univoco": true
+        },
+        {
+          "nome": "titolo",
+          "tipo": "stringa",
+          "etichetta": "Titolo",
+          "obbligatorio": true,
+          "traducibile": true
+        }
+      ]
+    }
+  ],
+  "traduzioni": {
+    "en": {
+      "cartelle.classificazioni.etichetta": "Classifications",
+      "collezioni.sdg.etichetta": "2030 Agenda goals",
+      "collezioni.sdg.singolare": "2030 Agenda goal",
+      "collezioni.sdg.campi.numero.etichetta": "Number",
+      "collezioni.sdg.campi.titolo.etichetta": "Title"
+    }
+  }
+}

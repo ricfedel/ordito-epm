@@ -1,0 +1,9 @@
+{
+  "nome": "organizzazione",
+  "versione": "1.0.0",
+  "etichetta": "Organizzazione",
+  "descrizione": "L'organigramma dell'azienda: direzioni e funzioni, per esercizio.",
+  "dipende": {
+    "ente": "^1.1"
+  }
+}

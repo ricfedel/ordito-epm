@@ -1,0 +1,54 @@
+{
+  "cartelle": [
+    {
+      "nome": "strutture",
+      "etichetta": "Strutture",
+      "icona": "building",
+      "ordine": 2
+    }
+  ],
+  "collezioni": [
+    {
+      "nome": "settori",
+      "etichetta": "Settori",
+      "singolare": "Settore",
+      "icona": "building",
+      "cartella": "strutture",
+      "campi": [
+        {
+          "nome": "titolo",
+          "tipo": "stringa",
+          "etichetta": "Denominazione",
+          "obbligatorio": true
+        },
+        {
+          "nome": "esercizio",
+          "tipo": "m2o",
+          "etichetta": "Esercizio",
+          "collezione": "esercizi"
+        }
+      ]
+    },
+    {
+      "nome": "uffici",
+      "etichetta": "Uffici",
+      "singolare": "Ufficio",
+      "icona": "door",
+      "cartella": "strutture",
+      "campi": [
+        {
+          "nome": "titolo",
+          "tipo": "stringa",
+          "etichetta": "Denominazione",
+          "obbligatorio": true
+        },
+        {
+          "nome": "esercizio",
+          "tipo": "m2o",
+          "etichetta": "Esercizio",
+          "collezione": "esercizi"
+        }
+      ]
+    }
+  ]
+}
