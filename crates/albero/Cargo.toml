@@ -1,0 +1,18 @@
+# Gli alberi di EPM (R1b): l'organigramma, il piano e ogni altra gerarchia per esercizio. L'albero porta la gerarchia,
+# gli elementi del motore dei dati il contenuto.
+[package]
+name = "ordito-albero"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ordito-base.workspace = true
+ordito-dati.workspace = true
+axum.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+utoipa.workspace = true
+utoipa-axum.workspace = true
+uuid.workspace = true

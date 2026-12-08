@@ -150,6 +150,146 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/alberi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gli alberi, di un esercizio o di un tipo. */
+        get: operations["alberiElenco"];
+        put?: never;
+        /** Un albero nuovo, vuoto, per un tipo e un esercizio. */
+        post: operations["alberiCrea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/alberi/nodi/{nodo}/chiudi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chiude un nodo e il suo sottoalbero: restano, con i loro elementi, ma non si spostano e sotto non si aggiunge niente. */
+        post: operations["alberiNodoChiudi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/alberi/nodi/{nodo}/sposta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sposta un nodo, col suo sottoalbero, sotto un altro padre o fra i suoi fratelli; le posizioni si ricalcolano. */
+        post: operations["alberiNodoSposta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/alberi/tipi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** I tipi d'albero. */
+        get: operations["alberiTipi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/alberi/tipi/{nome}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Scrive un tipo d'albero (gli amministratori). La scala si controlla sul modello di adesso. */
+        put: operations["alberiTipoScrivi"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/alberi/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Un albero intero, con i titoli degli elementi, in una query. */
+        get: operations["alberiLeggi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/alberi/{id}/nodi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Un nodo nuovo, per un elemento che c'è già. */
+        post: operations["alberiNodoCrea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/alberi/{id}/riporta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Riporta l'albero in un esercizio nuovo: i nodi aperti, con gli stessi codici interni, ciascuno con un elemento nuovo
+         *     che ha i campi che il tipo riporta. Le copie non sono legate all'anno prima.
+         */
+        post: operations["alberiRiporta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/aspetto": {
         parameters: {
             query?: never;
@@ -1624,6 +1764,24 @@ export interface components {
              */
             valore?: number | null;
         };
+        /** @description Un albero di un esercizio. */
+        AlberoDiEsercizio: {
+            /** Format: uuid */
+            esercizio: string;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: int64
+             * @description I nodi, aperti e chiusi.
+             */
+            nodi: number;
+            tipo: string;
+        };
+        /** @description Un albero intero, nell'ordine delle posizioni. */
+        AlberoLetto: {
+            albero: components["schemas"]["AlberoDiEsercizio"];
+            nodi: components["schemas"]["NodoAlbero"][];
+        };
         /**
          * @description Quali elementi vale il permesso: con un responsabile (`gruppo`, `propri`) o di un progetto (`progetto`).
          * @enum {string}
@@ -2548,6 +2706,27 @@ export interface components {
             richiede: string[];
             versione: string;
         };
+        /** @description Un nodo come si legge: la gerarchia e il titolo del suo elemento. */
+        NodoAlbero: {
+            chiusoIl?: string | null;
+            /** @description Il codice interno, che non cambia. */
+            codice: string;
+            collezione: string;
+            /** Format: uuid */
+            elemento: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            ordine: number;
+            /** Format: uuid */
+            padre?: string | null;
+            /** @description Il codice completo (`001.002`), che segue gli spostamenti. */
+            posizione: string;
+            /** Format: int32 */
+            profondita: number;
+            /** @description Senza, se chi legge non vede la collezione. */
+            titolo?: string | null;
+        };
         NuovaVariazione: {
             /** @description Il riferimento all'atto che la adotta (una delibera). */
             atto?: string | null;
@@ -2569,6 +2748,11 @@ export interface components {
             raggruppa?: string | null;
             stato?: string | null;
             totale?: string | null;
+        };
+        NuovoAlbero: {
+            /** Format: uuid */
+            esercizio: string;
+            tipo: string;
         };
         NuovoElemento: {
             dati: {
@@ -2592,6 +2776,22 @@ export interface components {
             permessi?: components["schemas"]["Permesso"][] | null;
             /** Format: date-time */
             scadeIl: string;
+        };
+        NuovoNodo: {
+            /** @description Il codice interno; senza, lo dà il server. */
+            codice?: string | null;
+            /** Format: uuid */
+            elemento: string;
+            /**
+             * Format: int32
+             * @description Il posto fra i fratelli, da 1; senza, in fondo.
+             */
+            ordine?: number | null;
+            /**
+             * Format: uuid
+             * @description Senza, una radice.
+             */
+            padre?: string | null;
         };
         NuovoNome: {
             nuovo: string;
@@ -2895,6 +3095,13 @@ export interface components {
             statoDopo?: string | null;
             statoPrima?: string | null;
         };
+        RiportoAlbero: {
+            /**
+             * Format: uuid
+             * @description L'esercizio nuovo.
+             */
+            esercizio: string;
+        };
         Riquadro: {
             apri?: components["schemas"]["CollegamentoRiquadro"] | null;
             /** @description `elenco` e `tabella`: i campi da mostrare. */
@@ -3011,6 +3218,18 @@ export interface components {
             etichetta: string;
             nome: string;
         };
+        SpostaNodo: {
+            /**
+             * Format: int32
+             * @description Il posto fra i fratelli nuovi, da 1; senza, in fondo.
+             */
+            ordine?: number | null;
+            /**
+             * Format: uuid
+             * @description Il padre nuovo; senza, il nodo diventa una radice.
+             */
+            padre?: string | null;
+        };
         /** @description Una stampa della collezione. */
         StampaDellaCollezione: {
             /** @description Il testo nel menù «Stampa». */
@@ -3059,8 +3278,27 @@ export interface components {
             /** @description I campi che stanno sotto il titolo, separati da un punto. */
             sottotitolo?: string[];
         };
+        /** @description Un tipo d'albero e la sua scala. */
+        TipoAlbero: {
+            etichetta: string;
+            nome: string;
+            scala: components["schemas"]["TipoDiNodo"][];
+        };
         /** @enum {string} */
         TipoCampo: "stringa" | "testo" | "ricco" | "intero" | "decimale" | "valuta" | "booleano" | "data" | "dataOra" | "url" | "email" | "telefono" | "indirizzo" | "colore" | "slug" | "scelta" | "sceltaIntera" | "sceltaMultipla" | "gruppo" | "avviso" | "ripetitore" | "immagine" | "file" | "files" | "m2o" | "o2m" | "m2m" | "m2a" | "utente" | "utenti";
+        /** @description Una collezione sulla scala di un tipo d'albero. */
+        TipoDiNodo: {
+            collezione: string;
+            /**
+             * Format: int32
+             * @description 1 è il gradino più alto; più gradini possono essere uguali.
+             */
+            gradino: number;
+            /** @description I campi che il riporto copia nell'elemento dell'esercizio nuovo. */
+            riporta?: string[];
+            /** @description Il campo che dà il titolo del nodo. */
+            titolo?: string;
+        };
         /** @description Un tipo d'intermediario coi suoi parametri. */
         TipoIntermediario: {
             etichetta: string;
@@ -3498,6 +3736,404 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Associazione"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    alberiElenco: {
+        parameters: {
+            query?: {
+                esercizio?: string;
+                tipo?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlberoDiEsercizio"][];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    alberiCrea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NuovoAlbero"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlberoDiEsercizio"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    alberiNodoChiudi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nodo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodoAlbero"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    alberiNodoSposta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nodo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SpostaNodo"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodoAlbero"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    alberiTipi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipoAlbero"][];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    alberiTipoScrivi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nome: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TipoAlbero"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TipoAlbero"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    alberiLeggi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlberoLetto"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    alberiNodoCrea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NuovoNodo"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NodoAlbero"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    alberiRiporta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RiportoAlbero"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AlberoDiEsercizio"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
                 };
             };
             422: {

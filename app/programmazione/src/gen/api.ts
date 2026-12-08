@@ -5,6 +5,8 @@ import type { RequestOptions } from 'nucleo';
 import type { components, operations } from './schema';
 
 export type Aggregato = components['schemas']['Aggregato'];
+export type AlberoDiEsercizio = components['schemas']['AlberoDiEsercizio'];
+export type AlberoLetto = components['schemas']['AlberoLetto'];
 export type Ambito = components['schemas']['Ambito'];
 export type Apertura = components['schemas']['Apertura'];
 export type Aspetto = components['schemas']['Aspetto'];
@@ -77,11 +79,14 @@ export type ModificaUtente = components['schemas']['ModificaUtente'];
 export type ModificaVersione = components['schemas']['ModificaVersione'];
 export type ModoAccesso = components['schemas']['ModoAccesso'];
 export type ModuloInstallato = components['schemas']['ModuloInstallato'];
+export type NodoAlbero = components['schemas']['NodoAlbero'];
 export type NuovaVariazione = components['schemas']['NuovaVariazione'];
 export type NuovaVersione = components['schemas']['NuovaVersione'];
 export type NuovaVista = components['schemas']['NuovaVista'];
+export type NuovoAlbero = components['schemas']['NuovoAlbero'];
 export type NuovoElemento = components['schemas']['NuovoElemento'];
 export type NuovoMioToken = components['schemas']['NuovoMioToken'];
+export type NuovoNodo = components['schemas']['NuovoNodo'];
 export type NuovoNome = components['schemas']['NuovoNome'];
 export type NuovoOrdine = components['schemas']['NuovoOrdine'];
 export type NuovoToken = components['schemas']['NuovoToken'];
@@ -111,6 +116,7 @@ export type RichiestaDiTransizione = components['schemas']['RichiestaDiTransizio
 export type RichiestaImportazione = components['schemas']['RichiestaImportazione'];
 export type RigaDelDocumento = components['schemas']['RigaDelDocumento'];
 export type RigaDiRevisione = components['schemas']['RigaDiRevisione'];
+export type RiportoAlbero = components['schemas']['RiportoAlbero'];
 export type Riquadro = components['schemas']['Riquadro'];
 export type RisultatiDellaCollezione = components['schemas']['RisultatiDellaCollezione'];
 export type Ruolo = components['schemas']['Ruolo'];
@@ -119,12 +125,15 @@ export type Scelta = components['schemas']['Scelta'];
 export type Scheda = components['schemas']['Scheda'];
 export type Societa = components['schemas']['Societa'];
 export type Sorgente = components['schemas']['Sorgente'];
+export type SpostaNodo = components['schemas']['SpostaNodo'];
 export type StampaDellaCollezione = components['schemas']['StampaDellaCollezione'];
 export type StatoCambiato = components['schemas']['StatoCambiato'];
 export type StatoDelFlusso = components['schemas']['StatoDelFlusso'];
 export type Suggerimenti = components['schemas']['Suggerimenti'];
 export type TestataScheda = components['schemas']['TestataScheda'];
+export type TipoAlbero = components['schemas']['TipoAlbero'];
 export type TipoCampo = components['schemas']['TipoCampo'];
+export type TipoDiNodo = components['schemas']['TipoDiNodo'];
 export type TipoIntermediario = components['schemas']['TipoIntermediario'];
 export type TipoRiquadro = components['schemas']['TipoRiquadro'];
 export type Titolo = components['schemas']['Titolo'];
@@ -175,6 +184,37 @@ un'altra, che sostituisce la prima (chi ha chiuso la pagina a metà ricomincia);
 sostituisce con la sola password. — POST /api/accesso/secondo-fattore/associazione */
   associa: (params: { body: NonNullable<operations['associa']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
     request<operations['associa']['responses'][200]['content']['application/json']>({ method: 'POST', path: '/api/accesso/secondo-fattore/associazione', body: params.body }, options),
+};
+
+export const alberiApi = {
+  /** Gli alberi, di un esercizio o di un tipo. — GET /api/alberi */
+  alberiElenco: (params: NonNullable<operations['alberiElenco']['parameters']['query']> = {}, options?: RequestOptions) =>
+    request<operations['alberiElenco']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/alberi', query: { 'esercizio': params['esercizio'], 'tipo': params['tipo'] } }, options),
+  /** Un albero nuovo, vuoto, per un tipo e un esercizio. — POST /api/alberi */
+  alberiCrea: (params: { body: NonNullable<operations['alberiCrea']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['alberiCrea']['responses'][200]['content']['application/json']>({ method: 'POST', path: '/api/alberi', body: params.body }, options),
+  /** Chiude un nodo e il suo sottoalbero: restano, con i loro elementi, ma non si spostano e sotto non si aggiunge niente. — POST /api/alberi/nodi/{nodo}/chiudi */
+  alberiNodoChiudi: (params: operations['alberiNodoChiudi']['parameters']['path'], options?: RequestOptions) =>
+    request<operations['alberiNodoChiudi']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/alberi/nodi/{nodo}/chiudi', params) }, options),
+  /** Sposta un nodo, col suo sottoalbero, sotto un altro padre o fra i suoi fratelli; le posizioni si ricalcolano. — POST /api/alberi/nodi/{nodo}/sposta */
+  alberiNodoSposta: (params: operations['alberiNodoSposta']['parameters']['path'] & { body: NonNullable<operations['alberiNodoSposta']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['alberiNodoSposta']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/alberi/nodi/{nodo}/sposta', params), body: params.body }, options),
+  /** I tipi d'albero. — GET /api/alberi/tipi */
+  alberiTipi: (params: Record<string, never> = {}, options?: RequestOptions) =>
+    request<operations['alberiTipi']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/alberi/tipi' }, options),
+  /** Scrive un tipo d'albero (gli amministratori). La scala si controlla sul modello di adesso. — PUT /api/alberi/tipi/{nome} */
+  alberiTipoScrivi: (params: operations['alberiTipoScrivi']['parameters']['path'] & { body: NonNullable<operations['alberiTipoScrivi']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['alberiTipoScrivi']['responses'][200]['content']['application/json']>({ method: 'PUT', path: fillPath('/api/alberi/tipi/{nome}', params), body: params.body }, options),
+  /** Un albero intero, con i titoli degli elementi, in una query. — GET /api/alberi/{id} */
+  alberiLeggi: (params: operations['alberiLeggi']['parameters']['path'], options?: RequestOptions) =>
+    request<operations['alberiLeggi']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/alberi/{id}', params) }, options),
+  /** Un nodo nuovo, per un elemento che c'è già. — POST /api/alberi/{id}/nodi */
+  alberiNodoCrea: (params: operations['alberiNodoCrea']['parameters']['path'] & { body: NonNullable<operations['alberiNodoCrea']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['alberiNodoCrea']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/alberi/{id}/nodi', params), body: params.body }, options),
+  /** Riporta l'albero in un esercizio nuovo: i nodi aperti, con gli stessi codici interni, ciascuno con un elemento nuovo
+che ha i campi che il tipo riporta. Le copie non sono legate all'anno prima. — POST /api/alberi/{id}/riporta */
+  alberiRiporta: (params: operations['alberiRiporta']['parameters']['path'] & { body: NonNullable<operations['alberiRiporta']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['alberiRiporta']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/alberi/{id}/riporta', params), body: params.body }, options),
 };
 
 export const sistemaApi = {

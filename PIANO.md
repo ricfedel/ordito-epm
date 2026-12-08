@@ -119,6 +119,19 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
   elenca si scrive, si modifica e si elimina solo mentre una di quelle fasi è aperta, se no 409 col perché; un
   esercizio chiuso non si scrive. Vuole R-128 di Ordito (il 409 e le regole sull'eliminazione).
 
+- **R1b fatta** (8 dicembre 2026). Crate `albero` (§4): le tabelle `albero_tipo`, `albero` (uno per tipo ed esercizio)
+  e `albero_nodo` (padre, codice interno, posizione `001.002`, percorso, profondità, ordine, chiusura), nello schema
+  del motore; l'API `/api/alberi` per tipi, alberi, nodi, spostamenti, chiusura e riporto, ogni operazione in un
+  `Lavoro` con la storia dei nodi. La scala sta nel tipo d'albero (collezione, gradino, campo del titolo, campi
+  riportati); un figlio non sta sotto un gradino più basso. Il nodo prende un elemento già creato con l'API del motore,
+  della scala, del suo esercizio e in nessun altro nodo. Il codice interno si sceglie o lo dà il server e non cambia;
+  la posizione si ricalcola a ogni spostamento. Un nodo si chiude col suo sottoalbero; l'elemento di un nodo non si
+  elimina e non cambia esercizio (409, `RegoleAlbero`, in fila col calendario). Il riporto clona i nodi aperti con gli
+  stessi codici, elementi nuovi coi campi riportati, sotto i permessi e le regole delle collezioni. I tipi si scrivono
+  per ora dall'API (amministratori); dal pacchetto (`alberi.json`) in R4.
+  Misura su 3.000 nodi (100 settori con 29 uffici, in release): un nodo nuovo 5,3 ms, l'albero intero coi titoli
+  17,4 ms, il riporto 4,1 s; in debug 9,3 ms, 110 ms e 12,2 s.
+
 ## 8. Le prove che non si saltano
 
 1. Ogni scrittura del prodotto passa da un `Lavoro` e lascia la sua revisione.

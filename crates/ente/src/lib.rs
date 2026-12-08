@@ -8,7 +8,7 @@
 //! ogni eliminazione di un elemento:
 //!
 //! - un elemento appartiene a un esercizio col campo `esercizio` (un riferimento agli esercizi); senza, il calendario
-//!   non lo guarda (R1b aggiunge l'esercizio dell'albero);
+//!   non lo guarda (un elemento in un albero è dell'esercizio dell'albero: lo controlla `ordito-albero`);
 //! - in un esercizio chiuso non si scrive niente che gli appartenga;
 //! - una fase apre le collezioni che elenca: una collezione che qualche fase dell'esercizio elenca si scrive solo
 //!   mentre una di quelle fasi è aperta, cioè oggi sta fra il suo inizio e la sua fine e non è stata chiusa prima;

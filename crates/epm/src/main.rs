@@ -1,8 +1,8 @@
 //! Ordito EPM: piano, indicatori e rendicontazione per enti pubblici e aziende (vedi `PIANO.md`). Sta sopra
 //! `ordito-base` (accesso, utenti, ruoli, file, token, webhook) e il motore dei dati (`ordito-dati`), nello schema
 //! `epm` del suo database. Ha il modulo dell'ente (ente, esercizi, calendario a fasi, `ordito-ente`), che allinea a
-//! ogni avvio, e le sue regole: una fase chiusa ferma le scritture delle collezioni che apre. L'albero e il piano
-//! arrivano con R1b e R2.
+//! ogni avvio, e le sue regole: una fase chiusa ferma le scritture delle collezioni che apre. Gli alberi per esercizio
+//! (organigramma, piano) stanno in `ordito-albero`, con le loro tabelle e la loro API; il piano arriva con R2.
 //!
 //! - `ordito-epm` avvia il server: l'API su `/api`, l'interfaccia di programmazione su tutto il resto;
 //! - `ordito-epm contratto` stampa il contratto OpenAPI;
@@ -14,10 +14,19 @@
 //! Al primo avvio su un database vuoto il server prende modello, ruoli, contenuti e amministratore da
 //! `ORDITO_MODELLO`, `ORDITO_RUOLI`, `ORDITO_CONTENUTI` e `ORDITO_ADMIN_PASSWORD`, come gli altri prodotti di Ordito.
 
-use ordito_base::avvio;
+use std::sync::Arc;
+
+use ordito_base::contesto::Futuro;
+use ordito_base::{Chi, Esito, avvio};
 use ordito_dati::Stato;
+use ordito_dati::flussi::Transizione;
+use ordito_dati::modello::{Collezione, Modello};
 use ordito_dati::progetto::{PrimoAvvio, leggi_modello};
+use ordito_dati::regole::Regole;
+use serde_json::{Map, Value};
+use sqlx::PgConnection;
 use sqlx::migrate::Migrator;
+use uuid::Uuid;
 use utoipa::OpenApi;
 use utoipa_axum::router::OpenApiRouter;
 
@@ -35,7 +44,7 @@ struct Contratto;
 struct Interfaccia;
 
 fn rotte() -> OpenApiRouter<Stato> {
-    OpenApiRouter::with_openapi(Contratto::openapi()).merge(ordito_base::rotte()).merge(ordito_dati::rotte())
+    OpenApiRouter::with_openapi(Contratto::openapi()).merge(ordito_base::rotte()).merge(ordito_dati::rotte()).merge(ordito_albero::rotte())
 }
 
 /// Il router completo: l'API e l'interfaccia.
@@ -44,17 +53,58 @@ pub fn app(stato: Stato) -> axum::Router {
     api.with_state(stato).fallback(ordito_base::interfaccia::servi::<Interfaccia>)
 }
 
-/// Lo stato con le regole di EPM: il calendario a fasi (`ordito-ente`).
+/// Lo stato con le regole di EPM: il calendario a fasi (`ordito-ente`) e gli alberi (`ordito-albero`).
 pub fn con_le_regole(stato: Stato) -> Stato {
-    stato.con_regole(std::sync::Arc::new(ordito_ente::Calendario::default()))
+    stato.con_regole(Arc::new(Insieme(vec![Arc::new(ordito_ente::Calendario::default()), Arc::new(ordito_albero::RegoleAlbero)])))
 }
 
-/// Lo schema Postgres di EPM: per ora le tabelle del motore dei dati.
+/// Più regole in fila: la prima che rifiuta ferma la scrittura. Lo stato ne tiene una sola; se servirà anche al CMS o
+/// al CRM andrà in Ordito.
+struct Insieme(Vec<Arc<dyn Regole>>);
+
+impl Regole for Insieme {
+    fn controlla<'a>(
+        &'a self,
+        db: &'a mut PgConnection,
+        modello: &'a Modello,
+        c: &'a Collezione,
+        chi: &'a Chi,
+        transizione: Option<&'a Transizione>,
+        id: Option<Uuid>,
+        dati: &'a Map<String, Value>,
+    ) -> Futuro<'a, Esito<()>> {
+        Box::pin(async move {
+            for r in &self.0 {
+                r.controlla(&mut *db, modello, c, chi, transizione, id, dati).await?;
+            }
+            Ok(())
+        })
+    }
+
+    fn controlla_eliminazione<'a>(
+        &'a self,
+        db: &'a mut PgConnection,
+        modello: &'a Modello,
+        c: &'a Collezione,
+        chi: &'a Chi,
+        id: Uuid,
+        dati: &'a Map<String, Value>,
+    ) -> Futuro<'a, Esito<()>> {
+        Box::pin(async move {
+            for r in &self.0 {
+                r.controlla_eliminazione(&mut *db, modello, c, chi, id, dati).await?;
+            }
+            Ok(())
+        })
+    }
+}
+
+/// Lo schema Postgres di EPM.
 pub const SCHEMA: &str = "epm";
 
-/// Le migrazioni di EPM dopo quelle della base.
+/// Le migrazioni di EPM dopo quelle della base: il motore dei dati, poi gli alberi (che citano i suoi elementi).
 pub fn migrazioni() -> Vec<Migrator> {
-    vec![ordito_dati::migrazioni(SCHEMA)]
+    vec![ordito_dati::migrazioni(SCHEMA), ordito_albero::migrazioni(SCHEMA)]
 }
 
 /// Il contratto OpenAPI, come lo stampa `ordito-epm contratto`.

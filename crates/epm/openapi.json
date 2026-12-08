@@ -278,6 +278,540 @@
         }
       }
     },
+    "/api/alberi": {
+      "get": {
+        "tags": [
+          "alberi"
+        ],
+        "summary": "Gli alberi, di un esercizio o di un tipo.",
+        "operationId": "alberiElenco",
+        "parameters": [
+          {
+            "name": "esercizio",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "tipo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AlberoDiEsercizio"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "alberi"
+        ],
+        "summary": "Un albero nuovo, vuoto, per un tipo e un esercizio.",
+        "operationId": "alberiCrea",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuovoAlbero"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlberoDiEsercizio"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alberi/nodi/{nodo}/chiudi": {
+      "post": {
+        "tags": [
+          "alberi"
+        ],
+        "summary": "Chiude un nodo e il suo sottoalbero: restano, con i loro elementi, ma non si spostano e sotto non si aggiunge niente.",
+        "operationId": "alberiNodoChiudi",
+        "parameters": [
+          {
+            "name": "nodo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodoAlbero"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alberi/nodi/{nodo}/sposta": {
+      "post": {
+        "tags": [
+          "alberi"
+        ],
+        "summary": "Sposta un nodo, col suo sottoalbero, sotto un altro padre o fra i suoi fratelli; le posizioni si ricalcolano.",
+        "operationId": "alberiNodoSposta",
+        "parameters": [
+          {
+            "name": "nodo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SpostaNodo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodoAlbero"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alberi/tipi": {
+      "get": {
+        "tags": [
+          "alberi"
+        ],
+        "summary": "I tipi d'albero.",
+        "operationId": "alberiTipi",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/TipoAlbero"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alberi/tipi/{nome}": {
+      "put": {
+        "tags": [
+          "alberi"
+        ],
+        "summary": "Scrive un tipo d'albero (gli amministratori). La scala si controlla sul modello di adesso.",
+        "operationId": "alberiTipoScrivi",
+        "parameters": [
+          {
+            "name": "nome",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TipoAlbero"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TipoAlbero"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alberi/{id}": {
+      "get": {
+        "tags": [
+          "alberi"
+        ],
+        "summary": "Un albero intero, con i titoli degli elementi, in una query.",
+        "operationId": "alberiLeggi",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlberoLetto"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alberi/{id}/nodi": {
+      "post": {
+        "tags": [
+          "alberi"
+        ],
+        "summary": "Un nodo nuovo, per un elemento che c'è già.",
+        "operationId": "alberiNodoCrea",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuovoNodo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NodoAlbero"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/alberi/{id}/riporta": {
+      "post": {
+        "tags": [
+          "alberi"
+        ],
+        "summary": "Riporta l'albero in un esercizio nuovo: i nodi aperti, con gli stessi codici interni, ciascuno con un elemento nuovo\nche ha i campi che il tipo riporta. Le copie non sono legate all'anno prima.",
+        "operationId": "alberiRiporta",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RiportoAlbero"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AlberoDiEsercizio"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/aspetto": {
       "get": {
         "tags": [
@@ -5136,6 +5670,53 @@
           }
         }
       },
+      "AlberoDiEsercizio": {
+        "type": "object",
+        "description": "Un albero di un esercizio.",
+        "required": [
+          "id",
+          "tipo",
+          "esercizio",
+          "nodi"
+        ],
+        "properties": {
+          "esercizio": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nodi": {
+            "type": "integer",
+            "format": "int64",
+            "description": "I nodi, aperti e chiusi."
+          },
+          "tipo": {
+            "type": "string"
+          }
+        }
+      },
+      "AlberoLetto": {
+        "type": "object",
+        "description": "Un albero intero, nell'ordine delle posizioni.",
+        "required": [
+          "albero",
+          "nodi"
+        ],
+        "properties": {
+          "albero": {
+            "$ref": "#/components/schemas/AlberoDiEsercizio"
+          },
+          "nodi": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NodoAlbero"
+            }
+          }
+        }
+      },
       "Ambito": {
         "type": "string",
         "description": "Quali elementi vale il permesso: con un responsabile (`gruppo`, `propri`) o di un progetto (`progetto`).",
@@ -7875,6 +8456,68 @@
           }
         }
       },
+      "NodoAlbero": {
+        "type": "object",
+        "description": "Un nodo come si legge: la gerarchia e il titolo del suo elemento.",
+        "required": [
+          "id",
+          "elemento",
+          "collezione",
+          "codice",
+          "posizione",
+          "profondita",
+          "ordine"
+        ],
+        "properties": {
+          "chiusoIl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "codice": {
+            "type": "string",
+            "description": "Il codice interno, che non cambia."
+          },
+          "collezione": {
+            "type": "string"
+          },
+          "elemento": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ordine": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "padre": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "posizione": {
+            "type": "string",
+            "description": "Il codice completo (`001.002`), che segue gli spostamenti."
+          },
+          "profondita": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "titolo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Senza, se chi legge non vede la collezione."
+          }
+        }
+      },
       "NuovaVariazione": {
         "type": "object",
         "required": [
@@ -7979,6 +8622,22 @@
         },
         "additionalProperties": false
       },
+      "NuovoAlbero": {
+        "type": "object",
+        "required": [
+          "tipo",
+          "esercizio"
+        ],
+        "properties": {
+          "esercizio": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tipo": {
+            "type": "string"
+          }
+        }
+      },
       "NuovoElemento": {
         "type": "object",
         "required": [
@@ -8054,6 +8713,41 @@
           }
         },
         "additionalProperties": false
+      },
+      "NuovoNodo": {
+        "type": "object",
+        "required": [
+          "elemento"
+        ],
+        "properties": {
+          "codice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Il codice interno; senza, lo dà il server."
+          },
+          "elemento": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "ordine": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Il posto fra i fratelli, da 1; senza, in fondo."
+          },
+          "padre": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Senza, una radice."
+          }
+        }
       },
       "NuovoNome": {
         "type": "object",
@@ -9013,6 +9707,19 @@
           }
         }
       },
+      "RiportoAlbero": {
+        "type": "object",
+        "required": [
+          "esercizio"
+        ],
+        "properties": {
+          "esercizio": {
+            "type": "string",
+            "format": "uuid",
+            "description": "L'esercizio nuovo."
+          }
+        }
+      },
       "Riquadro": {
         "type": "object",
         "required": [
@@ -9437,6 +10144,27 @@
           }
         }
       },
+      "SpostaNodo": {
+        "type": "object",
+        "properties": {
+          "ordine": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Il posto fra i fratelli nuovi, da 1; senza, in fondo."
+          },
+          "padre": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Il padre nuovo; senza, il nodo diventa una radice."
+          }
+        }
+      },
       "StampaDellaCollezione": {
         "type": "object",
         "description": "Una stampa della collezione.",
@@ -9568,6 +10296,29 @@
         },
         "additionalProperties": false
       },
+      "TipoAlbero": {
+        "type": "object",
+        "description": "Un tipo d'albero e la sua scala.",
+        "required": [
+          "nome",
+          "etichetta",
+          "scala"
+        ],
+        "properties": {
+          "etichetta": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "scala": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TipoDiNodo"
+            }
+          }
+        }
+      },
       "TipoCampo": {
         "type": "string",
         "enum": [
@@ -9602,6 +10353,36 @@
           "utente",
           "utenti"
         ]
+      },
+      "TipoDiNodo": {
+        "type": "object",
+        "description": "Una collezione sulla scala di un tipo d'albero.",
+        "required": [
+          "collezione",
+          "gradino"
+        ],
+        "properties": {
+          "collezione": {
+            "type": "string"
+          },
+          "gradino": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1 è il gradino più alto; più gradini possono essere uguali.",
+            "minimum": 0
+          },
+          "riporta": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "I campi che il riporto copia nell'elemento dell'esercizio nuovo."
+          },
+          "titolo": {
+            "type": "string",
+            "description": "Il campo che dà il titolo del nodo."
+          }
+        }
       },
       "TipoIntermediario": {
         "type": "object",

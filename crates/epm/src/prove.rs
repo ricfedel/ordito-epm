@@ -125,3 +125,218 @@ async fn il_calendario_a_fasi(db: PgPool) {
     assert_eq!(fai("POST", format!("/elementi/{es28}/transizioni/riapri"), Some(json!({}))).await.0, StatusCode::OK);
     b.crea(&admin, "appunti", json!({ "dati": { "titolo": "Adesso sì", "esercizio": es28 } })).await;
 }
+
+/// Le strutture di prova per gli alberi: settori e uffici di un esercizio, e un organigramma con i settori sul gradino 1
+/// e gli uffici sul 2.
+fn strutture() -> Value {
+    let collezione = |nome: &str, etichetta: &str, singolare: &str| json!({ "nome": nome, "etichetta": etichetta, "singolare": singolare, "icona": "lan", "campi": [
+        { "nome": "nome", "tipo": "stringa", "etichetta": "Nome" },
+        { "nome": "responsabile", "tipo": "stringa", "etichetta": "Responsabile" },
+        { "nome": "esercizio", "tipo": "m2o", "etichetta": "Esercizio", "collezione": "esercizi" } ] });
+    json!({ "nome": "strutture", "versione": "1.0.0", "etichetta": "Strutture", "dipende": { "ente": "^1.0" },
+        "modello": { "collezioni": [collezione("settori", "Settori", "Settore"), collezione("uffici", "Uffici", "Ufficio")] } })
+}
+
+fn organigramma() -> Value {
+    json!({ "nome": "organigramma", "etichetta": "Organigramma", "scala": [
+        { "collezione": "settori", "gradino": 1, "titolo": "nome", "riporta": ["nome", "responsabile"] },
+        { "collezione": "uffici", "gradino": 2, "titolo": "nome", "riporta": ["nome"] } ] })
+}
+
+/// Un banco con l'ente, le strutture, l'organigramma e le regole di EPM; l'amministratore.
+async fn banco_con_le_strutture(db: PgPool) -> (Banco, String) {
+    let mut b = Banco::nuovo(db, &VUOTO).await;
+    let admin = b.entra("admin").await;
+    let ente = serde_json::to_value(ordito_ente::pacchetto().unwrap()).unwrap();
+    for (nome, p) in [("ente", ente), ("strutture", strutture())] {
+        let (stato, e) = b.chiama("PUT", &format!("/moduli/{nome}"), Some(&admin), Some(p)).await;
+        assert_eq!(stato, StatusCode::OK, "{nome}: {e}");
+    }
+    let (stato, e) = b.chiama("PUT", "/alberi/tipi/organigramma", Some(&admin), Some(organigramma())).await;
+    assert_eq!(stato, StatusCode::OK, "{e}");
+    b.app = crate::app(crate::con_le_regole(b.stato.clone()));
+    (b, admin)
+}
+
+/// R1b: l'albero per esercizio. La scala dei tipi, i due codici (quello interno non cambia, la posizione segue gli
+/// spostamenti), un elemento in un nodo solo e del suo esercizio, la chiusura del sottoalbero, l'elemento di un nodo
+/// che non si elimina e non cambia esercizio, il riporto all'esercizio nuovo dei soli nodi aperti, la storia.
+#[sqlx::test(migrations = false)]
+async fn l_albero_per_esercizio(db: PgPool) {
+    let (b, admin) = banco_con_le_strutture(db.clone()).await;
+    let fai = |metodo: &'static str, percorso: String, corpo: Option<Value>| {
+        let (b, admin) = (&b, &admin);
+        async move { b.chiama(metodo, &percorso, Some(admin), corpo).await }
+    };
+
+    // Una scala che nomina una collezione che non c'è, o un titolo che non è di testo, non si scrive: 400 col campo.
+    let mut sbagliato = organigramma();
+    sbagliato["scala"][1]["collezione"] = json!("reparti");
+    assert_eq!(fai("PUT", "/alberi/tipi/organigramma".into(), Some(sbagliato)).await.0, StatusCode::BAD_REQUEST);
+    let mut sbagliato = organigramma();
+    sbagliato["scala"][0]["titolo"] = json!("esercizio");
+    assert_eq!(fai("PUT", "/alberi/tipi/organigramma".into(), Some(sbagliato)).await.0, StatusCode::BAD_REQUEST);
+    let (_, tipi) = fai("GET", "/alberi/tipi".into(), None).await;
+    assert_eq!(tipi[0]["scala"][1]["collezione"], json!("uffici"), "{tipi}");
+
+    let es27 = b.crea(&admin, "esercizi", json!({ "dati": { "anno": 2027 } })).await;
+    let es28 = b.crea(&admin, "esercizi", json!({ "dati": { "anno": 2028 } })).await;
+    let (stato, albero) = fai("POST", "/alberi".into(), Some(json!({ "tipo": "organigramma", "esercizio": es27 }))).await;
+    assert_eq!(stato, StatusCode::OK, "{albero}");
+    let albero = albero["id"].as_str().unwrap().to_owned();
+    assert_eq!(fai("POST", "/alberi".into(), Some(json!({ "tipo": "organigramma", "esercizio": es27 }))).await.0, StatusCode::UNPROCESSABLE_ENTITY, "uno per esercizio");
+
+    let elemento = |c: &'static str, nome: &'static str, es: &str| {
+        let es = es.to_owned();
+        let (b, admin) = (&b, &admin);
+        async move { b.crea(admin, c, json!({ "dati": { "nome": nome, "responsabile": format!("Resp. {nome}"), "esercizio": es } })).await }
+    };
+    let nodo = |elemento: &str, padre: Option<&str>, codice: Option<&str>, ordine: Option<i32>| {
+        fai("POST", format!("/alberi/{albero}/nodi"), Some(json!({ "elemento": elemento, "padre": padre, "codice": codice, "ordine": ordine })))
+    };
+    let a = elemento("settori", "Affari generali", &es27).await;
+    let s = elemento("settori", "Servizi sociali", &es27).await;
+    let a1 = elemento("uffici", "Protocollo", &es27).await;
+    let a2 = elemento("uffici", "Segreteria", &es27).await;
+    let c = elemento("settori", "Contratti", &es27).await;
+
+    // I codici: quello scelto, o quello che dà il server; la posizione dall'ordine.
+    let (stato, na) = nodo(&a, None, Some("AG"), None).await;
+    assert_eq!((stato, na["codice"].as_str(), na["posizione"].as_str(), na["titolo"].as_str()), (StatusCode::OK, Some("AG"), Some("001"), Some("Affari generali")), "{na}");
+    let na = na["id"].as_str().unwrap().to_owned();
+    let (_, ns) = nodo(&s, None, None, None).await;
+    assert_eq!((ns["codice"].as_str(), ns["posizione"].as_str()), (Some("0001"), Some("002")), "{ns}");
+    let ns = ns["id"].as_str().unwrap().to_owned();
+    let (_, na1) = nodo(&a1, Some(&na), None, None).await;
+    let na1 = na1["id"].as_str().unwrap().to_owned();
+    let (_, na2) = nodo(&a2, Some(&na), Some("SEG"), Some(1)).await;
+    assert_eq!(na2["posizione"].as_str(), Some("001.001"), "{na2}");
+    let na2 = na2["id"].as_str().unwrap().to_owned();
+    // Lo stesso gradino sotto si può; uno più alto sotto uno più basso no.
+    let (stato, nc) = nodo(&c, Some(&na), None, None).await;
+    assert_eq!((stato, nc["posizione"].as_str()), (StatusCode::OK, Some("001.003")), "{nc}");
+    let nc = nc["id"].as_str().unwrap().to_owned();
+    let altro = elemento("settori", "Polizia locale", &es27).await;
+    let (stato, e) = nodo(&altro, Some(&na1), None, None).await;
+    assert_eq!(stato, StatusCode::UNPROCESSABLE_ENTITY, "{e}");
+    assert!(e["detail"].as_str().unwrap().contains("non sta sotto «Uffici»"), "{e}");
+
+    // Niente elemento in due nodi, di un altro esercizio o fuori dalla scala (422); niente codice doppio (400).
+    assert_eq!(nodo(&a1, Some(&ns), None, None).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    let del28 = elemento("uffici", "Ragioneria", &es28).await;
+    assert_eq!(nodo(&del28, Some(&ns), None, None).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(nodo(&es27, None, None, None).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(nodo(&altro, None, Some("AG"), None).await.0, StatusCode::BAD_REQUEST);
+
+    // Lo spostamento porta il sottoalbero; la posizione cambia, il codice no; un nodo non va sotto un suo discendente.
+    let (stato, e) = fai("POST", format!("/alberi/nodi/{na}/sposta"), Some(json!({ "padre": ns }))).await;
+    assert_eq!((stato, e["codice"].as_str(), e["posizione"].as_str()), (StatusCode::OK, Some("AG"), Some("001.001")), "{e}");
+    assert_eq!(fai("POST", format!("/alberi/nodi/{ns}/sposta"), Some(json!({ "padre": na2 }))).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    let (stato, e) = fai("POST", format!("/alberi/nodi/{nc}/sposta"), Some(json!({ "padre": na, "ordine": 1 }))).await;
+    assert_eq!((stato, e["posizione"].as_str()), (StatusCode::OK, Some("001.001.001")), "{e}");
+    let (_, letto) = fai("GET", format!("/alberi/{albero}"), None).await;
+    let righe: Vec<(String, String, String)> = letto["nodi"].as_array().unwrap().iter()
+        .map(|n| (n["posizione"].as_str().unwrap().into(), n["codice"].as_str().unwrap().into(), n["titolo"].as_str().unwrap().into())).collect();
+    let attese = [("001", "0001", "Servizi sociali"), ("001.001", "AG", "Affari generali"), ("001.001.001", "0003", "Contratti"),
+        ("001.001.002", "SEG", "Segreteria"), ("001.001.003", "0002", "Protocollo")];
+    assert_eq!(righe, attese.map(|(p, c, t)| (p.to_owned(), c.to_owned(), t.to_owned())).to_vec(), "{letto}");
+    assert_eq!(letto["albero"]["nodi"], json!(5));
+
+    // L'elemento di un nodo non si elimina e non cambia esercizio: 409, col perché.
+    let (stato, e) = fai("DELETE", format!("/elementi/{a1}"), None).await;
+    assert_eq!(stato, StatusCode::CONFLICT, "{e}");
+    assert!(e["detail"].as_str().unwrap().contains("«Ufficio» sta nel nodo 0002"), "{e}");
+    assert_eq!(fai("PATCH", format!("/elementi/{a1}"), Some(json!({ "dati": { "esercizio": es28 } }))).await.0, StatusCode::CONFLICT);
+    assert_eq!(fai("PATCH", format!("/elementi/{a1}"), Some(json!({ "dati": { "nome": "Protocollo generale" } }))).await.0, StatusCode::OK);
+
+    // Chiuso un nodo, il suo sottoalbero è chiuso: resta, non si sposta, sotto non si aggiunge niente.
+    let (stato, e) = fai("POST", format!("/alberi/nodi/{nc}/chiudi"), None).await;
+    assert!(stato == StatusCode::OK && e["chiusoIl"].is_string(), "{e}");
+    assert_eq!(fai("POST", format!("/alberi/nodi/{nc}/sposta"), Some(json!({ "padre": ns }))).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    let sotto = elemento("uffici", "Gare", &es27).await;
+    assert_eq!(nodo(&sotto, Some(&nc), None, None).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(fai("POST", format!("/alberi/nodi/{nc}/chiudi"), None).await.0, StatusCode::UNPROCESSABLE_ENTITY, "già chiuso");
+
+    // Il riporto: un albero nuovo per il 2028 con i nodi aperti, gli stessi codici, elementi nuovi coi campi riportati.
+    let (stato, nuovo) = fai("POST", format!("/alberi/{albero}/riporta"), Some(json!({ "esercizio": es28 }))).await;
+    assert_eq!((stato, nuovo["nodi"].clone()), (StatusCode::OK, json!(4)), "{nuovo}");
+    let (_, letto) = fai("GET", format!("/alberi/{}", nuovo["id"].as_str().unwrap()), None).await;
+    let righe: Vec<(String, String)> = letto["nodi"].as_array().unwrap().iter()
+        .map(|n| (n["posizione"].as_str().unwrap().into(), n["codice"].as_str().unwrap().into())).collect();
+    let attese = [("001", "0001"), ("001.001", "AG"), ("001.001.001", "SEG"), ("001.001.002", "0002")];
+    assert_eq!(righe, attese.map(|(p, c)| (p.to_owned(), c.to_owned())).to_vec(), "{letto}");
+    let copia = letto["nodi"][3]["elemento"].as_str().unwrap();
+    assert_ne!(copia, a1);
+    let (_, e) = fai("GET", format!("/elementi/{copia}"), None).await;
+    assert_eq!((e["dati"]["nome"].as_str(), e["dati"]["esercizio"].as_str(), e["dati"]["responsabile"].as_str()), (Some("Protocollo generale"), Some(es28.as_str()), None), "{e}");
+    let (_, e) = fai("GET", format!("/elementi/{}", letto["nodi"][1]["elemento"].as_str().unwrap()), None).await;
+    assert_eq!(e["dati"]["responsabile"].as_str(), Some("Resp. Affari generali"), "{e}");
+    assert_eq!(fai("POST", format!("/alberi/{albero}/riporta"), Some(json!({ "esercizio": es28 }))).await.0, StatusCode::UNPROCESSABLE_ENTITY, "c'è già");
+    let (_, alberi) = fai("GET", format!("/alberi?esercizio={es28}"), None).await;
+    assert_eq!(alberi.as_array().unwrap().len(), 1, "{alberi}");
+
+    // La storia: ogni nodo nato, ogni spostamento e la chiusura.
+    let (nati, modificati): (i64, i64) = sqlx::query_as(
+        "select count(*) filter (where azione = 'creato'), count(*) filter (where azione = 'modificato') from base.storia where risorsa = 'albero_nodo'")
+        .fetch_one(&db).await.unwrap();
+    assert_eq!(nati, 9, "5 nel 2027 e 4 riportati");
+    assert!(modificati >= 5, "spostamenti e chiusura: {modificati}");
+
+    // Chi non ha la risorsa `_alberi` non li vede.
+    let anna = b.entra("anna").await;
+    assert_eq!(b.chiama("GET", &format!("/alberi/{albero}"), Some(&anna), None).await.0, StatusCode::FORBIDDEN);
+}
+
+/// La misura di §4: un albero di qualche migliaio di nodi (`ORDITO_MISURA_NODI`, 3.000 se manca) si legge intero, coi
+/// titoli, e si riporta all'esercizio nuovo. `cargo test -p ordito-epm misura_albero -- --ignored --nocapture`.
+#[sqlx::test(migrations = false)]
+#[ignore]
+async fn misura_albero(db: PgPool) {
+    use ordito_dati::storia::{Lavoro, Motivo};
+    use std::time::Instant;
+    let quanti: usize = std::env::var("ORDITO_MISURA_NODI").ok().and_then(|n| n.parse().ok()).unwrap_or(3000);
+    let (b, admin) = banco_con_le_strutture(db.clone()).await;
+    let es27 = b.crea(&admin, "esercizi", json!({ "dati": { "anno": 2027 } })).await;
+    let es28 = b.crea(&admin, "esercizi", json!({ "dati": { "anno": 2028 } })).await;
+    let (_, albero) = b.chiama("POST", "/alberi", Some(&admin), Some(json!({ "tipo": "organigramma", "esercizio": es27 }))).await;
+    let albero = albero["id"].as_str().unwrap().to_owned();
+
+    // Gli elementi in un lavoro solo; i nodi dall'API, cento settori con i loro uffici.
+    let (_, chi) = b.chiama("GET", "/accesso/chi", Some(&admin), None).await;
+    let chi = ordito_base::contesto::leggi_chi(&b.stato.db, chi["id"].as_str().unwrap().parse().unwrap()).await.unwrap();
+    let modello = b.stato.modello().await.unwrap();
+    let mut lavoro = Lavoro::apri(&b.stato, &chi, Motivo::Seme, None).await.unwrap();
+    let mut elementi = Vec::with_capacity(quanti);
+    for i in 0..quanti {
+        let c = modello.collezione(if i % 30 == 0 { "settori" } else { "uffici" }).unwrap();
+        let dati = json!({ "nome": format!("Struttura {i}"), "responsabile": "Resp.", "esercizio": es27 }).as_object().unwrap().clone();
+        elementi.push((c.nome.clone(), ordito_dati::elementi::inserisci(&mut lavoro, &chi, c, None, &dati, None, None).await.unwrap()));
+    }
+    lavoro.chiudi().await.unwrap();
+    let inizio = Instant::now();
+    let mut settore = String::new();
+    for (c, id) in &elementi {
+        let padre = (c == "uffici").then(|| settore.clone());
+        let (stato, n) = b.chiama("POST", &format!("/alberi/{albero}/nodi"), Some(&admin), Some(json!({ "elemento": id, "padre": padre }))).await;
+        assert_eq!(stato, StatusCode::OK, "{n}");
+        if c == "settori" {
+            settore = n["id"].as_str().unwrap().to_owned();
+        }
+    }
+    let scrittura = inizio.elapsed();
+
+    let mut tempi = Vec::new();
+    for _ in 0..5 {
+        let inizio = Instant::now();
+        let (stato, letto) = b.chiama("GET", &format!("/alberi/{albero}"), Some(&admin), None).await;
+        tempi.push(inizio.elapsed());
+        assert_eq!((stato, letto["nodi"].as_array().unwrap().len()), (StatusCode::OK, quanti));
+    }
+    tempi.sort();
+    let inizio = Instant::now();
+    let (stato, nuovo) = b.chiama("POST", &format!("/alberi/{albero}/riporta"), Some(&admin), Some(json!({ "esercizio": es28 }))).await;
+    let riporto = inizio.elapsed();
+    assert_eq!((stato, nuovo["nodi"].as_i64()), (StatusCode::OK, Some(quanti as i64)), "{nuovo}");
+    println!("{quanti} nodi: un nodo nuovo {:.1} ms in media; l'albero intero si legge in {:.1} ms (il migliore di 5), {:.1} ms (il mediano); il riporto {:.0} ms",
+        scrittura.as_secs_f64() * 1000.0 / quanti as f64, tempi[0].as_secs_f64() * 1000.0, tempi[2].as_secs_f64() * 1000.0, riporto.as_secs_f64() * 1000.0);
+}

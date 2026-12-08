@@ -14,6 +14,22 @@ export const schema = {
       'valore': { type: 'number' },
     },
   } as FormSchema<T.Aggregato>,
+  'AlberoDiEsercizio': {
+    name: 'AlberoDiEsercizio',
+    fields: {
+      'esercizio': { type: 'string', required: true },
+      'id': { type: 'string', required: true },
+      'nodi': { type: 'integer', required: true },
+      'tipo': { type: 'string', required: true },
+    },
+  } as FormSchema<T.AlberoDiEsercizio>,
+  'AlberoLetto': {
+    name: 'AlberoLetto',
+    fields: {
+      'albero': { type: 'object', required: true },
+      'nodi': { type: 'array', required: true },
+    },
+  } as FormSchema<T.AlberoLetto>,
   'Apertura': {
     name: 'Apertura',
     fields: {
@@ -683,6 +699,21 @@ export const schema = {
       'versione': { type: 'string', required: true },
     },
   } as FormSchema<T.ModuloInstallato>,
+  'NodoAlbero': {
+    name: 'NodoAlbero',
+    fields: {
+      'chiusoIl': { type: 'string' },
+      'codice': { type: 'string', required: true },
+      'collezione': { type: 'string', required: true },
+      'elemento': { type: 'string', required: true },
+      'id': { type: 'string', required: true },
+      'ordine': { type: 'integer', required: true },
+      'padre': { type: 'string' },
+      'posizione': { type: 'string', required: true },
+      'profondita': { type: 'integer', required: true },
+      'titolo': { type: 'string' },
+    },
+  } as FormSchema<T.NodoAlbero>,
   'NuovaVariazione': {
     name: 'NuovaVariazione',
     fields: {
@@ -710,6 +741,13 @@ export const schema = {
       'totale': { type: 'string' },
     },
   } as FormSchema<T.NuovaVista>,
+  'NuovoAlbero': {
+    name: 'NuovoAlbero',
+    fields: {
+      'esercizio': { type: 'string', required: true },
+      'tipo': { type: 'string', required: true },
+    },
+  } as FormSchema<T.NuovoAlbero>,
   'NuovoElemento': {
     name: 'NuovoElemento',
     fields: {
@@ -727,6 +765,15 @@ export const schema = {
       'scadeIl': { type: 'string', required: true },
     },
   } as FormSchema<T.NuovoMioToken>,
+  'NuovoNodo': {
+    name: 'NuovoNodo',
+    fields: {
+      'codice': { type: 'string' },
+      'elemento': { type: 'string', required: true },
+      'ordine': { type: 'integer' },
+      'padre': { type: 'string' },
+    },
+  } as FormSchema<T.NuovoNodo>,
   'NuovoNome': {
     name: 'NuovoNome',
     fields: {
@@ -983,6 +1030,12 @@ export const schema = {
       'statoPrima': { type: 'string' },
     },
   } as FormSchema<T.RigaDiRevisione>,
+  'RiportoAlbero': {
+    name: 'RiportoAlbero',
+    fields: {
+      'esercizio': { type: 'string', required: true },
+    },
+  } as FormSchema<T.RiportoAlbero>,
   'Riquadro': {
     name: 'Riquadro',
     fields: {
@@ -1079,6 +1132,13 @@ export const schema = {
       'nome': { type: 'string', required: true },
     },
   } as FormSchema<T.Sorgente>,
+  'SpostaNodo': {
+    name: 'SpostaNodo',
+    fields: {
+      'ordine': { type: 'integer' },
+      'padre': { type: 'string' },
+    },
+  } as FormSchema<T.SpostaNodo>,
   'StampaDellaCollezione': {
     name: 'StampaDellaCollezione',
     fields: {
@@ -1116,6 +1176,23 @@ export const schema = {
       'sottotitolo': { type: 'array' },
     },
   } as FormSchema<T.TestataScheda>,
+  'TipoAlbero': {
+    name: 'TipoAlbero',
+    fields: {
+      'etichetta': { type: 'string', required: true },
+      'nome': { type: 'string', required: true },
+      'scala': { type: 'array', required: true },
+    },
+  } as FormSchema<T.TipoAlbero>,
+  'TipoDiNodo': {
+    name: 'TipoDiNodo',
+    fields: {
+      'collezione': { type: 'string', required: true },
+      'gradino': { type: 'integer', required: true, minimum: 0 },
+      'riporta': { type: 'array' },
+      'titolo': { type: 'string' },
+    },
+  } as FormSchema<T.TipoDiNodo>,
   'TipoIntermediario': {
     name: 'TipoIntermediario',
     fields: {
