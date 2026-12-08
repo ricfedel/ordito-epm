@@ -1,0 +1,31 @@
+# Ordito EPM come servizio systemd, su una VM con nginx davanti (docs/deploy-vm.md). Va in
+# /etc/systemd/system/ordito-epm.service; poi `systemctl daemon-reload && systemctl enable --now ordito-epm`.
+[Unit]
+Description=Ordito EPM
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ordito
+Group=ordito
+WorkingDirectory=/opt/ordito
+EnvironmentFile=/opt/ordito/epm.env
+ExecStart=/opt/ordito/bin/ordito-epm
+Restart=on-failure
+RestartSec=5
+
+# Il processo legge il suo binario e il pacchetto, e scrive solo i file caricati e la cache delle varianti.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectControlGroups=true
+ReadWritePaths=/opt/ordito/dati/epm
+# Solo se nginx non c'è e il servizio deve ascoltare sulla 80 o sulla 443 (sconsigliato):
+#AmbientCapabilities=CAP_NET_BIND_SERVICE
+
+[Install]
+WantedBy=multi-user.target
