@@ -64,6 +64,8 @@ declare global {
     'pagina-ricerca': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/pagina-ricerca/pagina-ricerca').props>;
     'panoramica-contenuti': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/panoramica-contenuti/panoramica-contenuti').props>;
     'programmazione-piano': import('nucleo').ElementOf<typeof import('../features/piano/programmazione-piano/programmazione-piano').props>;
+    'proposta-variazione': import('nucleo').ElementOf<typeof import('../features/piano/proposta-variazione/proposta-variazione').props>;
+    'relazione-piano': import('nucleo').ElementOf<typeof import('../features/piano/relazione-piano/relazione-piano').props>;
     'ricerca-rapida': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/ricerca-rapida/ricerca-rapida').props>;
     'righe-documento': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/righe-documento/righe-documento').props>;
     'riquadro-cruscotto': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/cruscotti/riquadro-cruscotto/riquadro-cruscotto').props>;
@@ -82,9 +84,11 @@ declare global {
     'selettore-elementi': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/selettore-elementi/selettore-elementi').props>;
     'selettore-file': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/selettore-file/selettore-file').props>;
     'stampe-elemento': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/stampe-elemento/stampe-elemento').props>;
+    'storia-piano': import('nucleo').ElementOf<typeof import('../features/piano/storia-piano/storia-piano').props>;
     'testata-elemento': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/testata-elemento/testata-elemento').props>;
     'ti-aspettano': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/base-ui/src/condivisi/ti-aspettano/ti-aspettano').props>;
     'traduzioni-elemento': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/traduzioni-elemento/traduzioni-elemento').props>;
     'valore-filtro': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/valore-filtro/valore-filtro').props>;
+    'variazioni-piano': import('nucleo').ElementOf<typeof import('../features/piano/variazioni-piano/variazioni-piano').props>;
   }
 }

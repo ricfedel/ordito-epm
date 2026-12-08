@@ -1,0 +1,16 @@
+relazione-piano { display: block; }
+relazione-piano .pagina { --pagina-larghezza: 84rem; }
+relazione-piano .nota { color: var(--testo-tenue); font-size: 0.9rem; }
+relazione-piano .nodi { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+relazione-piano .nodi > li { margin-left: calc(var(--rientro, 0) * 1rem); min-width: 0; }
+relazione-piano .testa { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem 1rem; }
+relazione-piano h2 { margin: 0; font-size: 1.05rem; }
+relazione-piano .posizione { color: var(--testo-tenue); font-variant-numeric: tabular-nums; }
+relazione-piano .raggiungimento { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem 0.6rem; }
+relazione-piano .effettivo { font-weight: 700; font-variant-numeric: tabular-nums; }
+relazione-piano .comandi-riga { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+relazione-piano .periodi { list-style: none; margin: 0; padding: 0; font-variant-numeric: tabular-nums; }
+relazione-piano .tabella { margin-top: 0.75rem; }
+@media (max-width: 48rem) {
+  relazione-piano .nodi > li { margin-left: 0; }
+}

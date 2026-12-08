@@ -15,6 +15,9 @@ export default ({ s, p }: Ctx, a: Actions) => {
         <div class="comandi">
           <a class="pulsante" href="/piano">${t('Tutti i piani')}</a>
           <a class="pulsante" href=${`/piano/${p.albero.get()}/consuntivi`}>${t('Consuntivazione')}</a>
+          <a class="pulsante" href=${`/piano/${p.albero.get()}/variazioni`}>${t('Variazioni')}</a>
+          <a class="pulsante" href=${`/piano/${p.albero.get()}/storia`}>${t('Storia')}</a>
+          <a class="pulsante" href=${`/piano/${p.albero.get()}/relazione`}>${t('Relazione')}</a>
           <button class="pulsante primario" @click=${() => a.apriAggiunta(null)}>${t('Nodo in radice')}</button>
         </div>
       </div>

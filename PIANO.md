@@ -198,6 +198,14 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
   con `_target` o con una variazione (`peso_nodo`). La relazione legge il piano all'ultima revisione prima della fine
   dell'esercizio (o `alla`) coi consuntivi di adesso. Prova `raggiungimento_forzature_e_relazione`.
 
+- **R3d fatta** (8 dicembre 2026). Le pagine Nucleo: **Variazioni** (`/piano/:albero/variazioni`: l'elenco, una
+  variazione nuova col nome e l'atto, le proposte descritte coi nomi dell'albero, la finestra per aggiungerne una di
+  ogni tipo, anche su ciò che nasce nella variazione, approva e respingi col motivo), **Storia** (`…/storia`: le
+  revisioni dell'albero, le variazioni col nome e l'atto, e il confronto fra due revisioni campo per campo) e
+  **Relazione** (`…/relazione`: il raggiungimento calcolato ed effettivo di ogni nodo e indicatore, coi periodi, e le
+  forzature da proporre, validare o respingere). Guardate nel browser sul Comune di Valdoria, desktop e telefono, senza
+  chiamate fallite. Non c'è ancora una storia del singolo nodo: si legge dal confronto.
+
 ## 8. Le prove che non si saltano
 
 1. Ogni scrittura del prodotto passa da un `Lavoro` e lascia la sua revisione.

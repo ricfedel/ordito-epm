@@ -1,0 +1,10 @@
+storia-piano { display: block; }
+storia-piano .pagina { --pagina-larghezza: 84rem; }
+storia-piano .scelte { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); }
+storia-piano h2 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+storia-piano .cambi { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+storia-piano .campi { margin: 0.25rem 0 0; padding-left: 1.25rem; font-size: 0.9rem; overflow-wrap: anywhere; }
+storia-piano .posizione { color: var(--testo-tenue); font-variant-numeric: tabular-nums; }
+storia-piano del { color: var(--testo-tenue); }
+storia-piano ins { text-decoration: none; font-weight: 600; }
+storia-piano .nota { color: var(--testo-tenue); }

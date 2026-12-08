@@ -12,4 +12,7 @@ Qui va solo ciò che è di questa app: il dominio, le rotte principali, il backe
 - `src/features/piano/`: le pagine del piano. `/piano` (gli alberi), `/piano/:albero` (programmazione: nodi,
   indicatori, target), `/piano/:albero/consuntivi` (consuntivazione e validazione). Le API: `alberiApi`, `pianoApi`;
   gli elementi dei nodi con `elementiApi`. Le funzioni pure stanno in `piano.model.ts`.
+- `/piano/:albero/variazioni`, `/piano/:albero/storia`, `/piano/:albero/relazione` (R3): le variazioni del piano, la
+  storia col confronto fra revisioni, la relazione col raggiungimento e le forzature. Le funzioni pure in
+  `variazioni.model.ts`.
 - Un piano da guardare: `prove/comune-esempio.mjs` su un database di sviluppo (stampa l'id dell'albero).
