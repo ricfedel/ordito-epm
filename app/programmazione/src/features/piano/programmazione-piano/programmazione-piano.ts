@@ -5,6 +5,7 @@
 import { component, computed, prop, signal, task, type Bound, type Context, type Props } from 'nucleo';
 import { alberiApi, pianoApi, type NodoAlbero } from '@gen/api';
 import { tipoDelNodo } from '../piano.model';
+import { conLinguaDeiDati } from '../lingua-dei-dati';
 import '../nuovo-nodo/nuovo-nodo';
 import '../indicatori-nodo/indicatori-nodo';
 import view from './programmazione-piano.view';
@@ -19,8 +20,8 @@ export const state = (_: Props<typeof props>) => {
   const lettura = task(async (albero: string, abort) => {
     const o = { signal: abort };
     const [letto, tipi, piano] = await Promise.all([
-      alberiApi.alberiLeggi({ id: albero }, o),
-      alberiApi.alberiTipi({}, o),
+      alberiApi.alberiLeggi(await conLinguaDeiDati({ id: albero }), o),
+      alberiApi.alberiTipi(await conLinguaDeiDati({}), o),
       pianoApi.pianoDellAlbero({ albero }, o),
     ]);
     return { letto, tipo: tipi.find((t) => t.nome === letto.albero.tipo), piano };

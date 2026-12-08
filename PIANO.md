@@ -103,6 +103,7 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
 | **R3** | Variazione, relazione, forzature; pagine della storia e del confronto | le prove di §8 |
 | **R4** | I due pacchetti d'esempio completi, ciascuno da un database vuoto | le loro prove end-to-end verdi |
 | **R5** | Deploy su VM: binario Linux statico, systemd, nginx sulla porta di Tomcat, runbook (dalla parte C del piano di Ordito) | la prova in contenitore che fa il giro del runbook |
+| **R6** | Le lacune di R3 e R4: la storia del singolo nodo; gli alberi in più lingue (`?lingua` sui titoli dei nodi, le etichette dei tipi d'albero e del modulo dell'ente) | le prove in `make test` e i giri di `make prove-esempi` verdi; le pagine guardate in italiano e in inglese, desktop e telefono |
 
 ## Stato
 
@@ -226,6 +227,19 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
   glibc); sul Mac con Docker `make binario-linux` (113 MB, linux/amd64), `make prova-binario-linux` (parte su
   `debian:trixie-slim` e `rockylinux:9` senza librerie aggiunte) e `make prova-vm` (nginx 1.27, il giro del Comune
   in 1,5 s, il riavvio). `make build-app` ricompila prima nucleo, che l'app legge dal suo `dist/`.
+
+- **R6 fatta** (8 dicembre 2026). **La storia di un nodo**: `GET /api/piano/nodi/{nodo}/storia` (`crates/piano/src/
+  storia.rs`) dà le revisioni che l'hanno toccato, dalla più recente, coi cambi di ciascuna: il nodo (padre col
+  codice, ordine, chiusura), i campi e lo stato del suo elemento (dal registro, solo a chi legge la collezione), il
+  peso, i suoi indicatori e i loro valori per periodo; una parte che nasce dice solo che è nata. La pagina
+  `/piano/:albero/nodi/:nodo/storia`, dal nodo scelto nella programmazione. **Le lingue degli alberi**: `?lingua` su
+  `GET /api/alberi/{id}` (i titoli dalla tabella nella lingua, con la principale dove la traduzione manca) e su
+  `GET /api/alberi/tipi` (il tipo d'albero ha un blocco `traduzioni` per la sua etichetta; un codice che il modello
+  non ha è un 400). Il modulo `ente` 1.2.0 ha le sue etichette in inglese; al primo avvio le lingue del pacchetto
+  raccolgono le traduzioni dei moduli già installati (l'ente si allinea prima). Le pagine leggono gli alberi nella
+  lingua dell'interfaccia, se il modello la ha (`lingua-dei-dati.ts`); gli stati dei valori ora si traducono. Prove:
+  `il_piano_com_era` (la storia del nodo), `il_pacchetto_dell_azienda_si_installa` (le lingue), i giri dei due
+  pacchetti; le pagine guardate in italiano e in inglese, desktop e telefono, senza chiamate fallite.
 
 ## 8. Le prove che non si saltano
 

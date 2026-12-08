@@ -1,0 +1,9 @@
+storia-nodo { display: block; }
+storia-nodo .pagina { --pagina-larghezza: 60rem; }
+storia-nodo h2 { margin: 0; font-size: 1.1rem; }
+storia-nodo .revisione { display: grid; gap: 0.4rem; }
+storia-nodo .cambi { margin: 0; padding-left: 1.25rem; display: grid; gap: 0.3rem; overflow-wrap: anywhere; }
+storia-nodo .posizione { color: var(--testo-tenue); font-variant-numeric: tabular-nums; }
+storia-nodo .nota { color: var(--testo-tenue); margin: 0; }
+storia-nodo del { color: var(--testo-tenue); }
+storia-nodo ins { text-decoration: none; font-weight: 600; }

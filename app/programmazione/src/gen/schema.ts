@@ -209,7 +209,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** I tipi d'albero. */
+        /** I tipi d'albero; con `lingua`, le etichette in quella lingua dove il tipo le traduce. */
         get: operations["alberiTipi"];
         put?: never;
         post?: never;
@@ -243,7 +243,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Un albero intero, con i titoli degli elementi, in una query. */
+        /** Un albero intero, con i titoli degli elementi, in una query; con `lingua`, i titoli in quella lingua. */
         get: operations["alberiLeggi"];
         put?: never;
         post?: never;
@@ -1369,6 +1369,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/piano/nodi/{nodo}/storia": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * La storia di un nodo: le revisioni che hanno toccato il nodo, il suo elemento, il peso, i suoi indicatori e i loro
+         *     valori, ciascuna coi cambi.
+         */
+        get: operations["pianoStoriaDelNodo"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/piano/riporta": {
         parameters: {
             query?: never;
@@ -2339,6 +2359,25 @@ export interface components {
         Binario: string;
         /** @enum {string} */
         CalcoloIndicatore: "rapporto" | "differenza";
+        /**
+         * @description Un cambio in una revisione: la parte, il campo, prima e dopo. `campo` è `nato` quando la parte nasce, e allora
+         *     `dopo` dice quale (il codice del nodo, il titolo dell'elemento, il nome dell'indicatore).
+         */
+        CambioDelNodo: {
+            campo: string;
+            codice?: string | null;
+            dopo: unknown;
+            /**
+             * Format: uuid
+             * @description Per un indicatore o un valore: l'indicatore, col codice e il nome di adesso (o di quando c'era).
+             */
+            indicatore?: string | null;
+            nome?: string | null;
+            parte: components["schemas"]["ParteDelNodo"];
+            /** Format: int32 */
+            periodo?: number | null;
+            prima: unknown;
+        };
         /** @enum {string} */
         CambioNelPiano: "nato" | "chiuso" | "cambiato";
         CambioPassword: {
@@ -3547,6 +3586,11 @@ export interface components {
             /** @description testo, segreto (cifrato, mai restituito) o booleano. */
             tipo: string;
         };
+        /**
+         * @description Di che cosa è un cambio nella storia di un nodo.
+         * @enum {string}
+         */
+        ParteDelNodo: "nodo" | "elemento" | "peso" | "indicatore" | "valore";
         /** @enum {string} */
         Periodicita: "annuale" | "semestrale" | "trimestrale" | "mensile";
         Permesso: {
@@ -3756,6 +3800,19 @@ export interface components {
             elementi: components["schemas"]["RigaDiRevisione"][];
             /** @description Le risorse della base e del modello: solo per un amministratore. */
             risorse: components["schemas"]["RevisioneDiRisorsa"][];
+        };
+        /** @description Una revisione che ha toccato il nodo, coi suoi cambi. */
+        RevisioneDelNodo: {
+            atto?: string | null;
+            autore: string;
+            cambi: components["schemas"]["CambioDelNodo"][];
+            motivo: string;
+            /** @description Il nome di una variazione, e l'atto che l'ha adottata. */
+            nome?: string | null;
+            nota?: string | null;
+            quando: string;
+            /** Format: int64 */
+            revisione: number;
         };
         /** @description Una revisione che ha toccato l'albero: i suoi nodi, i loro elementi, i loro indicatori o i valori. */
         RevisioneDelPiano: {
@@ -4046,6 +4103,17 @@ export interface components {
         StatoDellaForzatura: "proposta" | "validata" | "respinta" | "superata";
         /** @enum {string} */
         StatoDellaVariazione: "aperta" | "approvata" | "respinta";
+        /** @description La storia di un nodo, dalla revisione più recente. */
+        StoriaDelNodo: {
+            /** Format: uuid */
+            albero: string;
+            codice: string;
+            /** @description La collezione dell'elemento, per le etichette dei campi. */
+            collezione: string;
+            /** Format: uuid */
+            nodo: string;
+            revisioni: components["schemas"]["RevisioneDelNodo"][];
+        };
         /**
          * @description Da dove vengono i valori che un campo stringa propone.
          * @enum {string}
@@ -4064,6 +4132,10 @@ export interface components {
             etichetta: string;
             nome: string;
             scala: components["schemas"]["TipoDiNodo"][];
+            /** @description L'etichetta nelle altre lingue del modello: `{ "en": "Sustainability plan" }`. */
+            traduzioni?: {
+                [key: string]: string;
+            };
         };
         /** @enum {string} */
         TipoCampo: "stringa" | "testo" | "ricco" | "intero" | "decimale" | "valuta" | "booleano" | "data" | "dataOra" | "url" | "email" | "telefono" | "indirizzo" | "colore" | "slug" | "scelta" | "sceltaIntera" | "sceltaMultipla" | "gruppo" | "avviso" | "ripetitore" | "immagine" | "file" | "files" | "m2o" | "o2m" | "m2m" | "m2a" | "utente" | "utenti";
@@ -4777,7 +4849,10 @@ export interface operations {
     };
     alberiTipi: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Una delle lingue del modello; senza, la principale. */
+                lingua?: string;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -4790,6 +4865,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TipoAlbero"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
                 };
             };
             403: {
@@ -4853,7 +4936,10 @@ export interface operations {
     };
     alberiLeggi: {
         parameters: {
-            query?: never;
+            query?: {
+                /** @description Una delle lingue del modello; senza, la principale. */
+                lingua?: string;
+            };
             header?: never;
             path: {
                 id: string;
@@ -4868,6 +4954,14 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AlberoLetto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
                 };
             };
             403: {
@@ -8253,6 +8347,43 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoStoriaDelNodo: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nodo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StoriaDelNodo"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

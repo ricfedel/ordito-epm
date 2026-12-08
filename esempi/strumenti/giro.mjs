@@ -112,7 +112,22 @@ export async function giro(sc) {
     await a('PUT', `/elementi/${operativo.elemento}/traduzioni`, { testi: { en: { [titolo(c2)]: sc.inglese.titolo } } });
     const inEn = await a('GET', `/elementi/${operativo.elemento}?lingua=en`);
     verifica(inEn.dati[titolo(c2)] === sc.inglese.titolo, `il titolo in inglese: ${inEn.dati[titolo(c2)]}`);
+    // R6: l'albero e i tipi in inglese.
+    const alberoEn = await a('GET', `/alberi/${piano}?lingua=en`);
+    const nodoEn = alberoEn.nodi.find((n) => n.id === operativo.id);
+    verifica(nodoEn.titolo === sc.inglese.titolo, `il titolo del nodo in inglese: ${nodoEn.titolo}`);
+    const tipoEn = (await a('GET', '/alberi/tipi?lingua=en')).find((t) => t.nome === sc.piano.tipo);
+    verifica(tipoEn.etichetta !== (await a('GET', '/alberi/tipi')).find((t) => t.nome === sc.piano.tipo).etichetta, `il tipo d'albero in inglese: ${tipoEn.etichetta}`);
   }
+
+  // R6: la storia di un nodo operativo: è nato, col suo indicatore e i target.
+  passo = 'la storia di un nodo';
+  const osservato = letto.nodi.find((n) => n.collezione === c2);
+  const storia = await a('GET', `/piano/nodi/${osservato.id}/storia`);
+  const cambi = storia.revisioni.flatMap((r) => r.cambi);
+  verifica(cambi.some((c) => c.parte === 'nodo' && c.campo === 'nato'), 'la storia dice il nodo nato');
+  verifica(cambi.some((c) => c.parte === 'indicatore' && c.campo === 'nato'), 'la storia dice l\'indicatore nato');
+  verifica(cambi.some((c) => c.parte === 'valore' && c.campo === 'target'), 'la storia dice i target');
 
   passo = 'chiusa la programmazione, i target non si scrivono più';
   await sposta('programmazione', -40, -1);

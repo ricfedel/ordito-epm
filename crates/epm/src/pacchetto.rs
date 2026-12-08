@@ -89,11 +89,20 @@ pub async fn allinea(stato: &Stato, p: &Pacchetto) -> anyhow::Result<()> {
         .context("per il pacchetto serve un amministratore")?;
     let chi = ordito_base::contesto::leggi_chi(&stato.db, admin).await.map_err(errore)?;
     let i = &p.installazione;
-    // Le lingue prima dei moduli: un modulo tiene le traduzioni delle sue etichette solo nelle lingue del modello.
+    // Le lingue prima dei moduli: un modulo tiene le traduzioni delle sue etichette solo nelle lingue del modello. Quelli
+    // già installati (l'ente, allineato prima del pacchetto) le prendono adesso, dai loro pacchetti.
     if primo && !i.lingue.is_empty() {
         let modello = stato.modello().await.map_err(errore)?;
+        let mut traduzioni = modello.traduzioni.clone();
+        for (m, ..) in ordito_dati::moduli::caricati(&stato.db).await.map_err(errore)? {
+            for (l, t) in m.modello.traduzioni {
+                if i.lingue.iter().skip(1).any(|x| *x == l) {
+                    traduzioni.entry(l).or_default().extend(t);
+                }
+            }
+        }
         let mut lavoro = Lavoro::apri(stato, &chi, Motivo::Modello, None).await.map_err(errore)?;
-        let l = ordito_dati::traduzioni::LingueDelModello { lingue: i.lingue.clone(), traduzioni: modello.traduzioni.clone() };
+        let l = ordito_dati::traduzioni::LingueDelModello { lingue: i.lingue.clone(), traduzioni };
         ordito_dati::traduzioni::scrivi_lingue_del_modello(&mut lavoro, &l).await.map_err(errore)?;
         lavoro.chiudi().await.map_err(errore)?;
         stato.modello_cambiato();

@@ -100,6 +100,19 @@ export const schema = {
       'transizione': { type: 'string' },
     },
   } as FormSchema<T.AzioneDellaCollezione>,
+  'CambioDelNodo': {
+    name: 'CambioDelNodo',
+    fields: {
+      'campo': { type: 'string', required: true },
+      'codice': { type: 'string' },
+      'dopo': { type: 'object', required: true },
+      'indicatore': { type: 'string' },
+      'nome': { type: 'string' },
+      'parte': { type: 'object', required: true },
+      'periodo': { type: 'integer' },
+      'prima': { type: 'object', required: true },
+    },
+  } as FormSchema<T.CambioDelNodo>,
   'CambioPassword': {
     name: 'CambioPassword',
     fields: {
@@ -1185,6 +1198,19 @@ export const schema = {
       'simulatoDa': { type: 'string' },
     },
   } as FormSchema<T.Revisione>,
+  'RevisioneDelNodo': {
+    name: 'RevisioneDelNodo',
+    fields: {
+      'atto': { type: 'string' },
+      'autore': { type: 'string', required: true },
+      'cambi': { type: 'array', required: true },
+      'motivo': { type: 'string', required: true },
+      'nome': { type: 'string' },
+      'nota': { type: 'string' },
+      'quando': { type: 'string', required: true },
+      'revisione': { type: 'integer', required: true },
+    },
+  } as FormSchema<T.RevisioneDelNodo>,
   'RevisioneDelPiano': {
     name: 'RevisioneDelPiano',
     fields: {
@@ -1432,6 +1458,16 @@ export const schema = {
       'pubblico': { type: 'boolean' },
     },
   } as FormSchema<T.StatoDelFlusso>,
+  'StoriaDelNodo': {
+    name: 'StoriaDelNodo',
+    fields: {
+      'albero': { type: 'string', required: true },
+      'codice': { type: 'string', required: true },
+      'collezione': { type: 'string', required: true },
+      'nodo': { type: 'string', required: true },
+      'revisioni': { type: 'array', required: true },
+    },
+  } as FormSchema<T.StoriaDelNodo>,
   'TestataScheda': {
     name: 'TestataScheda',
     fields: {
@@ -1447,6 +1483,7 @@ export const schema = {
       'etichetta': { type: 'string', required: true },
       'nome': { type: 'string', required: true },
       'scala': { type: 'array', required: true },
+      'traduzioni': { type: 'object' },
     },
   } as FormSchema<T.TipoAlbero>,
   'TipoDiNodo': {

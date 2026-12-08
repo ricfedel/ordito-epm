@@ -760,6 +760,42 @@ async fn il_piano_com_era(db: PgPool) {
     assert!(ids.windows(2).all(|w| w[0] > w[1]) && ids.contains(&spostato) && ids.contains(&revisioni[0].0), "{rr}");
     let anna = b.entra("anna").await;
     assert_eq!(b.chiama("GET", &format!("/piano/alberi/{albero}/stato?alla={r0}"), Some(&anna), None).await.0, StatusCode::FORBIDDEN);
+
+    // R6: la storia del solo nodo operativo, dalla revisione più recente.
+    let (stato, st) = fai("GET", format!("/piano/nodi/{o}/storia"), None).await;
+    assert_eq!(stato, StatusCode::OK, "{st}");
+    let rr = st["revisioni"].as_array().unwrap();
+    let ids: Vec<i64> = rr.iter().map(|r| r["revisione"].as_i64().unwrap()).collect();
+    assert!(ids.windows(2).all(|w| w[0] > w[1]), "{st}");
+    assert!(!ids.contains(&ultima().await), "il nodo nato dopo è un altro: {st}");
+    let cambi = |r: i64| {
+        rr.iter().find(|x| x["revisione"] == json!(r)).map_or_else(Vec::new, |x| {
+            x["cambi"].as_array().unwrap().iter().map(|c| (c["parte"].as_str().unwrap().to_owned(), c["campo"].as_str().unwrap().to_owned(), c["prima"].clone(), c["dopo"].clone())).collect()
+        })
+    };
+    let c = |parte: &str, campo: &str, prima: Value, dopo: Value| (parte.to_owned(), campo.to_owned(), prima, dopo);
+    // I titoli e i target dei tre cambi, ciascuno col suo prima.
+    let mut titolo_prima = json!("Tempi brevi");
+    let mut target_prima = Value::Null;
+    for (r, titolo, target) in &revisioni {
+        // Il titolo e il target sono due revisioni, una dopo l'altra: `r` è quella del target.
+        let tutti: Vec<_> = cambi(r - 1).into_iter().chain(cambi(*r)).collect();
+        assert!(tutti.contains(&c("elemento", "titolo", titolo_prima.clone(), json!(titolo))), "{titolo}: {tutti:?}");
+        let t = tutti.iter().find(|x| x.0 == "valore" && x.1 == "target").unwrap_or_else(|| panic!("{target}: {tutti:?}"));
+        assert_eq!((t.2.as_f64(), t.3.as_f64()), (target_prima.as_f64(), Some(f64::from(*target))));
+        titolo_prima = json!(titolo);
+        target_prima = json!(target);
+    }
+    let sp = cambi(spostato);
+    let (_, a) = fai("GET", format!("/alberi/{albero}"), None).await;
+    let cod = |id: &str| a["nodi"].as_array().unwrap().iter().find(|n| n["id"] == json!(id)).unwrap()["codice"].clone();
+    assert!(sp.contains(&c("nodo", "padre", cod(&s1), cod(&s2))), "{sp:?}");
+    assert_eq!(cambi(chiuso), vec![c("nodo", "chiuso", json!(false), json!(true))]);
+    // Il nodo e l'indicatore nati, coi loro nomi.
+    let nati: Vec<_> = rr.iter().flat_map(|x| cambi(x["revisione"].as_i64().unwrap())).filter(|x| x.1 == "nato").collect();
+    assert!(nati.contains(&c("nodo", "nato", Value::Null, cod(&o))) && nati.contains(&c("indicatore", "nato", Value::Null, json!("Tempi medi"))), "{nati:?}");
+    assert_eq!(fai("GET", format!("/piano/nodi/{}/storia", uuid::Uuid::new_v4()), None).await.0, StatusCode::NOT_FOUND);
+    assert_eq!(b.chiama("GET", &format!("/piano/nodi/{o}/storia"), Some(&anna), None).await.0, StatusCode::FORBIDDEN);
 }
 
 /// R3b, prove §8.3 e §8.4: la variazione del piano. Chiusa la fase della programmazione, nodi, elementi e target non
@@ -1027,4 +1063,34 @@ async fn il_pacchetto_dell_azienda_si_installa(db: PgPool) {
     let (_, m) = b.chiama("GET", "/modello?lingua=en", Some(&admin), None).await;
     let c = m["collezioni"].as_array().unwrap().iter().find(|c| c["nome"] == json!("obiettivi")).unwrap();
     assert_eq!(c["etichetta"], json!("Sustainability goals"), "{}", m["traduzioni"]);
+    // R6: le etichette del modulo dell'ente, che si allinea prima delle lingue, in inglese anche loro.
+    let c = m["collezioni"].as_array().unwrap().iter().find(|c| c["nome"] == json!("esercizi")).unwrap();
+    assert_eq!((c["etichetta"].as_str(), c["singolare"].as_str()), (Some("Years"), Some("Year")), "{}", m["traduzioni"]);
+
+    // R6: i tipi d'albero e i titoli dei nodi nella lingua chiesta; senza, nella principale.
+    let etichetta = |tipi: &Value, nome: &str| tipi.as_array().unwrap().iter().find(|t| t["nome"] == json!(nome)).unwrap()["etichetta"].clone();
+    let (_, tipi) = b.chiama("GET", "/alberi/tipi?lingua=en", Some(&admin), None).await;
+    assert_eq!(etichetta(&tipi, "sostenibilita"), json!("Sustainability plan"), "{tipi}");
+    let (_, tipi) = b.chiama("GET", "/alberi/tipi", Some(&admin), None).await;
+    assert_eq!(etichetta(&tipi, "sostenibilita"), json!("Piano di sostenibilità"), "{tipi}");
+    assert_eq!(b.chiama("GET", "/alberi/tipi?lingua=fr", Some(&admin), None).await.0, StatusCode::BAD_REQUEST);
+    let es = b.crea(&admin, "esercizi", json!({ "dati": { "anno": 2031 } })).await;
+    let (stato, albero) = b.chiama("POST", "/alberi", Some(&admin), Some(json!({ "tipo": "organigramma", "esercizio": es }))).await;
+    assert_eq!(stato, StatusCode::OK, "{albero}");
+    let albero = albero["id"].as_str().unwrap().to_owned();
+    let direzione = b.crea(&admin, "direzioni", json!({ "dati": { "titolo": "Direzione tecnica", "esercizio": es } })).await;
+    let (stato, e) = b.chiama("PATCH", &format!("/elementi/{direzione}?lingua=en"), Some(&admin), Some(json!({ "dati": { "titolo": "Technical department" } }))).await;
+    assert_eq!(stato, StatusCode::OK, "{e}");
+    let senza = b.crea(&admin, "direzioni", json!({ "dati": { "titolo": "Direzione acquisti", "esercizio": es } })).await;
+    for e in [&direzione, &senza] {
+        let (stato, n) = b.chiama("POST", &format!("/alberi/{albero}/nodi"), Some(&admin), Some(json!({ "elemento": e }))).await;
+        assert_eq!(stato, StatusCode::OK, "{n}");
+    }
+    let titoli = |a: &Value| a["nodi"].as_array().unwrap().iter().map(|n| n["titolo"].as_str().unwrap().to_owned()).collect::<Vec<_>>();
+    let (stato, a) = b.chiama("GET", &format!("/alberi/{albero}?lingua=en"), Some(&admin), None).await;
+    assert_eq!(stato, StatusCode::OK, "{a}");
+    assert_eq!(titoli(&a), ["Technical department", "Direzione acquisti"], "dove manca la traduzione, la principale: {a}");
+    let (_, a) = b.chiama("GET", &format!("/alberi/{albero}"), Some(&admin), None).await;
+    assert_eq!(titoli(&a), ["Direzione tecnica", "Direzione acquisti"]);
+    assert_eq!(b.chiama("GET", &format!("/alberi/{albero}?lingua=fr"), Some(&admin), None).await.0, StatusCode::BAD_REQUEST);
 }

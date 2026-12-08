@@ -1,5 +1,5 @@
 // indicatori-nodo.view.ts
-import { html, nothing, t } from 'nucleo';
+import { html, nothing, t, traduci } from 'nucleo';
 import { messaggio } from 'ordito-base-ui/condivisi/messaggio';
 import { ANDAMENTI, numero, PERIODICITA, STATI } from '../piano.model';
 import type { Ctx, Actions } from './indicatori-nodo';
@@ -31,7 +31,7 @@ export default ({ s, p }: Ctx, a: Actions) => {
                     @change=${(e: Event) => a.target(i, v, (e.target as HTMLInputElement).value)} />`
                 : numero(v.target, i.decimali)}</td>
               <td data-etichetta=${t('Consuntivo')}>${numero(v.consuntivo, i.decimali)}</td>
-              <td data-etichetta=${t('Stato')}><span class=${STATI[v.stato].classe}>${STATI[v.stato].etichetta}</span></td>
+              <td data-etichetta=${t('Stato')}><span class=${STATI[v.stato].classe}>${traduci(STATI[v.stato].etichetta)}</span></td>
             </tr>`)}</tbody>
           </table>
         </article>`)}

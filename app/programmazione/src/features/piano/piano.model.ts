@@ -1,13 +1,14 @@
 // piano.model.ts — le funzioni pure delle pagine del piano: i nomi degli stati, i numeri, le righe della
 // consuntivazione. Senza stato.
 
+import { frase } from 'nucleo';
 import type { IndicatoreDelPiano as Indicatore, NodoAlbero, StatoDelValore, TipoAlbero, TipoDiNodo, ValoreDelPeriodo } from '@gen/api';
 
 export const STATI: Record<StatoDelValore, { etichetta: string; classe: string }> = {
-  in_lavorazione: { etichetta: 'In lavorazione', classe: 'stato aspetta' },
-  proposto: { etichetta: 'Proposto', classe: 'stato colorato' },
-  validato: { etichetta: 'Validato', classe: 'stato ok' },
-  respinto: { etichetta: 'Respinto', classe: 'stato male' },
+  in_lavorazione: { etichetta: frase('In lavorazione'), classe: 'stato aspetta' },
+  proposto: { etichetta: frase('Proposto'), classe: 'stato colorato' },
+  validato: { etichetta: frase('Validato'), classe: 'stato ok' },
+  respinto: { etichetta: frase('Respinto'), classe: 'stato male' },
 };
 
 export const ANDAMENTI = [

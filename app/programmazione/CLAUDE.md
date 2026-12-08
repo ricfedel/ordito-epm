@@ -15,5 +15,7 @@ Qui va solo ciò che è di questa app: il dominio, le rotte principali, il backe
 - `/piano/:albero/variazioni`, `/piano/:albero/storia`, `/piano/:albero/relazione` (R3): le variazioni del piano, la
   storia col confronto fra revisioni, la relazione col raggiungimento e le forzature. Le funzioni pure in
   `variazioni.model.ts`.
+- `/piano/:albero/nodi/:nodo/storia` (R6): la storia di un nodo, coi cambi di ogni revisione. Gli alberi si leggono
+  nella lingua dell'interfaccia, se il modello la ha (`lingua-dei-dati.ts`).
 - Un piano da guardare: il server avviato con `EPM_PACCHETTO=esempi/comune-esempio` su un database vuoto, poi
   `EPM_PASSWORD=… node esempi/comune-esempio/prove/giro.mjs` dalla radice (stampa l'indirizzo del piano).
