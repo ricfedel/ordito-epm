@@ -54,5 +54,26 @@
       "mese_fine": 6,
       "giorno_fine": 30
     }
+  },
+  {
+    "collezione": "tipi_incarico",
+    "dati": {
+      "nome": "Responsabile",
+      "unico": true
+    }
+  },
+  {
+    "collezione": "tipi_incarico",
+    "dati": {
+      "nome": "Referente",
+      "unico": false
+    }
+  },
+  {
+    "collezione": "tipi_incarico",
+    "dati": {
+      "nome": "Collaboratore",
+      "unico": false
+    }
   }
 ]

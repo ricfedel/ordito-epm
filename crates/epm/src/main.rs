@@ -53,9 +53,10 @@ pub fn app(stato: Stato) -> axum::Router {
     api.with_state(stato).fallback(ordito_base::interfaccia::servi::<Interfaccia>)
 }
 
-/// Lo stato con le regole di EPM: il calendario a fasi (`ordito-ente`) e gli alberi (`ordito-albero`).
+/// Lo stato con le regole di EPM: il calendario a fasi, le persone e i profili (`ordito-ente`), gli alberi
+/// (`ordito-albero`).
 pub fn con_le_regole(stato: Stato) -> Stato {
-    stato.con_regole(Arc::new(Insieme(vec![Arc::new(ordito_ente::Calendario::default()), Arc::new(ordito_albero::RegoleAlbero)])))
+    stato.con_regole(Arc::new(Insieme(vec![Arc::new(ordito_ente::Calendario::default()), Arc::new(ordito_ente::Persone), Arc::new(ordito_albero::RegoleAlbero)])))
 }
 
 /// Più regole in fila: la prima che rifiuta ferma la scrittura. Lo stato ne tiene una sola; se servirà anche al CMS o

@@ -132,6 +132,17 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
   Misura su 3.000 nodi (100 settori con 29 uffici, in release): un nodo nuovo 5,3 ms, l'albero intero coi titoli
   17,4 ms, il riporto 4,1 s; in debug 9,3 ms, 110 ms e 12,2 s.
 
+- **R1c fatta** (8 dicembre 2026). Nel modulo `ente` (1.1.0) le persone (collegate all'utente di Ordito), i tipi
+  d'incarico (Responsabile unico, Referente, Collaboratore), gli incarichi (persona, tipo, struttura, esercizio, dal…
+  al…) e i profili per esercizio (persona, esercizio, ruolo). Le regole in `Persone`, in fila con il calendario e gli
+  alberi: la struttura è l'elemento di un nodo aperto di un albero dell'esercizio e le date stanno dentro l'esercizio;
+  una persona non ha due incarichi dello stesso tipo sulla stessa struttura in giorni comuni, un tipo unico ha una
+  persona sola per struttura alla volta (422, col chi e il quando); una modifica si giudica coi dati di prima più
+  quelli nuovi. Un profilo per persona ed esercizio, con un ruolo che c'è. Chi non è amministratore scrive gli
+  elementi di un esercizio solo col profilo che ha lì e solo quello che il suo ruolo permette (403); il ruolo
+  dell'utente resta il primo filtro, il profilo restringe e non allarga; la lettura non passa dai profili. Un ruolo
+  che cambia con l'esercizio vorrebbe un `Chi` con più ruoli in Ordito.
+
 ## 8. Le prove che non si saltano
 
 1. Ogni scrittura del prodotto passa da un `Lavoro` e lascia la sua revisione.

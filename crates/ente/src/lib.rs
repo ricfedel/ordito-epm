@@ -1,4 +1,5 @@
-//! L'ente, gli esercizi e il calendario a fasi di EPM (R1a).
+//! L'ente, gli esercizi e il calendario a fasi di EPM (R1a); le persone, gli incarichi e i profili per esercizio (R1c,
+//! [`Persone`], nel modulo `persone`).
 //!
 //! I dati sono elementi del motore dei dati, nel modulo `ente` compilato qui dentro (`modulo/`): l'ente, gli esercizi
 //! con il loro flusso (in preparazione, aperto, chiuso), le fasi di ogni esercizio, le fasi tipo da cui «Prepara il
@@ -32,6 +33,9 @@ use serde_json::{Map, Value};
 use sqlx::PgConnection;
 use uuid::Uuid;
 
+mod persone;
+pub use persone::Persone;
+
 #[derive(rust_embed::Embed)]
 #[folder = "modulo"]
 struct Modulo;
@@ -41,8 +45,8 @@ pub fn pacchetto() -> anyhow::Result<Pacchetto> {
     pacchetto_da("ente", |file| Modulo::get(file).map(|f| String::from_utf8(f.data.into_owned())).transpose().context("non è UTF-8"))
 }
 
-/// Le collezioni del calendario stesso: non stanno sotto le sue fasi.
-const DEL_CALENDARIO: [&str; 4] = ["ente", "esercizi", "fasi_esercizio", "fasi_tipo"];
+/// Le collezioni del calendario stesso, e i profili, che dicono chi lavora nell'esercizio: non stanno sotto le fasi.
+const DEL_CALENDARIO: [&str; 5] = ["ente", "esercizi", "fasi_esercizio", "fasi_tipo", "profili"];
 
 /// Le regole del calendario a fasi. `oggi` è il giorno con cui si giudica (nelle prove, un altro).
 pub struct Calendario {
@@ -126,30 +130,30 @@ impl Calendario {
             .collect();
         Err(Errore::Conflitto(format!("«{}» dell'esercizio {anno} si scrive solo in una fase aperta: {}", c.etichetta, quali.join("; "))))
     }
+}
 
-    /// Gli esercizi toccati da una scrittura: quello dei dati nuovi e, in una modifica, quello di prima.
-    async fn toccati(db: &mut PgConnection, c: &Collezione, id: Option<Uuid>, dati: &Map<String, Value>) -> Esito<Vec<Uuid>> {
-        let mut esercizi: Vec<Uuid> = esercizio_di(dati).into_iter().collect();
-        if let Some(id) = id
-            && c.campo("esercizio").is_some()
-            && let Some(schema) = ordito_dati::tabelle::schema_del_prodotto(&mut *db).await?
+/// Gli esercizi toccati da una scrittura: quello dei dati nuovi e, in una modifica, quello di prima.
+pub(crate) async fn toccati(db: &mut PgConnection, c: &Collezione, id: Option<Uuid>, dati: &Map<String, Value>) -> Esito<Vec<Uuid>> {
+    let mut esercizi: Vec<Uuid> = esercizio_di(dati).into_iter().collect();
+    if let Some(id) = id
+        && c.campo("esercizio").is_some()
+        && let Some(schema) = ordito_dati::tabelle::schema_del_prodotto(&mut *db).await?
+    {
+        let prima: Option<Option<Uuid>> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+            "select esercizio from {}.{} where id = $1",
+            ordito_dati::tabelle::q(&schema),
+            ordito_dati::tabelle::q(&c.nome)
+        )))
+        .bind(id)
+        .fetch_optional(&mut *db)
+        .await?;
+        if let Some(e) = prima.flatten()
+            && !esercizi.contains(&e)
         {
-            let prima: Option<Option<Uuid>> = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
-                "select esercizio from {}.{} where id = $1",
-                ordito_dati::tabelle::q(&schema),
-                ordito_dati::tabelle::q(&c.nome)
-            )))
-            .bind(id)
-            .fetch_optional(&mut *db)
-            .await?;
-            if let Some(e) = prima.flatten()
-                && !esercizi.contains(&e)
-            {
-                esercizi.push(e);
-            }
+            esercizi.push(e);
         }
-        Ok(esercizi)
     }
+    Ok(esercizi)
 }
 
 impl Regole for Calendario {
@@ -167,7 +171,7 @@ impl Regole for Calendario {
             if DEL_CALENDARIO.contains(&c.nome.as_str()) {
                 return Ok(());
             }
-            for e in Self::toccati(db, c, id, dati).await? {
+            for e in toccati(db, c, id, dati).await? {
                 self.esigi(db, c, e).await?;
             }
             Ok(())
@@ -199,7 +203,7 @@ mod prove {
     #[test]
     fn il_modulo_si_legge() {
         let p = pacchetto().unwrap();
-        assert_eq!((p.nome.as_str(), p.contenuti.len()), ("ente", 4));
+        assert_eq!((p.nome.as_str(), p.contenuti.len()), ("ente", 7));
     }
 
     #[test]

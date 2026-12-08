@@ -18,6 +18,22 @@
       {
         "collezione": "fasi_tipo",
         "leggere": true
+      },
+      {
+        "collezione": "persone",
+        "leggere": true
+      },
+      {
+        "collezione": "tipi_incarico",
+        "leggere": true
+      },
+      {
+        "collezione": "incarichi",
+        "leggere": true
+      },
+      {
+        "collezione": "profili",
+        "leggere": true
       }
     ]
   }
