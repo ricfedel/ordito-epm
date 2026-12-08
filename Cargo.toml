@@ -2,7 +2,7 @@
 # Ordito si prendono per percorso, dal repository accanto (../AI/NUCLEO/ordito); poi per git, con un tag.
 [workspace]
 resolver = "3"
-members = ["crates/albero", "crates/ente", "crates/epm", "crates/piano", "crates/valutazione"]
+members = ["crates/albero", "crates/ente", "crates/epm", "crates/piano", "crates/rischi", "crates/valutazione"]
 
 [workspace.package]
 version = "0.1.0"
@@ -15,6 +15,7 @@ ordito-ente = { path = "crates/ente" }
 ordito-albero = { path = "crates/albero" }
 ordito-piano = { path = "crates/piano" }
 ordito-valutazione = { path = "crates/valutazione" }
+ordito-rischi = { path = "crates/rischi" }
 anyhow = "1.0.104"
 chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
 uuid = { version = "1", features = ["v4"] }

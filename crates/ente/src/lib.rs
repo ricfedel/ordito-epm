@@ -34,7 +34,7 @@ use sqlx::PgConnection;
 use uuid::Uuid;
 
 mod persone;
-pub use persone::Persone;
+pub use persone::{Persone, nomi_delle_persone, persone_dell_utente};
 
 #[derive(rust_embed::Embed)]
 #[folder = "modulo"]

@@ -1,0 +1,80 @@
+{
+  "probabilita": [
+    {
+      "etichetta": "Rara"
+    },
+    {
+      "etichetta": "Improbabile"
+    },
+    {
+      "etichetta": "Possibile"
+    },
+    {
+      "etichetta": "Probabile"
+    },
+    {
+      "etichetta": "Quasi certa"
+    }
+  ],
+  "impatto": [
+    {
+      "etichetta": "Trascurabile"
+    },
+    {
+      "etichetta": "Lieve"
+    },
+    {
+      "etichetta": "Moderato"
+    },
+    {
+      "etichetta": "Grave"
+    },
+    {
+      "etichetta": "Gravissimo"
+    }
+  ],
+  "soglie": [
+    {
+      "nome": "basso",
+      "etichetta": "Basso",
+      "da": 1
+    },
+    {
+      "nome": "medio",
+      "etichetta": "Medio",
+      "da": 5
+    },
+    {
+      "nome": "alto",
+      "etichetta": "Alto",
+      "da": 10
+    },
+    {
+      "nome": "critico",
+      "etichetta": "Critico",
+      "da": 17
+    }
+  ],
+  "categorie": [
+    {
+      "codice": "OPE",
+      "etichetta": "Operativo"
+    },
+    {
+      "codice": "LEG",
+      "etichetta": "Legale e di conformità"
+    },
+    {
+      "codice": "FIN",
+      "etichetta": "Finanziario"
+    },
+    {
+      "codice": "REP",
+      "etichetta": "Reputazionale"
+    },
+    {
+      "codice": "COR",
+      "etichetta": "Corruttivo"
+    }
+  ]
+}

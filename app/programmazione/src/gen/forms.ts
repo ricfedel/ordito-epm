@@ -111,6 +111,16 @@ export const schema = {
       'voci': { type: 'boolean', required: true },
     },
   } as FormSchema<T.AzioniPossibili>,
+  'AzioniSulRischio': {
+    name: 'AzioniSulRischio',
+    fields: {
+      'chiudi': { type: 'boolean', required: true },
+      'misure': { type: 'boolean', required: true },
+      'modificare': { type: 'boolean', required: true },
+      'riapri': { type: 'boolean', required: true },
+      'riesame': { type: 'boolean', required: true },
+    },
+  } as FormSchema<T.AzioniSulRischio>,
   'CambioDelNodo': {
     name: 'CambioDelNodo',
     fields: {
@@ -195,6 +205,25 @@ export const schema = {
       'ordine': { type: 'integer', required: true },
     },
   } as FormSchema<T.Cartella>,
+  'CategoriaDiRischio': {
+    name: 'CategoriaDiRischio',
+    fields: {
+      'codice': { type: 'string', required: true },
+      'etichetta': { type: 'string', required: true },
+      'traduzioni': { type: 'object' },
+    },
+  } as FormSchema<T.CategoriaDiRischio>,
+  'CellaDellaMappa': {
+    name: 'CellaDellaMappa',
+    fields: {
+      'attuali': { type: 'integer', required: true },
+      'impatto': { type: 'integer', required: true },
+      'inerenti': { type: 'integer', required: true },
+      'livello': { type: 'string', required: true },
+      'probabilita': { type: 'integer', required: true },
+      'punteggio': { type: 'integer', required: true },
+    },
+  } as FormSchema<T.CellaDellaMappa>,
   'ChiSono': {
     name: 'ChiSono',
     fields: {
@@ -357,6 +386,14 @@ export const schema = {
       'collezione': { type: 'string', required: true },
     },
   } as FormSchema<T.ContestoCruscotto>,
+  'ContoPerLivello': {
+    name: 'ContoPerLivello',
+    fields: {
+      'attuali': { type: 'integer', required: true },
+      'inerenti': { type: 'integer', required: true },
+      'livello': { type: 'string', required: true },
+    },
+  } as FormSchema<T.ContoPerLivello>,
   'CorpoDellaTransizione': {
     name: 'CorpoDellaTransizione',
     fields: {
@@ -700,6 +737,46 @@ export const schema = {
       'nome': { type: 'string', required: true },
     },
   } as FormSchema<T.Linguetta>,
+  'LivelloDellaScala': {
+    name: 'LivelloDellaScala',
+    fields: {
+      'descrizione': { type: 'string' },
+      'etichetta': { type: 'string', required: true },
+      'traduzioni': { type: 'object' },
+    },
+  } as FormSchema<T.LivelloDellaScala>,
+  'MappaDeiRischi': {
+    name: 'MappaDeiRischi',
+    fields: {
+      'aperti': { type: 'integer', required: true },
+      'celle': { type: 'array', required: true },
+      'chiusi': { type: 'integer', required: true },
+      'livelli': { type: 'array', required: true },
+      'misureScadute': { type: 'integer', required: true },
+    },
+  } as FormSchema<T.MappaDeiRischi>,
+  'MatriceDeiRischi': {
+    name: 'MatriceDeiRischi',
+    fields: {
+      'categorie': { type: 'array' },
+      'impatto': { type: 'array', required: true },
+      'probabilita': { type: 'array', required: true },
+      'soglie': { type: 'array', required: true },
+    },
+  } as FormSchema<T.MatriceDeiRischi>,
+  'MisuraDelRischio': {
+    name: 'MisuraDelRischio',
+    fields: {
+      'descrizione': { type: 'string', required: true },
+      'fattaIl': { type: 'string' },
+      'id': { type: 'string', required: true },
+      'puoiAggiornare': { type: 'boolean', required: true },
+      'responsabile': { type: 'object' },
+      'scadenza': { type: 'string' },
+      'scaduta': { type: 'boolean', required: true },
+      'stato': { type: 'object', required: true },
+    },
+  } as FormSchema<T.MisuraDelRischio>,
   'MisuraRiquadro': {
     name: 'MisuraRiquadro',
     fields: {
@@ -783,6 +860,26 @@ export const schema = {
       'unita': { type: 'string' },
     },
   } as FormSchema<T.ModificaIndicatore>,
+  'ModificaMisura': {
+    name: 'ModificaMisura',
+    fields: {
+      'descrizione': { type: 'string' },
+      'responsabile': { type: 'string' },
+      'scadenza': { type: 'string' },
+      'stato': { type: 'object' },
+    },
+  } as FormSchema<T.ModificaMisura>,
+  'ModificaRischio': {
+    name: 'ModificaRischio',
+    fields: {
+      'categoria': { type: 'string' },
+      'descrizione': { type: 'string' },
+      'impatto': { type: 'integer' },
+      'probabilita': { type: 'integer' },
+      'responsabile': { type: 'string' },
+      'titolo': { type: 'string' },
+    },
+  } as FormSchema<T.ModificaRischio>,
   'ModificaUtente': {
     name: 'ModificaUtente',
     fields: {
@@ -836,6 +933,12 @@ export const schema = {
       'versione': { type: 'string', required: true },
     },
   } as FormSchema<T.ModuloInstallato>,
+  'MotivoDelRischio': {
+    name: 'MotivoDelRischio',
+    fields: {
+      'motivo': { type: 'string' },
+    },
+  } as FormSchema<T.MotivoDelRischio>,
   'NodoAlbero': {
     name: 'NodoAlbero',
     fields: {
@@ -868,6 +971,16 @@ export const schema = {
       'titolo': { type: 'string' },
     },
   } as FormSchema<T.NodoAllaRevisione>,
+  'NodoDelRischio': {
+    name: 'NodoDelRischio',
+    fields: {
+      'albero': { type: 'string', required: true },
+      'codice': { type: 'string', required: true },
+      'id': { type: 'string', required: true },
+      'posizione': { type: 'string', required: true },
+      'titolo': { type: 'string' },
+    },
+  } as FormSchema<T.NodoDelRischio>,
   'NodoNelConfronto': {
     name: 'NodoNelConfronto',
     fields: {
@@ -888,6 +1001,14 @@ export const schema = {
       'raggiungimento': { type: 'number', required: true },
     },
   } as FormSchema<T.NuovaForzatura>,
+  'NuovaMisura': {
+    name: 'NuovaMisura',
+    fields: {
+      'descrizione': { type: 'string', required: true },
+      'responsabile': { type: 'string' },
+      'scadenza': { type: 'string' },
+    },
+  } as FormSchema<T.NuovaMisura>,
   'NuovaScheda': {
     name: 'NuovaScheda',
     fields: {
@@ -990,6 +1111,18 @@ export const schema = {
       'ids': { type: 'array', required: true },
     },
   } as FormSchema<T.NuovoOrdine>,
+  'NuovoRischio': {
+    name: 'NuovoRischio',
+    fields: {
+      'categoria': { type: 'string' },
+      'descrizione': { type: 'string' },
+      'impatto': { type: 'integer', required: true },
+      'nodo': { type: 'string', required: true },
+      'probabilita': { type: 'integer', required: true },
+      'responsabile': { type: 'string' },
+      'titolo': { type: 'string', required: true },
+    },
+  } as FormSchema<T.NuovoRischio>,
   'NuovoToken': {
     name: 'NuovoToken',
     fields: {
@@ -1128,6 +1261,13 @@ export const schema = {
       'nome': { type: 'string', required: true },
     },
   } as FormSchema<T.Persona>,
+  'PersonaDelRischio': {
+    name: 'PersonaDelRischio',
+    fields: {
+      'id': { type: 'string', required: true },
+      'nome': { type: 'string', required: true },
+    },
+  } as FormSchema<T.PersonaDelRischio>,
   'PersonaDellaScheda': {
     name: 'PersonaDellaScheda',
     fields: {
@@ -1367,6 +1507,23 @@ export const schema = {
       'testo': { type: 'string', required: true },
     },
   } as FormSchema<T.RichiestaImportazione>,
+  'RiesameDelRischio': {
+    name: 'RiesameDelRischio',
+    fields: {
+      'autore': { type: 'string', required: true },
+      'nota': { type: 'string' },
+      'quando': { type: 'string', required: true },
+      'valutazione': { type: 'object', required: true },
+    },
+  } as FormSchema<T.RiesameDelRischio>,
+  'RiesameNuovo': {
+    name: 'RiesameNuovo',
+    fields: {
+      'impatto': { type: 'integer', required: true },
+      'nota': { type: 'string' },
+      'probabilita': { type: 'integer', required: true },
+    },
+  } as FormSchema<T.RiesameNuovo>,
   'RifiutoDellaForzatura': {
     name: 'RifiutoDellaForzatura',
     fields: {
@@ -1435,6 +1592,43 @@ export const schema = {
       'vista': { type: 'string' },
     },
   } as FormSchema<T.Riquadro>,
+  'RischioDelRegistro': {
+    name: 'RischioDelRegistro',
+    fields: {
+      'categoria': { type: 'string' },
+      'codice': { type: 'string', required: true },
+      'descrizione': { type: 'string' },
+      'esercizio': { type: 'string', required: true },
+      'id': { type: 'string', required: true },
+      'inerente': { type: 'object', required: true },
+      'misure': { type: 'array', required: true },
+      'motivo': { type: 'string' },
+      'nodo': { type: 'object', required: true },
+      'puoi': { type: 'object', required: true },
+      'residuo': { type: 'object' },
+      'responsabile': { type: 'object' },
+      'riesami': { type: 'array', required: true },
+      'stato': { type: 'object', required: true },
+      'titolo': { type: 'string', required: true },
+    },
+  } as FormSchema<T.RischioDelRegistro>,
+  'RischioInElenco': {
+    name: 'RischioInElenco',
+    fields: {
+      'categoria': { type: 'string' },
+      'codice': { type: 'string', required: true },
+      'esercizio': { type: 'string', required: true },
+      'id': { type: 'string', required: true },
+      'inerente': { type: 'object', required: true },
+      'misureAperte': { type: 'integer', required: true },
+      'misureScadute': { type: 'integer', required: true },
+      'nodo': { type: 'object', required: true },
+      'residuo': { type: 'object' },
+      'responsabile': { type: 'object' },
+      'stato': { type: 'object', required: true },
+      'titolo': { type: 'string', required: true },
+    },
+  } as FormSchema<T.RischioInElenco>,
   'RisultatiDellaCollezione': {
     name: 'RisultatiDellaCollezione',
     fields: {
@@ -1545,6 +1739,15 @@ export const schema = {
       'telefono': { type: 'string', maxLength: 30 },
     },
   } as FormSchema<T.Societa>,
+  'SogliaDiRischio': {
+    name: 'SogliaDiRischio',
+    fields: {
+      'da': { type: 'integer', required: true, minimum: 0 },
+      'etichetta': { type: 'string', required: true },
+      'nome': { type: 'string', required: true },
+      'traduzioni': { type: 'object' },
+    },
+  } as FormSchema<T.SogliaDiRischio>,
   'Sorgente': {
     name: 'Sorgente',
     fields: {
@@ -1743,6 +1946,15 @@ export const schema = {
       'valore': { type: 'string', required: true },
     },
   } as FormSchema<T.ValoreProposto>,
+  'ValutazioneDelRischio': {
+    name: 'ValutazioneDelRischio',
+    fields: {
+      'impatto': { type: 'integer', required: true },
+      'livello': { type: 'string', required: true },
+      'probabilita': { type: 'integer', required: true },
+      'punteggio': { type: 'integer', required: true },
+    },
+  } as FormSchema<T.ValutazioneDelRischio>,
   'VariazioneDelPiano': {
     name: 'VariazioneDelPiano',
     fields: {

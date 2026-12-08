@@ -2898,6 +2898,7 @@ dependencies = [
  "ordito-dati",
  "ordito-ente",
  "ordito-piano",
+ "ordito-rischi",
  "ordito-valutazione",
  "rust-embed",
  "serde",
@@ -2950,6 +2951,24 @@ dependencies = [
 ]
 
 [[package]]
+name = "ordito-rischi"
+version = "0.1.0"
+dependencies = [
+ "axum",
+ "chrono",
+ "ordito-albero",
+ "ordito-base",
+ "ordito-dati",
+ "ordito-ente",
+ "serde",
+ "serde_json",
+ "sqlx",
+ "utoipa",
+ "utoipa-axum",
+ "uuid",
+]
+
+[[package]]
 name = "ordito-stampe"
 version = "0.1.0"
 dependencies = [
@@ -2965,7 +2984,6 @@ dependencies = [
 name = "ordito-valutazione"
 version = "0.1.0"
 dependencies = [
- "anyhow",
  "axum",
  "chrono",
  "ordito-albero",

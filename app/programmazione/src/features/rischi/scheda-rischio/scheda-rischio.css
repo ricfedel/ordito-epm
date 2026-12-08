@@ -1,0 +1,24 @@
+scheda-rischio { display: block; }
+scheda-rischio .pagina { --pagina-larghezza: 64rem; }
+scheda-rischio h1 { overflow-wrap: anywhere; }
+scheda-rischio h2 { margin: 0 0 0.25rem; font-size: 1.15rem; }
+scheda-rischio .carta { display: grid; gap: 0.6rem; }
+scheda-rischio .testata p { margin: 0; }
+scheda-rischio dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: 0.75rem; margin: 0; }
+scheda-rischio dt { color: var(--testo-tenue); font-size: 0.85rem; }
+scheda-rischio dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; align-items: center; }
+scheda-rischio .due { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+scheda-rischio select { max-width: 100%; }
+scheda-rischio textarea, scheda-rischio input:not([type]) { width: 100%; }
+scheda-rischio .elenco { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+scheda-rischio .elenco li { display: flex; flex-wrap: wrap; gap: 0.25rem 0.75rem; align-items: center; overflow-wrap: anywhere; }
+scheda-rischio .misura .cosa { flex: 1 1 16rem; display: grid; min-width: 0; }
+scheda-rischio .stato-misura { display: flex; gap: 0.4rem; align-items: center; white-space: nowrap; }
+scheda-rischio .nuova-misura { display: grid; gap: 0.6rem; border-top: 1px solid var(--bordo); padding-top: 0.75rem; }
+scheda-rischio .nota { color: var(--testo-tenue); font-weight: 400; }
+scheda-rischio .posizione { color: var(--testo-tenue); font-variant-numeric: tabular-nums; }
+scheda-rischio .tono-0 { --tono: var(--successo); }
+scheda-rischio .tono-1 { --tono: var(--attenzione); }
+scheda-rischio .tono-2 { --tono: color-mix(in srgb, var(--attenzione) 45%, var(--pericolo)); }
+scheda-rischio .tono-3 { --tono: var(--pericolo); }
+scheda-rischio .stato[class*='tono-'] { --stato-colore: var(--tono); color: var(--tono); }

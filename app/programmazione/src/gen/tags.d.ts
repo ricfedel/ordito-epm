@@ -66,6 +66,7 @@ declare global {
     'panoramica-contenuti': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/dati-ui/src/contenuti/panoramica-contenuti/panoramica-contenuti').props>;
     'programmazione-piano': import('nucleo').ElementOf<typeof import('../features/piano/programmazione-piano/programmazione-piano').props>;
     'proposta-variazione': import('nucleo').ElementOf<typeof import('../features/piano/proposta-variazione/proposta-variazione').props>;
+    'registro-rischi': import('nucleo').ElementOf<typeof import('../features/rischi/registro-rischi/registro-rischi').props>;
     'relazione-piano': import('nucleo').ElementOf<typeof import('../features/piano/relazione-piano/relazione-piano').props>;
     'ricerca-rapida': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/dati-ui/src/contenuti/ricerca-rapida/ricerca-rapida').props>;
     'righe-documento': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/dati-ui/src/contenuti/righe-documento/righe-documento').props>;
@@ -79,6 +80,7 @@ declare global {
     'scheda-elemento': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/dati-ui/src/contenuti/scheda-elemento/scheda-elemento').props>;
     'scheda-flusso': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/dati-ui/src/modello/scheda-flusso/scheda-flusso').props>;
     'scheda-indicatore': import('nucleo').ElementOf<typeof import('../features/piano/scheda-indicatore/scheda-indicatore').props>;
+    'scheda-rischio': import('nucleo').ElementOf<typeof import('../features/rischi/scheda-rischio/scheda-rischio').props>;
     'scheda-ruolo': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/base-ui/src/amministrazione/scheda-ruolo/scheda-ruolo').props>;
     'scheda-valutazione': import('nucleo').ElementOf<typeof import('../features/valutazione/scheda-valutazione/scheda-valutazione').props>;
     'scheda-webhook': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/base-ui/src/amministrazione/scheda-webhook/scheda-webhook').props>;

@@ -20,5 +20,7 @@ Qui va solo ciò che è di questa app: il dominio, le rotte principali, il backe
 - `/valutazione`, `/valutazione/:scheda` (R7, `src/features/valutazione/`): le schede della valutazione individuale e
   una scheda (obiettivi, punteggi, conto, comandi). Le API: `valutazioneApi`; le funzioni pure in
   `valutazione.model.ts`. Dal modulo del piano si prende solo ciò che esporta `features/piano/index.ts`.
+- `/rischi`, `/rischi/:rischio` (R8, `src/features/rischi/`): il registro dei rischi con la mappa, e un rischio
+  (riesami, misure, chiusura). Le API: `rischiApi`; le funzioni pure in `rischi.model.ts`.
 - Un piano da guardare: il server avviato con `EPM_PACCHETTO=esempi/comune-esempio` su un database vuoto, poi
   `EPM_PASSWORD=… node esempi/comune-esempio/prove/giro.mjs` dalla radice (stampa l'indirizzo del piano).

@@ -5932,6 +5932,892 @@
         }
       }
     },
+    "/api/rischi": {
+      "get": {
+        "tags": [
+          "rischi"
+        ],
+        "summary": "I rischi che chi legge vede: con `leggere` su `_rischi` tutti, se no quelli di cui è responsabile (del rischio o di\nuna sua misura). In ordine di codice.",
+        "operationId": "rischiElenco",
+        "parameters": [
+          {
+            "name": "esercizio",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "albero",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "nodo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "lingua",
+            "in": "query",
+            "description": "Una delle lingue del modello dei dati, per i titoli dei nodi.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/RischioInElenco"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "rischi"
+        ],
+        "summary": "Un rischio nuovo su un nodo aperto: dell'esercizio del nodo, col codice che segue.",
+        "operationId": "rischiCrea",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuovoRischio"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RischioDelRegistro"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rischi/mappa": {
+      "get": {
+        "tags": [
+          "rischi"
+        ],
+        "summary": "La mappa dei rischi aperti di un esercizio (o di un suo albero): chi ha `leggere` su `_rischi`.",
+        "operationId": "rischiMappa",
+        "parameters": [
+          {
+            "name": "esercizio",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "albero",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MappaDeiRischi"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rischi/matrice": {
+      "get": {
+        "tags": [
+          "rischi"
+        ],
+        "summary": "La matrice dei rischi; con `lingua`, le etichette in quella lingua.",
+        "operationId": "rischiMatrice",
+        "parameters": [
+          {
+            "name": "lingua",
+            "in": "query",
+            "description": "Una delle lingue del modello; senza, la principale.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatriceDeiRischi"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "rischi"
+        ],
+        "summary": "Scrive la matrice dei rischi (gli amministratori).",
+        "operationId": "rischiMatriceScrivi",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MatriceDeiRischi"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MatriceDeiRischi"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rischi/misure/{id}": {
+      "patch": {
+        "tags": [
+          "rischi"
+        ],
+        "summary": "Cambia una misura: chi gestisce il rischio tutto, il responsabile della misura solo lo stato. Fatta, prende la data\ndi oggi; tornata indietro, la perde.",
+        "operationId": "rischiMisuraModifica",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModificaMisura"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RischioDelRegistro"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rischi/{id}": {
+      "get": {
+        "tags": [
+          "rischi"
+        ],
+        "summary": "Un rischio intero, con le misure e i riesami; con `lingua`, il titolo del nodo in quella lingua.",
+        "operationId": "rischiLeggi",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "lingua",
+            "in": "query",
+            "description": "Una delle lingue del modello; senza, la principale.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RischioDelRegistro"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "rischi"
+        ],
+        "summary": "Cambia un rischio aperto: titolo, descrizione, categoria, la valutazione inerente, il responsabile.",
+        "operationId": "rischiModifica",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModificaRischio"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RischioDelRegistro"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rischi/{id}/chiudi": {
+      "post": {
+        "tags": [
+          "rischi"
+        ],
+        "summary": "Chiude un rischio, col motivo.",
+        "operationId": "rischiChiudi",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MotivoDelRischio"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RischioDelRegistro"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rischi/{id}/misure": {
+      "post": {
+        "tags": [
+          "rischi"
+        ],
+        "summary": "Una misura di trattamento nuova, da fare.",
+        "operationId": "rischiMisuraCrea",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuovaMisura"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RischioDelRegistro"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rischi/{id}/riapri": {
+      "post": {
+        "tags": [
+          "rischi"
+        ],
+        "summary": "Riapre un rischio chiuso, col motivo.",
+        "operationId": "rischiRiapri",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MotivoDelRischio"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RischioDelRegistro"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/rischi/{id}/riesame": {
+      "post": {
+        "tags": [
+          "rischi"
+        ],
+        "summary": "Un riesame: la valutazione residua, con la nota. Resta nella serie dei riesami.",
+        "operationId": "rischiRiesame",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RiesameNuovo"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RischioDelRegistro"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/ruoli": {
       "get": {
         "tags": [
@@ -8967,6 +9853,34 @@
           }
         }
       },
+      "AzioniSulRischio": {
+        "type": "object",
+        "description": "Che cosa può fare chi legge (fuori dal calendario, che decide alla scrittura).",
+        "required": [
+          "modificare",
+          "riesame",
+          "misure",
+          "chiudi",
+          "riapri"
+        ],
+        "properties": {
+          "chiudi": {
+            "type": "boolean"
+          },
+          "misure": {
+            "type": "boolean"
+          },
+          "modificare": {
+            "type": "boolean"
+          },
+          "riapri": {
+            "type": "boolean"
+          },
+          "riesame": {
+            "type": "boolean"
+          }
+        }
+      },
       "Binario": {
         "type": "string",
         "format": "binary",
@@ -9326,6 +10240,66 @@
           }
         },
         "additionalProperties": false
+      },
+      "CategoriaDiRischio": {
+        "type": "object",
+        "required": [
+          "codice",
+          "etichetta"
+        ],
+        "properties": {
+          "codice": {
+            "type": "string"
+          },
+          "etichetta": {
+            "type": "string"
+          },
+          "traduzioni": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CellaDellaMappa": {
+        "type": "object",
+        "required": [
+          "probabilita",
+          "impatto",
+          "punteggio",
+          "livello",
+          "inerenti",
+          "attuali"
+        ],
+        "properties": {
+          "attuali": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "impatto": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "inerenti": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "livello": {
+            "type": "string"
+          },
+          "probabilita": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "punteggio": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "ChiSono": {
         "type": "object",
@@ -9950,6 +10924,27 @@
           }
         },
         "additionalProperties": false
+      },
+      "ContoPerLivello": {
+        "type": "object",
+        "required": [
+          "livello",
+          "inerenti",
+          "attuali"
+        ],
+        "properties": {
+          "attuali": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "inerenti": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "livello": {
+            "type": "string"
+          }
+        }
       },
       "CorpoDellaTransizione": {
         "type": "object",
@@ -11299,6 +12294,161 @@
         },
         "additionalProperties": false
       },
+      "LivelloDellaScala": {
+        "type": "object",
+        "required": [
+          "etichetta"
+        ],
+        "properties": {
+          "descrizione": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "etichetta": {
+            "type": "string"
+          },
+          "traduzioni": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "MappaDeiRischi": {
+        "type": "object",
+        "description": "La mappa dei rischi aperti di un esercizio (o di un albero).",
+        "required": [
+          "celle",
+          "livelli",
+          "aperti",
+          "chiusi",
+          "misureScadute"
+        ],
+        "properties": {
+          "aperti": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "celle": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CellaDellaMappa"
+            },
+            "description": "Tutte le celle, per probabilità e impatto crescenti."
+          },
+          "chiusi": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "livelli": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContoPerLivello"
+            },
+            "description": "Per soglia, nell'ordine della matrice."
+          },
+          "misureScadute": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "MatriceDeiRischi": {
+        "type": "object",
+        "description": "La matrice dei rischi.",
+        "required": [
+          "probabilita",
+          "impatto",
+          "soglie"
+        ],
+        "properties": {
+          "categorie": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoriaDiRischio"
+            }
+          },
+          "impatto": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LivelloDellaScala"
+            },
+            "description": "I livelli dell'impatto, dal più basso."
+          },
+          "probabilita": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LivelloDellaScala"
+            },
+            "description": "I livelli della probabilità, dal più basso: il valore è la posizione, da 1."
+          },
+          "soglie": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SogliaDiRischio"
+            },
+            "description": "Le soglie dei livelli di rischio sul prodotto P×I, in ordine: la prima da 1."
+          }
+        }
+      },
+      "MisuraDelRischio": {
+        "type": "object",
+        "required": [
+          "id",
+          "descrizione",
+          "stato",
+          "scaduta",
+          "puoiAggiornare"
+        ],
+        "properties": {
+          "descrizione": {
+            "type": "string"
+          },
+          "fattaIl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "puoiAggiornare": {
+            "type": "boolean",
+            "description": "Chi legge può cambiarne lo stato."
+          },
+          "responsabile": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PersonaDelRischio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "scadenza": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`AAAA-MM-GG`."
+          },
+          "scaduta": {
+            "type": "boolean"
+          },
+          "stato": {
+            "$ref": "#/components/schemas/StatoDellaMisura"
+          }
+        }
+      },
       "MisuraRiquadro": {
         "type": "object",
         "description": "Una misura sugli elementi: come gli aggregati, con un'etichetta.",
@@ -11688,6 +12838,88 @@
           }
         }
       },
+      "ModificaMisura": {
+        "type": "object",
+        "description": "I campi della misura da cambiare; il responsabile della misura cambia solo lo stato.",
+        "properties": {
+          "descrizione": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "responsabile": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "scadenza": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stato": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/StatoDellaMisura"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
+      "ModificaRischio": {
+        "type": "object",
+        "description": "I campi da cambiare; un campo assente resta com'è, `null` lo vuota (dove si può).",
+        "properties": {
+          "categoria": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "descrizione": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "impatto": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "probabilita": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "responsabile": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "titolo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "ModificaUtente": {
         "type": "object",
         "description": "I campi indicati cambiano; la password solo se c'è. Un cognome o un'email vuoti si tolgono.",
@@ -11908,6 +13140,18 @@
           }
         }
       },
+      "MotivoDelRischio": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "NodoAlbero": {
         "type": "object",
         "description": "Un nodo come si legge: la gerarchia e il titolo del suo elemento.",
@@ -12045,6 +13289,39 @@
           }
         }
       },
+      "NodoDelRischio": {
+        "type": "object",
+        "description": "Il nodo di un rischio, come lo si mostra.",
+        "required": [
+          "id",
+          "albero",
+          "codice",
+          "posizione"
+        ],
+        "properties": {
+          "albero": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "codice": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "posizione": {
+            "type": "string"
+          },
+          "titolo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Chi legge il rischio vede il titolo del suo nodo."
+          }
+        }
+      },
       "NodoNelConfronto": {
         "type": "object",
         "required": [
@@ -12115,6 +13392,32 @@
             "type": "number",
             "format": "double",
             "description": "In percentuale, da 0 a 100."
+          }
+        },
+        "additionalProperties": false
+      },
+      "NuovaMisura": {
+        "type": "object",
+        "required": [
+          "descrizione"
+        ],
+        "properties": {
+          "descrizione": {
+            "type": "string"
+          },
+          "responsabile": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "scadenza": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`AAAA-MM-GG`."
           }
         },
         "additionalProperties": false
@@ -12474,6 +13777,52 @@
               "format": "uuid"
             },
             "description": "Gli elementi nell'ordine nuovo; quelli non indicati vanno in fondo."
+          }
+        },
+        "additionalProperties": false
+      },
+      "NuovoRischio": {
+        "type": "object",
+        "required": [
+          "nodo",
+          "titolo",
+          "probabilita",
+          "impatto"
+        ],
+        "properties": {
+          "categoria": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "descrizione": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "impatto": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nodo": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "probabilita": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "responsabile": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          },
+          "titolo": {
+            "type": "string"
           }
         },
         "additionalProperties": false
@@ -13005,6 +14354,22 @@
       "Persona": {
         "type": "object",
         "description": "Una persona a cui si può assegnare qualcosa: chiunque sia entrato vede chi sono, non i loro ruoli.",
+        "required": [
+          "id",
+          "nome"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string"
+          }
+        }
+      },
+      "PersonaDelRischio": {
+        "type": "object",
         "required": [
           "id",
           "nome"
@@ -13913,6 +15278,55 @@
         },
         "additionalProperties": false
       },
+      "RiesameDelRischio": {
+        "type": "object",
+        "required": [
+          "quando",
+          "autore",
+          "valutazione"
+        ],
+        "properties": {
+          "autore": {
+            "type": "string"
+          },
+          "nota": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quando": {
+            "type": "string"
+          },
+          "valutazione": {
+            "$ref": "#/components/schemas/ValutazioneDelRischio"
+          }
+        }
+      },
+      "RiesameNuovo": {
+        "type": "object",
+        "required": [
+          "probabilita",
+          "impatto"
+        ],
+        "properties": {
+          "impatto": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nota": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "probabilita": {
+            "type": "integer",
+            "format": "int32"
+          }
+        },
+        "additionalProperties": false
+      },
       "RifiutoDellaForzatura": {
         "type": "object",
         "properties": {
@@ -14185,6 +15599,176 @@
           }
         },
         "additionalProperties": false
+      },
+      "RischioDelRegistro": {
+        "type": "object",
+        "description": "Un rischio intero.",
+        "required": [
+          "id",
+          "codice",
+          "esercizio",
+          "nodo",
+          "titolo",
+          "inerente",
+          "stato",
+          "misure",
+          "riesami",
+          "puoi"
+        ],
+        "properties": {
+          "categoria": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "codice": {
+            "type": "string"
+          },
+          "descrizione": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "esercizio": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "inerente": {
+            "$ref": "#/components/schemas/ValutazioneDelRischio"
+          },
+          "misure": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MisuraDelRischio"
+            }
+          },
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "nodo": {
+            "$ref": "#/components/schemas/NodoDelRischio"
+          },
+          "puoi": {
+            "$ref": "#/components/schemas/AzioniSulRischio"
+          },
+          "residuo": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ValutazioneDelRischio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "responsabile": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PersonaDelRischio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "riesami": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RiesameDelRischio"
+            },
+            "description": "Dal più recente."
+          },
+          "stato": {
+            "$ref": "#/components/schemas/StatoDelRischio"
+          },
+          "titolo": {
+            "type": "string"
+          }
+        }
+      },
+      "RischioInElenco": {
+        "type": "object",
+        "description": "Un rischio nell'elenco.",
+        "required": [
+          "id",
+          "codice",
+          "esercizio",
+          "nodo",
+          "titolo",
+          "inerente",
+          "stato",
+          "misureAperte",
+          "misureScadute"
+        ],
+        "properties": {
+          "categoria": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "codice": {
+            "type": "string"
+          },
+          "esercizio": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "inerente": {
+            "$ref": "#/components/schemas/ValutazioneDelRischio"
+          },
+          "misureAperte": {
+            "type": "integer",
+            "format": "int64",
+            "description": "Le misure da fare o in corso, e quelle scadute fra queste."
+          },
+          "misureScadute": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nodo": {
+            "$ref": "#/components/schemas/NodoDelRischio"
+          },
+          "residuo": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ValutazioneDelRischio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "responsabile": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PersonaDelRischio"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stato": {
+            "$ref": "#/components/schemas/StatoDelRischio"
+          },
+          "titolo": {
+            "type": "string"
+          }
+        }
       },
       "RisultatiDellaCollezione": {
         "type": "object",
@@ -14608,6 +16192,37 @@
         },
         "additionalProperties": false
       },
+      "SogliaDiRischio": {
+        "type": "object",
+        "required": [
+          "nome",
+          "etichetta",
+          "da"
+        ],
+        "properties": {
+          "da": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Il prodotto P×I da cui comincia.",
+            "minimum": 0
+          },
+          "etichetta": {
+            "type": "string"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "traduzioni": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "Sorgente": {
         "type": "object",
         "required": [
@@ -14745,6 +16360,13 @@
         },
         "additionalProperties": false
       },
+      "StatoDelRischio": {
+        "type": "string",
+        "enum": [
+          "aperto",
+          "chiuso"
+        ]
+      },
       "StatoDelValore": {
         "type": "string",
         "enum": [
@@ -14761,6 +16383,15 @@
           "validata",
           "respinta",
           "superata"
+        ]
+      },
+      "StatoDellaMisura": {
+        "type": "string",
+        "enum": [
+          "da_fare",
+          "in_corso",
+          "fatta",
+          "annullata"
         ]
       },
       "StatoDellaScheda": {
@@ -15427,6 +17058,34 @@
             "type": "string"
           }
         ]
+      },
+      "ValutazioneDelRischio": {
+        "type": "object",
+        "description": "Una valutazione: probabilità, impatto, il loro prodotto e il livello.",
+        "required": [
+          "probabilita",
+          "impatto",
+          "punteggio",
+          "livello"
+        ],
+        "properties": {
+          "impatto": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "livello": {
+            "type": "string",
+            "description": "Il nome della soglia."
+          },
+          "probabilita": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "punteggio": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       },
       "VariazioneDelPiano": {
         "type": "object",
