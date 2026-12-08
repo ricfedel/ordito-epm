@@ -217,14 +217,15 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
   e un database nuovo per pacchetto. Restano in italiano, con l'interfaccia in inglese: i titoli nei nodi degli alberi
   (l'API degli alberi non prende ancora `?lingua`), le etichette dei tipi d'albero e quelle del modulo dell'ente.
 
-- **R5 in prova** (8 dicembre 2026). `strumenti/vm/`: `Dockerfile.binario` (binario statico musl con l'app dentro,
+- **R5 fatta** (8 dicembre 2026). `strumenti/vm/`: `Dockerfile.binario` (binario statico musl con l'app dentro,
   Ordito come secondo contesto di build), `ordito-epm.service`, `epm.env.esempio` (con `EPM_PACCHETTO`),
   `nginx-epm.conf` (EPM su un nome suo; il prefisso di Tomcat rimanda alla radice), `verifica.sh` (il giro del
   Comune attraverso nginx, un riavvio, il piano che resta), `prova-vm.sh` (in contenitori) e `prova-vm-locale.sh`
   (senza Docker). Il runbook in `docs/deploy-vm.md`. Make: `binario-linux`, `binario-arm`, `prova-binario-linux`,
-  `prova-vm`, `prova-vm-locale`. `make prova-vm-locale` è verde nell'ambiente di lavoro (nginx 1.24, binario release
-  glibc); `binario-linux`, `prova-binario-linux` e `prova-vm` vogliono Docker e si provano sul Mac: R5 è fatta quando
-  sono verdi.
+  `prova-vm`, `prova-vm-locale`. Verdi: `make prova-vm-locale` nell'ambiente di lavoro (nginx 1.24, binario release
+  glibc); sul Mac con Docker `make binario-linux` (113 MB, linux/amd64), `make prova-binario-linux` (parte su
+  `debian:trixie-slim` e `rockylinux:9` senza librerie aggiunte) e `make prova-vm` (nginx 1.27, il giro del Comune
+  in 1,5 s, il riavvio). `make build-app` ricompila prima nucleo, che l'app legge dal suo `dist/`.
 
 ## 8. Le prove che non si saltano
 
