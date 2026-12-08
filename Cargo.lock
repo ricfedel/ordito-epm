@@ -2801,6 +2801,7 @@ dependencies = [
  "chrono",
  "ordito-base",
  "ordito-dati",
+ "ordito-ente",
  "serde",
  "serde_json",
  "sqlx",

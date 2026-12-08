@@ -167,6 +167,45 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
   `Indicatore` del piano copriva quello dei cruscotti del motore; ora è `IndicatoreDelPiano`, e la prova
   `ogni_schema_del_contratto_ha_un_nome_suo` guarda i sorgenti di EPM, della base e del motore.
 
+- **R3 decisa** (8 dicembre 2026), in quattro passi: R3a ricostruzione e confronto, R3b variazione, R3c raggiungimento,
+  forzature e relazione, R3d pagine. Chiusa la fase che apre `_target`, nodi, indicatori e target si cambiano solo con
+  una variazione, che una fase apre con `_variazioni`. Il raggiungimento è una media pesata (un peso sull'indicatore e
+  sul nodo), con il tetto al 100%. Le forzature le valida chi valida i valori (promuovere su `_piano`).
+
+- **R3a fatta** (8 dicembre 2026). Il modulo `storia` del crate `piano`: `GET /api/piano/alberi/{albero}/stato?alla=N`
+  (il piano com'era: i nodi e gli indicatori dalle righe di `base.storia`, la posizione ricalcolata da padre e ordine
+  di allora, gli elementi dal registro del motore; un valore senza righe era vuoto), `…/confronto?da=&a=` (nodi e
+  indicatori nati, chiusi o cambiati: posizione, padre, campi dell'elemento, definizione e target; i consuntivi no) e
+  `…/revisioni` (quelle che hanno toccato l'albero, i suoi nodi, i loro elementi, indicatori e valori). La prova §8.2,
+  `il_piano_com_era`: tre cambi di titolo e target, uno spostamento e una chiusura, ciascuno com'era.
+
+- **R3b fatta** (8 dicembre 2026). Il modulo `variazioni` del crate `piano` (tabelle `variazione` e
+  `variazione_proposta`): una variazione ha numero, nome unico, atto, stato (aperta, approvata, respinta) e proposte
+  in ordine (campi di un elemento, nodo nuovo col suo elemento, nodo chiuso, indicatore nuovo, cambiato o chiuso,
+  target); una proposta può nominare il nodo o l'indicatore nato in una proposta di prima. Ogni proposta si prova
+  applicando tutta la variazione in una transazione che si annulla; approvare applica tutto in una revisione
+  `variazione` col nome e l'atto, o niente, e l'errore dice quale proposta; respingere vuole il motivo. Le variazioni
+  si scrivono nelle fasi che aprono `_variazioni`, e dentro una variazione il calendario guarda solo quella fase. I
+  nodi ora si scrivono nelle fasi che aprono `_alberi`. In Ordito (R-136) `crea_con_righe` e `modifica_con_righe` sono
+  pubbliche, per scrivere elementi nel lavoro della variazione. Prova `la_variazione_del_piano` (§8.3, §8.4).
+
+- **R3c fatta** (8 dicembre 2026). Il modulo `raggiungimento` del crate `piano` (migrazione 0003: `peso` sugli
+  indicatori, tabelle `peso_nodo` e `forzatura`). Il raggiungimento di un valore validato con target e consuntivo è 100
+  se non è fuori target, altrimenti il rapporto secondo l'andamento, fra 0 e 100; quello dell'indicatore la media dei
+  suoi periodi; quello del nodo la media pesata di indicatori e figli aperti. Le forzature (su nodo o indicatore, col
+  motivo, nelle fasi che aprono `_consuntivi`) si validano o si respingono col motivo da chi valida i valori; la
+  validata prende il posto del calcolato anche per il padre, una nuova supera la vecchia. Il peso di un nodo si scrive
+  con `_target` o con una variazione (`peso_nodo`). La relazione legge il piano all'ultima revisione prima della fine
+  dell'esercizio (o `alla`) coi consuntivi di adesso. Prova `raggiungimento_forzature_e_relazione`.
+
+- **R3d fatta** (8 dicembre 2026). Le pagine Nucleo: **Variazioni** (`/piano/:albero/variazioni`: l'elenco, una
+  variazione nuova col nome e l'atto, le proposte descritte coi nomi dell'albero, la finestra per aggiungerne una di
+  ogni tipo, anche su ciò che nasce nella variazione, approva e respingi col motivo), **Storia** (`…/storia`: le
+  revisioni dell'albero, le variazioni col nome e l'atto, e il confronto fra due revisioni campo per campo) e
+  **Relazione** (`…/relazione`: il raggiungimento calcolato ed effettivo di ogni nodo e indicatore, coi periodi, e le
+  forzature da proporre, validare o respingere). Guardate nel browser sul Comune di Valdoria, desktop e telefono, senza
+  chiamate fallite. Non c'è ancora una storia del singolo nodo: si legge dal confronto.
+
 ## 8. Le prove che non si saltano
 
 1. Ogni scrittura del prodotto passa da un `Lavoro` e lascia la sua revisione.

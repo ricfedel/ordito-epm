@@ -1,0 +1,19 @@
+variazioni-piano { display: block; }
+variazioni-piano .pagina { --pagina-larghezza: 84rem; }
+variazioni-piano .due { display: grid; gap: 1rem; grid-template-columns: minmax(16rem, 1fr) 2fr; align-items: start; }
+variazioni-piano .sinistra { display: grid; gap: 1rem; }
+variazioni-piano .elenco ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+variazioni-piano .voce { display: block; width: 100%; min-height: 2.75rem; padding: 0.35rem 0.5rem; border: 0; border-radius: var(--raggio); background: none; text-align: left; font: inherit; color: inherit; cursor: pointer; }
+variazioni-piano .voce:hover { background: color-mix(in srgb, var(--primario) 6%, transparent); }
+variazioni-piano .voce.scelta { background: color-mix(in srgb, var(--primario) 14%, transparent); font-weight: 600; }
+variazioni-piano .numero { color: var(--testo-tenue); font-variant-numeric: tabular-nums; margin-right: 0.35rem; }
+variazioni-piano .nuova h2, variazioni-piano .dettaglio h2 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+variazioni-piano .nota { color: var(--testo-tenue); font-size: 0.9rem; }
+variazioni-piano .motivo { color: var(--pericolo); }
+variazioni-piano .proposte { margin: 0.75rem 0; padding-left: 1.5rem; display: grid; gap: 0.5rem; }
+variazioni-piano .proposte li { overflow-wrap: anywhere; }
+variazioni-piano .proposte li span { margin-right: 0.5rem; }
+variazioni-piano .comandi { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+@media (max-width: 48rem) {
+  variazioni-piano .due { grid-template-columns: 1fr; }
+}

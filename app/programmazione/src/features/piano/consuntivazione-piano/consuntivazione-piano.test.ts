@@ -11,7 +11,7 @@ const valore = (periodo: number, stato: ValoreDelPeriodo['stato']): ValoreDelPer
 });
 const indicatore: IndicatoreDelPiano = {
   id: 'i1', nodo: 'n1', codice: 'I1', nome: 'Tempi medi', unita: 'giorni', andamento: 'decrescente', periodicita: 'semestrale',
-  decimali: 0, base: 30, tolleranza: 0, ordine: 1, chiuso: false, validazione: true, valori: [valore(1, 'proposto'), valore(2, 'in_lavorazione')],
+  decimali: 0, base: 30, tolleranza: 0, peso: 1, ordine: 1, chiuso: false, validazione: true, valori: [valore(1, 'proposto'), valore(2, 'in_lavorazione')],
 };
 const leggi = () => {
   vi.mocked(alberiApi.alberiLeggi).mockResolvedValue({ albero: { id: 'a1', tipo: 'piano', esercizio: 'e27', nodi: 1 },

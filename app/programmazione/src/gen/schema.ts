@@ -1092,6 +1092,177 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/piano/alberi/{albero}/confronto": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Che cosa è cambiato nel piano di un albero fra le revisioni `da` e `a`. */
+        get: operations["pianoConfronto"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/alberi/{albero}/forzature": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["pianoForzature"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/alberi/{albero}/raggiungimento": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Il raggiungimento del piano di adesso. */
+        get: operations["pianoRaggiungimento"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/alberi/{albero}/relazione": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * La relazione: il piano all'ultima revisione dell'esercizio, coi consuntivi di adesso, il raggiungimento e le
+         *     forzature.
+         */
+        get: operations["pianoRelazione"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/alberi/{albero}/revisioni": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Le revisioni che hanno toccato l'albero, dalla più recente. */
+        get: operations["pianoRevisioni"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/alberi/{albero}/stato": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Il piano di un albero com'era subito dopo la revisione `alla`. */
+        get: operations["pianoAllaRevisione"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/alberi/{albero}/variazioni": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Le variazioni del piano di un albero, dalla più recente. */
+        get: operations["pianoVariazioni"];
+        put?: never;
+        /** Una variazione nuova, aperta e senza proposte, col numero che segue nell'albero. */
+        post: operations["pianoVariazioneCrea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/forzature": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propone una forzatura: il motivo è obbligatorio. Una proposta di prima sullo stesso nodo o indicatore è superata. */
+        post: operations["pianoForzaturaProponi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/forzature/{id}/respingi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pianoForzaturaRespingi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/forzature/{id}/valida": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["pianoForzaturaValida"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/piano/indicatori/{id}": {
         parameters: {
             query?: never;
@@ -1181,6 +1352,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/piano/nodi/{nodo}/peso": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Il peso di un nodo fra i fratelli, nel raggiungimento del padre. */
+        put: operations["pianoNodoPeso"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/piano/riporta": {
         parameters: {
             query?: never;
@@ -1196,6 +1384,91 @@ export interface paths {
          *     è l'ultimo consuntivo, se c'è.
          */
         post: operations["pianoRiporta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/variazioni/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["pianoVariazione"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Il nome e l'atto di una variazione aperta. */
+        patch: operations["pianoVariazioneModifica"];
+        trace?: never;
+    };
+    "/api/piano/variazioni/{id}/approva": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approva la variazione: tutte le proposte in una revisione col nome e l'atto, o nessuna. */
+        post: operations["pianoVariazioneApprova"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/variazioni/{id}/proposte": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Aggiunge una proposta in fondo; prima la prova con tutte le altre. */
+        post: operations["pianoVariazioneProponi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/variazioni/{id}/proposte/{proposta}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Toglie una proposta; quelle che restano si provano ancora (una può nominare quella tolta). */
+        delete: operations["pianoVariazioneTogli"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/variazioni/{id}/respingi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Respinge la variazione, col motivo: il piano resta com'è. */
+        post: operations["pianoVariazioneRespingi"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2066,6 +2339,8 @@ export interface components {
         Binario: string;
         /** @enum {string} */
         CalcoloIndicatore: "rapporto" | "differenza";
+        /** @enum {string} */
+        CambioNelPiano: "nato" | "chiuso" | "cambiato";
         CambioPassword: {
             nuova: string;
             vecchia: string;
@@ -2157,6 +2432,14 @@ export interface components {
              *     progetto della collezione in un suo campo, o in un collegamento diretto all'elemento che lo porta (R-008).
              */
             univocoNelProgetto?: boolean;
+        };
+        /** @description Un campo cambiato fra due revisioni; per un target, anche il periodo. */
+        CampoDelPiano: {
+            campo: string;
+            dopo: unknown;
+            /** Format: int32 */
+            periodo?: number | null;
+            prima: unknown;
         };
         CampoTolto: {
             nome: string;
@@ -2364,6 +2647,15 @@ export interface components {
             segretiImpostati: string[];
             /** @description Il segreto delle ricevute appena generato: c'è solo nella risposta che lo genera. */
             segretoRicevuteNuovo?: string | null;
+        };
+        /** @description Che cosa è cambiato nel piano fra due revisioni. */
+        ConfrontoDelPiano: {
+            /** Format: int64 */
+            a: number;
+            /** Format: int64 */
+            da: number;
+            indicatori: components["schemas"]["IndicatoreNelConfronto"][];
+            nodi: components["schemas"]["NodoNelConfronto"][];
         };
         Consegna: {
             /** Format: date-time */
@@ -2715,6 +3007,27 @@ export interface components {
         FormatoIndicatore: "migliaia";
         /** @enum {string} */
         FormatoRiquadro: "numero" | "migliaia" | "percentuale" | "durata";
+        ForzaturaDelPiano: {
+            chiusaDa?: string | null;
+            chiusaIl?: string | null;
+            creataDa?: string | null;
+            creataIl: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            indicatore?: string | null;
+            motivo: string;
+            /** Format: uuid */
+            nodo?: string | null;
+            /**
+             * Format: double
+             * @description In percentuale.
+             */
+            raggiungimento: number;
+            /** @description Perché è stata respinta. */
+            rifiuto?: string | null;
+            stato: components["schemas"]["StatoDellaForzatura"];
+        };
         Gruppo: {
             etichetta: string;
             nome: string;
@@ -2751,12 +3064,27 @@ export interface components {
             /** Format: int32 */
             ordine: number;
             periodicita: components["schemas"]["Periodicita"];
+            /**
+             * Format: double
+             * @description Il peso nel raggiungimento del nodo.
+             */
+            peso: number;
             /** Format: double */
             tolleranza: number;
             unita: string;
             /** @description I valori passano dalla proposta e dalla validazione. */
             validazione: boolean;
             valori: components["schemas"]["ValoreDelPeriodo"][];
+        };
+        IndicatoreNelConfronto: {
+            cambio: components["schemas"]["CambioNelPiano"];
+            campi: components["schemas"]["CampoDelPiano"][];
+            codice: string;
+            /** Format: uuid */
+            indicatore: string;
+            /** Format: uuid */
+            nodo: string;
+            nome: string;
         };
         /** @description Un invio allo SDI. */
         InvioSdi: {
@@ -2892,6 +3220,8 @@ export interface components {
             nome?: string | null;
             periodicita?: components["schemas"]["Periodicita"] | null;
             /** Format: double */
+            peso?: number | null;
+            /** Format: double */
             tolleranza?: number | null;
             unita?: string | null;
         };
@@ -2909,6 +3239,11 @@ export interface components {
             ruolo?: string | null;
             /** @description Le società nuove, al posto di quelle di prima. */
             societa?: string[] | null;
+        };
+        ModificaVariazioneDelPiano: {
+            /** @description Vuoto, l'atto si toglie. */
+            atto?: string | null;
+            nome?: string | null;
         };
         ModificaVersione: {
             /** @description I campi da cambiare: si aggiungono a quelli che la versione già cambia. */
@@ -2966,6 +3301,60 @@ export interface components {
             /** @description Senza, se chi legge non vede la collezione. */
             titolo?: string | null;
         };
+        /** @description Un nodo com'era a una revisione. */
+        NodoAllaRevisione: {
+            chiuso: boolean;
+            codice: string;
+            collezione: string;
+            /** @description I campi dell'elemento allora; senza, se chi legge non vede la collezione. */
+            dati?: {
+                [key: string]: unknown;
+            } | null;
+            /** Format: uuid */
+            elemento: string;
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            ordine: number;
+            /** Format: uuid */
+            padre?: string | null;
+            /**
+             * Format: double
+             * @description Il peso fra i fratelli nel raggiungimento del padre.
+             */
+            peso: number;
+            posizione: string;
+            /** Format: int32 */
+            profondita: number;
+            /** @description Senza, se chi legge non vede la collezione. */
+            titolo?: string | null;
+        };
+        NodoNelConfronto: {
+            cambio: components["schemas"]["CambioNelPiano"];
+            /** @description I campi cambiati; per un nodo nato, vuoto. */
+            campi: components["schemas"]["CampoDelPiano"][];
+            codice: string;
+            /** Format: uuid */
+            nodo: string;
+            /** @description La posizione alla revisione `a`. */
+            posizione: string;
+            titolo?: string | null;
+        };
+        NuovaForzatura: {
+            /** Format: uuid */
+            indicatore?: string | null;
+            motivo?: string | null;
+            /**
+             * Format: uuid
+             * @description Il nodo o l'indicatore, uno dei due.
+             */
+            nodo?: string | null;
+            /**
+             * Format: double
+             * @description In percentuale, da 0 a 100.
+             */
+            raggiungimento: number;
+        };
         NuovaVariazione: {
             /** @description Il riferimento all'atto che la adotta (una delibera). */
             atto?: string | null;
@@ -2973,6 +3362,12 @@ export interface components {
             nome: string;
             /** @description Le versioni da promuovere insieme. */
             versioni: string[];
+        };
+        NuovaVariazioneDelPiano: {
+            /** @description L'atto che la adotta (una delibera). */
+            atto?: string | null;
+            /** @description Unico: diventa il nome della revisione. */
+            nome: string;
         };
         NuovaVersione: {
             nome: string;
@@ -3018,6 +3413,11 @@ export interface components {
             decimali?: number;
             nome: string;
             periodicita: components["schemas"]["Periodicita"];
+            /**
+             * Format: double
+             * @description Il peso nel raggiungimento del nodo; senza, 1.
+             */
+            peso?: number | null;
             /** Format: double */
             tolleranza?: number;
             unita?: string;
@@ -3184,6 +3584,19 @@ export interface components {
             id: string;
             nome: string;
         };
+        PesoDelNodo: {
+            /** Format: double */
+            peso: number;
+        };
+        /** @description Il piano di un albero com'era a una revisione: i nodi nell'ordine delle posizioni, gli indicatori coi valori. */
+        PianoAllaRevisione: {
+            /** Format: uuid */
+            albero: string;
+            indicatori: components["schemas"]["IndicatoreDelPiano"][];
+            nodi: components["schemas"]["NodoAllaRevisione"][];
+            /** Format: int64 */
+            revisione: number;
+        };
         PianoRiportato: {
             /** Format: int64 */
             indicatori: number;
@@ -3230,6 +3643,39 @@ export interface components {
             etichetta: string;
             nome: string;
         };
+        /**
+         * @description Una proposta di una variazione. `bersaglio` e `padre` possono nominare l'id di una proposta che viene prima, al
+         *     posto del nodo o dell'indicatore che quella fa nascere (o, per `elemento`, dell'elemento del suo nodo).
+         */
+        PropostaDiVariazione: {
+            /** Format: uuid */
+            bersaglio?: string | null;
+            codice?: string | null;
+            collezione?: string | null;
+            dati?: {
+                [key: string]: unknown;
+            } | null;
+            indicatore?: components["schemas"]["NuovoIndicatore"] | null;
+            modifica?: components["schemas"]["ModificaIndicatore"] | null;
+            /** Format: int32 */
+            ordine?: number | null;
+            /** Format: uuid */
+            padre?: string | null;
+            /** Format: int32 */
+            periodo?: number | null;
+            /** Format: double */
+            peso?: number | null;
+            /** Format: double */
+            target?: number | null;
+            tipo: components["schemas"]["TipoDiProposta"];
+        };
+        PropostaNellaVariazione: {
+            /** Format: uuid */
+            id: string;
+            /** Format: int32 */
+            ordine: number;
+            proposta: components["schemas"]["PropostaDiVariazione"];
+        };
         /** @description L'esito della prova di collegamento. */
         ProvaCollegamento: {
             messaggio: string;
@@ -3240,6 +3686,33 @@ export interface components {
          * @enum {string}
          */
         Quando: "primaDiSalvare" | "dopoLaTransizione" | "aComando" | "pianificata";
+        RaggiungimentoDelPiano: {
+            /** Format: uuid */
+            albero: string;
+            indicatori: components["schemas"]["RaggiungimentoDiUnaVoce"][];
+            /** @description I nodi nell'ordine dell'albero. */
+            nodi: components["schemas"]["RaggiungimentoDiUnaVoce"][];
+        };
+        /**
+         * @description Il raggiungimento di un nodo o di un indicatore: quello calcolato e quello che vale, che con una forzatura validata
+         *     è il suo. `forzatura` è l'ultima proposta o validata.
+         */
+        RaggiungimentoDiUnaVoce: {
+            /** Format: double */
+            calcolato?: number | null;
+            /** Format: double */
+            effettivo?: number | null;
+            forzatura?: components["schemas"]["ForzaturaDelPiano"] | null;
+            /** Format: uuid */
+            indicatore?: string | null;
+            /**
+             * Format: uuid
+             * @description Il nodo, o il nodo dell'indicatore.
+             */
+            nodo: string;
+            /** Format: double */
+            peso: number;
+        };
         /**
          * @description Una regola della collezione (R-090): una condizione che i dati di un elemento devono rispettare dopo ogni scrittura,
          *     come «lo sconto non supera il 30% senza la direzione» o «il totale delle righe resta sotto il fido». Legge quello che
@@ -3253,6 +3726,11 @@ export interface components {
             /** @description Quello che vede chi la viola. */
             messaggio: string;
             nome: string;
+        };
+        /** @description La relazione: il piano all'ultima revisione dell'esercizio, coi consuntivi di adesso, e il raggiungimento. */
+        RelazioneDelPiano: {
+            piano: components["schemas"]["PianoAllaRevisione"];
+            raggiungimento: components["schemas"]["RaggiungimentoDelPiano"];
         };
         /** @description Una revisione, senza le sue righe. */
         Revisione: {
@@ -3278,6 +3756,18 @@ export interface components {
             elementi: components["schemas"]["RigaDiRevisione"][];
             /** @description Le risorse della base e del modello: solo per un amministratore. */
             risorse: components["schemas"]["RevisioneDiRisorsa"][];
+        };
+        /** @description Una revisione che ha toccato l'albero: i suoi nodi, i loro elementi, i loro indicatori o i valori. */
+        RevisioneDelPiano: {
+            atto?: string | null;
+            autore: string;
+            motivo: string;
+            /** @description Il nome di una variazione, e l'atto che l'ha adottata. */
+            nome?: string | null;
+            nota?: string | null;
+            quando: string;
+            /** Format: int64 */
+            revisione: number;
         };
         /** @description Una revisione di un elemento: cosa gli è successo. */
         RevisioneDiElemento: {
@@ -3335,6 +3825,12 @@ export interface components {
             duplicati?: components["schemas"]["Duplicati"];
             /** @description Il file CSV, con la riga delle intestazioni. */
             testo: string;
+        };
+        RifiutoDellaForzatura: {
+            motivo?: string | null;
+        };
+        RifiutoDellaVariazione: {
+            motivo?: string | null;
         };
         RigaDelDocumento: {
             dati?: {
@@ -3546,6 +4042,10 @@ export interface components {
         };
         /** @enum {string} */
         StatoDelValore: "in_lavorazione" | "proposto" | "validato" | "respinto";
+        /** @enum {string} */
+        StatoDellaForzatura: "proposta" | "validata" | "respinta" | "superata";
+        /** @enum {string} */
+        StatoDellaVariazione: "aperta" | "approvata" | "respinta";
         /**
          * @description Da dove vengono i valori che un campo stringa propone.
          * @enum {string}
@@ -3584,6 +4084,8 @@ export interface components {
             /** @description I valori dei loro indicatori passano dalla proposta e dalla validazione; senza, scritti sono validati. */
             validazione?: boolean;
         };
+        /** @enum {string} */
+        TipoDiProposta: "elemento" | "nodo_nuovo" | "nodo_chiuso" | "indicatore_nuovo" | "indicatore_modifica" | "indicatore_chiuso" | "target" | "peso_nodo";
         /** @description Un tipo d'intermediario coi suoi parametri. */
         TipoIntermediario: {
             etichetta: string;
@@ -3724,6 +4226,30 @@ export interface components {
             valore: string;
         };
         ValoreScelta: number | string;
+        /** @description Una variazione del piano di un albero, con le sue proposte. */
+        VariazioneDelPiano: {
+            /** Format: uuid */
+            albero: string;
+            atto?: string | null;
+            chiusaDa?: string | null;
+            chiusaIl?: string | null;
+            creataDa?: string | null;
+            creataIl: string;
+            /** Format: uuid */
+            id: string;
+            /** @description Perché è stata respinta. */
+            motivo?: string | null;
+            nome: string;
+            /** Format: int32 */
+            numero: number;
+            proposte: components["schemas"]["PropostaNellaVariazione"][];
+            /**
+             * Format: int64
+             * @description La revisione che l'ha applicata.
+             */
+            revisione?: number | null;
+            stato: components["schemas"]["StatoDellaVariazione"];
+        };
         VariazioneFatta: {
             /** @description Gli elementi promossi, nell'ordine delle versioni. */
             elementi: string[];
@@ -6837,6 +7363,496 @@ export interface operations {
             };
         };
     };
+    pianoConfronto: {
+        parameters: {
+            query: {
+                da: number;
+                a: number;
+            };
+            header?: never;
+            path: {
+                albero: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfrontoDelPiano"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoForzature: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albero: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForzaturaDelPiano"][];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoRaggiungimento: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albero: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RaggiungimentoDelPiano"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoRelazione: {
+        parameters: {
+            query?: {
+                /** @description Senza, l'ultima revisione prima della fine dell'esercizio (o l'ultima, se l'esercizio non è finito). */
+                alla?: number;
+            };
+            header?: never;
+            path: {
+                albero: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RelazioneDelPiano"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoRevisioni: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albero: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevisioneDelPiano"][];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoAllaRevisione: {
+        parameters: {
+            query: {
+                /** @description La revisione: il piano com'era subito dopo. */
+                alla: number;
+            };
+            header?: never;
+            path: {
+                albero: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PianoAllaRevisione"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoVariazioni: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albero: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariazioneDelPiano"][];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoVariazioneCrea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albero: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NuovaVariazioneDelPiano"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariazioneDelPiano"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoForzaturaProponi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NuovaForzatura"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForzaturaDelPiano"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoForzaturaRespingi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RifiutoDellaForzatura"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForzaturaDelPiano"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoForzaturaValida: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ForzaturaDelPiano"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     pianoIndicatoreModifica: {
         parameters: {
             query?: never;
@@ -7183,6 +8199,69 @@ export interface operations {
             };
         };
     };
+    pianoNodoPeso: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nodo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PesoDelNodo"];
+            };
+        };
+        responses: {
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
     pianoRiporta: {
         parameters: {
             query?: never;
@@ -7229,6 +8308,337 @@ export interface operations {
                 };
             };
             422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoVariazione: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariazioneDelPiano"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoVariazioneModifica: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModificaVariazioneDelPiano"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariazioneDelPiano"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoVariazioneApprova: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariazioneDelPiano"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoVariazioneProponi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PropostaDiVariazione"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariazioneDelPiano"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoVariazioneTogli: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                proposta: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariazioneDelPiano"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoVariazioneRespingi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RifiutoDellaVariazione"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VariazioneDelPiano"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

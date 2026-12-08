@@ -41,7 +41,7 @@ use uuid::Uuid;
 
 /// La risorsa dei ruoli che dà il piano.
 pub const RISORSA: &str = "_piano";
-const ETICHETTA: &str = "Piano";
+pub const ETICHETTA: &str = "Piano";
 /// Le risorse del calendario: le fasi le aprono elencandole.
 pub const TARGET: &str = "_target";
 pub const CONSUNTIVI: &str = "_consuntivi";
@@ -50,8 +50,15 @@ pub fn migrazioni(schema: &'static str) -> Migrator {
     ordito_base::avvio::migrazioni_del_prodotto(sqlx::migrate!("./migrations"), schema, "piano")
 }
 
+mod raggiungimento;
+mod storia;
+mod variazioni;
+
 pub fn rotte() -> OpenApiRouter<Stato> {
     OpenApiRouter::new()
+        .merge(storia::rotte())
+        .merge(variazioni::rotte())
+        .merge(raggiungimento::rotte())
         .routes(routes!(del_nodo, crea))
         .routes(routes!(modifica))
         .routes(routes!(chiudi))
@@ -120,7 +127,7 @@ impl Periodicita {
             Periodicita::Mensile => "mensile",
         }
     }
-    fn da(s: &str) -> Periodicita {
+    pub(crate) fn da(s: &str) -> Periodicita {
         match s {
             "semestrale" => Periodicita::Semestrale,
             "trimestrale" => Periodicita::Trimestrale,
@@ -181,6 +188,8 @@ pub struct IndicatoreDelPiano {
     pub decimali: i16,
     pub base: Option<f64>,
     pub tolleranza: f64,
+    /// Il peso nel raggiungimento del nodo.
+    pub peso: f64,
     pub ordine: i32,
     pub chiuso: bool,
     /// I valori passano dalla proposta e dalla validazione.
@@ -205,7 +214,7 @@ pub struct ValoreDelPeriodo {
     pub motivo: Option<String>,
 }
 
-#[derive(Debug, Deserialize, ToSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct NuovoIndicatore {
     /// Senza, lo dà il server: `I1`, `I2`…
@@ -220,19 +229,31 @@ pub struct NuovoIndicatore {
     pub base: Option<f64>,
     #[serde(default)]
     pub tolleranza: f64,
+    /// Il peso nel raggiungimento del nodo; senza, 1.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub peso: Option<f64>,
 }
 
 /// Quello che cambia di un indicatore; ciò che manca resta com'è.
-#[derive(Debug, Deserialize, ToSchema)]
+#[derive(Debug, Clone, Serialize, Deserialize, ToSchema)]
 #[serde(rename_all = "camelCase")]
 pub struct ModificaIndicatore {
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub nome: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub unita: Option<String>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub andamento: Option<Andamento>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub periodicita: Option<Periodicita>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub decimali: Option<i16>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub base: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
     pub tolleranza: Option<f64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub peso: Option<f64>,
 }
 
 /// Il valore di un periodo, per intero: ciò che manca diventa vuoto.
@@ -290,23 +311,24 @@ pub fn scostamento(andamento: Andamento, target: f64, consuntivo: f64, tolleranz
 // ---------------------------------------------------------------------------------------------------------------
 
 #[derive(sqlx::FromRow)]
-struct RigaIndicatore {
-    id: Uuid,
-    nodo: Uuid,
-    codice: String,
-    nome: String,
-    unita: String,
-    andamento: String,
-    periodicita: String,
-    decimali: i16,
-    base: Option<f64>,
-    tolleranza: f64,
-    ordine: i32,
-    chiuso: bool,
+pub(crate) struct RigaIndicatore {
+    pub(crate) id: Uuid,
+    pub(crate) nodo: Uuid,
+    pub(crate) codice: String,
+    pub(crate) nome: String,
+    pub(crate) unita: String,
+    pub(crate) andamento: String,
+    pub(crate) periodicita: String,
+    pub(crate) decimali: i16,
+    pub(crate) base: Option<f64>,
+    pub(crate) tolleranza: f64,
+    pub(crate) peso: f64,
+    pub(crate) ordine: i32,
+    pub(crate) chiuso: bool,
 }
 
 const INDICATORE: &str = "select i.id, i.nodo, i.codice, i.nome, i.unita, i.andamento, i.periodicita, i.decimali, i.base::float8 as base,
-                                 i.tolleranza::float8 as tolleranza, i.ordine, i.chiuso_il is not null as chiuso
+                                 i.tolleranza::float8 as tolleranza, i.peso::float8 as peso, i.ordine, i.chiuso_il is not null as chiuso
                             from indicatore i join albero_nodo n on n.id = i.nodo";
 
 /// Gli indicatori scelti da `dove` (sugli alias `i` e `n`), coi valori: due query.
@@ -317,13 +339,20 @@ async fn indicatori(db: &mut PgConnection, dove: &str, id: Uuid) -> Esito<Vec<In
         return Ok(Vec::new());
     }
     let ids: Vec<Uuid> = righe.iter().map(|r| r.id).collect();
-    type RigaValore = (Uuid, i16, Option<f64>, Option<f64>, Option<String>, String, Option<String>);
     let valori: Vec<RigaValore> = sqlx::query_as(
         "select indicatore, periodo, target::float8, consuntivo::float8, motivazione, stato, motivo from valore where indicatore = any($1) order by indicatore, periodo",
     )
     .bind(&ids)
     .fetch_all(&mut *db)
     .await?;
+    componi(db, righe, valori).await
+}
+
+/// Un valore come si legge: indicatore, periodo, target, consuntivo, motivazione, stato, motivo.
+pub(crate) type RigaValore = (Uuid, i16, Option<f64>, Option<f64>, Option<String>, String, Option<String>);
+
+/// Gli indicatori dalle loro righe e da quelle dei valori, nell'ordine delle righe: di oggi o di una revisione.
+pub(crate) async fn componi(db: &mut PgConnection, righe: Vec<RigaIndicatore>, valori: Vec<RigaValore>) -> Esito<Vec<IndicatoreDelPiano>> {
     let mut per: HashMap<Uuid, Vec<RigaValore>> = HashMap::new();
     for v in valori {
         per.entry(v.0).or_default().push(v);
@@ -373,6 +402,7 @@ async fn indicatori(db: &mut PgConnection, dove: &str, id: Uuid) -> Esito<Vec<In
                 decimali: r.decimali,
                 base: r.base,
                 tolleranza: r.tolleranza,
+                peso: r.peso,
                 ordine: r.ordine,
                 chiuso: r.chiuso,
                 validazione: validazione.get(&r.nodo).copied().unwrap_or(false),
@@ -432,7 +462,7 @@ async fn esigi_quando_e_chi(tx: &mut Transaction<'static, Postgres>, chi: &Chi, 
 async fn foto_indicatore(tx: &mut Transaction<'static, Postgres>, id: Uuid) -> Esito<Option<Value>> {
     Ok(sqlx::query_scalar(
         "select jsonb_build_object('nodo', nodo, 'codice', codice, 'nome', nome, 'unita', unita, 'andamento', andamento, 'periodicita', periodicita,
-                'decimali', decimali, 'base', base, 'tolleranza', tolleranza, 'chiuso', chiuso_il is not null)
+                'decimali', decimali, 'base', base, 'tolleranza', tolleranza, 'peso', peso, 'chiuso', chiuso_il is not null)
            from indicatore where id = $1",
     )
     .bind(id)
@@ -459,6 +489,13 @@ fn codice_valido(s: &str) -> bool {
     !s.is_empty() && s.len() <= 40 && s.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '-'))
 }
 
+fn esigi_peso(peso: Option<f64>) -> Esito<()> {
+    if peso.is_some_and(|p| !(p.is_finite() && p >= 0.0)) {
+        return Err(Errore::campo("peso", "Il peso non è negativo"));
+    }
+    Ok(())
+}
+
 fn esigi_numeri(decimali: i16, tolleranza: f64) -> Esito<()> {
     if !(0..=6).contains(&decimali) {
         return Err(Errore::campo("decimali", "I decimali vanno da 0 a 6"));
@@ -476,14 +513,22 @@ fn esigi_numeri(decimali: i16, tolleranza: f64) -> Esito<()> {
         (status = 404, body = ordito_base::errore::ProblemDetail), (status = 409, body = ordito_base::errore::ProblemDetail),
         (status = 422, body = ordito_base::errore::ProblemDetail)))]
 async fn crea(State(stato): State<Stato>, chi: Chi, Path(nodo): Path<Uuid>, Corpo(n): Corpo<NuovoIndicatore>) -> Esito<Json<IndicatoreDelPiano>> {
+    let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
+    let id = crea_in(&mut lavoro, &chi, nodo, n).await?;
+    lavoro.chiudi().await?;
+    uno(&mut *stato.db.acquire().await?, id).await.map(Json)
+}
+
+/// Un indicatore nuovo nel lavoro di chi lo chiede (anche una variazione); il suo id.
+pub(crate) async fn crea_in(lavoro: &mut Lavoro<'_>, chi: &Chi, nodo: Uuid, n: NuovoIndicatore) -> Esito<Uuid> {
     chi.ruolo.esigi(Azione::Modificare, RISORSA, ETICHETTA)?;
     if n.nome.trim().is_empty() {
         return Err(Errore::campo("nome", "Manca il nome"));
     }
     esigi_numeri(n.decimali, n.tolleranza)?;
-    let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
+    esigi_peso(n.peso)?;
     let (nd, _) = nodo_aperto(lavoro.tx(), nodo).await?;
-    esigi_quando_e_chi(lavoro.tx(), &chi, nd.esercizio, &[TARGET], Azione::Modificare).await?;
+    esigi_quando_e_chi(lavoro.tx(), chi, nd.esercizio, &[TARGET], Azione::Modificare).await?;
     // Gli indicatori di uno stesso nodo nascono in fila.
     sqlx::query("select 1 from albero_nodo where id = $1 for update").bind(nodo).execute(&mut **lavoro.tx()).await?;
     let (quanti,): (i64,) = sqlx::query_as("select count(*) from indicatore where nodo = $1").bind(nodo).fetch_one(&mut **lavoro.tx()).await?;
@@ -508,8 +553,8 @@ async fn crea(State(stato): State<Stato>, chi: Chi, Path(nodo): Path<Uuid>, Corp
     }
     let id = Uuid::new_v4();
     sqlx::query(
-        "insert into indicatore (id, nodo, codice, nome, unita, andamento, periodicita, decimali, base, tolleranza, ordine)
-         values ($1, $2, $3, $4, $5, $6, $7, $8, round($9::numeric, $8), $10, $11)",
+        "insert into indicatore (id, nodo, codice, nome, unita, andamento, periodicita, decimali, base, tolleranza, ordine, peso)
+         values ($1, $2, $3, $4, $5, $6, $7, $8, round($9::numeric, $8), $10, $11, coalesce($12, 1))",
     )
     .bind(id)
     .bind(nodo)
@@ -522,13 +567,13 @@ async fn crea(State(stato): State<Stato>, chi: Chi, Path(nodo): Path<Uuid>, Corp
     .bind(n.base)
     .bind(n.tolleranza)
     .bind(quanti as i32 + 1)
+    .bind(n.peso)
     .execute(&mut **lavoro.tx())
     .await?;
     nascono_i_valori(lavoro.tx(), id, n.periodicita).await?;
     let dopo = foto_indicatore(lavoro.tx(), id).await?;
     lavoro.storia_risorsa("indicatore", &id.to_string(), None, dopo.as_ref()).await?;
-    lavoro.chiudi().await?;
-    uno(&mut *stato.db.acquire().await?, id).await.map(Json)
+    Ok(id)
 }
 
 async fn nascono_i_valori(tx: &mut Transaction<'static, Postgres>, id: Uuid, p: Periodicita) -> Esito<()> {
@@ -553,18 +598,26 @@ async fn blocca(tx: &mut Transaction<'static, Postgres>, id: Uuid) -> Esito<(Uui
         (status = 404, body = ordito_base::errore::ProblemDetail), (status = 409, body = ordito_base::errore::ProblemDetail),
         (status = 422, body = ordito_base::errore::ProblemDetail)))]
 async fn modifica(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>, Corpo(m): Corpo<ModificaIndicatore>) -> Esito<Json<IndicatoreDelPiano>> {
+    let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
+    modifica_in(&mut lavoro, &chi, id, m).await?;
+    lavoro.chiudi().await?;
+    uno(&mut *stato.db.acquire().await?, id).await.map(Json)
+}
+
+/// La modifica di un indicatore nel lavoro di chi la chiede.
+pub(crate) async fn modifica_in(lavoro: &mut Lavoro<'_>, chi: &Chi, id: Uuid, m: ModificaIndicatore) -> Esito<()> {
     chi.ruolo.esigi(Azione::Modificare, RISORSA, ETICHETTA)?;
     if m.nome.as_deref().is_some_and(|n| n.trim().is_empty()) {
         return Err(Errore::campo("nome", "Manca il nome"));
     }
     esigi_numeri(m.decimali.unwrap_or(0), m.tolleranza.unwrap_or(0.0))?;
-    let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
+    esigi_peso(m.peso)?;
     let (nodo, chiuso, periodicita) = blocca(lavoro.tx(), id).await?;
     if chiuso {
         return Err(Errore::regola("piano.chiuso", "L'indicatore è chiuso"));
     }
     let (nd, _) = nodo_aperto(lavoro.tx(), nodo).await?;
-    esigi_quando_e_chi(lavoro.tx(), &chi, nd.esercizio, &[TARGET], Azione::Modificare).await?;
+    esigi_quando_e_chi(lavoro.tx(), chi, nd.esercizio, &[TARGET], Azione::Modificare).await?;
     let prima = foto_indicatore(lavoro.tx(), id).await?;
     if let Some(p) = m.periodicita.filter(|p| *p != periodicita) {
         let (pieni,): (i64,) = sqlx::query_as("select count(*) from valore where indicatore = $1 and (target is not null or consuntivo is not null or motivazione is not null)")
@@ -580,7 +633,8 @@ async fn modifica(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>, Co
     sqlx::query(
         "update indicatore set nome = coalesce($2, nome), unita = coalesce($3, unita), andamento = coalesce($4, andamento),
                 periodicita = coalesce($5, periodicita), decimali = coalesce($6, decimali),
-                base = round(coalesce($7::numeric, base), coalesce($6, decimali)), tolleranza = coalesce($8, tolleranza)
+                base = round(coalesce($7::numeric, base), coalesce($6, decimali)), tolleranza = coalesce($8, tolleranza),
+                peso = coalesce($9, peso)
           where id = $1",
     )
     .bind(id)
@@ -591,12 +645,11 @@ async fn modifica(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>, Co
     .bind(m.decimali)
     .bind(m.base)
     .bind(m.tolleranza)
+    .bind(m.peso)
     .execute(&mut **lavoro.tx())
     .await?;
     let dopo = foto_indicatore(lavoro.tx(), id).await?;
-    lavoro.storia_risorsa("indicatore", &id.to_string(), prima.as_ref(), dopo.as_ref()).await?;
-    lavoro.chiudi().await?;
-    uno(&mut *stato.db.acquire().await?, id).await.map(Json)
+    lavoro.storia_risorsa("indicatore", &id.to_string(), prima.as_ref(), dopo.as_ref()).await
 }
 
 /// Chiude un indicatore: resta coi suoi valori, ma non si scrive più e non si riporta.
@@ -604,20 +657,25 @@ async fn modifica(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>, Co
     responses((status = 200, body = IndicatoreDelPiano), (status = 403, body = ordito_base::errore::ProblemDetail), (status = 404, body = ordito_base::errore::ProblemDetail),
         (status = 409, body = ordito_base::errore::ProblemDetail), (status = 422, body = ordito_base::errore::ProblemDetail)))]
 async fn chiudi(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>) -> Esito<Json<IndicatoreDelPiano>> {
-    chi.ruolo.esigi(Azione::Modificare, RISORSA, ETICHETTA)?;
     let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
+    chiudi_in(&mut lavoro, &chi, id).await?;
+    lavoro.chiudi().await?;
+    uno(&mut *stato.db.acquire().await?, id).await.map(Json)
+}
+
+/// La chiusura di un indicatore nel lavoro di chi la chiede.
+pub(crate) async fn chiudi_in(lavoro: &mut Lavoro<'_>, chi: &Chi, id: Uuid) -> Esito<()> {
+    chi.ruolo.esigi(Azione::Modificare, RISORSA, ETICHETTA)?;
     let (nodo, chiuso, _) = blocca(lavoro.tx(), id).await?;
     if chiuso {
         return Err(Errore::regola("piano.chiuso", "L'indicatore è già chiuso"));
     }
     let nd = ordito_albero::nodo_di_esercizio(lavoro.tx(), nodo).await?.ok_or_else(|| Errore::NonTrovato("Il nodo non c'è".into()))?;
-    esigi_quando_e_chi(lavoro.tx(), &chi, nd.esercizio, &[TARGET], Azione::Modificare).await?;
+    esigi_quando_e_chi(lavoro.tx(), chi, nd.esercizio, &[TARGET], Azione::Modificare).await?;
     let prima = foto_indicatore(lavoro.tx(), id).await?;
     sqlx::query("update indicatore set chiuso_il = now() where id = $1").bind(id).execute(&mut **lavoro.tx()).await?;
     let dopo = foto_indicatore(lavoro.tx(), id).await?;
-    lavoro.storia_risorsa("indicatore", &id.to_string(), prima.as_ref(), dopo.as_ref()).await?;
-    lavoro.chiudi().await?;
-    uno(&mut *stato.db.acquire().await?, id).await.map(Json)
+    lavoro.storia_risorsa("indicatore", &id.to_string(), prima.as_ref(), dopo.as_ref()).await
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -680,17 +738,37 @@ fn non_vuoto(s: Option<String>) -> Option<String> {
         (status = 404, body = ordito_base::errore::ProblemDetail), (status = 409, body = ordito_base::errore::ProblemDetail),
         (status = 422, body = ordito_base::errore::ProblemDetail)))]
 async fn scrivi_valore(State(stato): State<Stato>, chi: Chi, Path((id, periodo)): Path<(Uuid, i16)>, Corpo(v): Corpo<ScritturaValore>) -> Esito<Json<IndicatoreDelPiano>> {
+    let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
+    scrivi_valore_in(&mut lavoro, &chi, id, periodo, Some(v.target), v.consuntivo, v.motivazione).await?;
+    lavoro.chiudi().await?;
+    uno(&mut *stato.db.acquire().await?, id).await.map(Json)
+}
+
+/// La scrittura di un valore nel lavoro di chi la chiede. Senza `target` (`None`), il target resta com'è: così lo
+/// lascia una variazione che cambia altro; col target e niente consuntivo, consuntivo e motivazione restano com'erano
+/// solo se `consuntivo` e `motivazione` lo ripetono.
+pub(crate) async fn scrivi_valore_in(
+    lavoro: &mut Lavoro<'_>,
+    chi: &Chi,
+    id: Uuid,
+    periodo: i16,
+    target: Option<Option<f64>>,
+    consuntivo: Option<f64>,
+    motivazione: Option<String>,
+) -> Esito<()> {
     chi.ruolo.esigi(Azione::Modificare, RISORSA, ETICHETTA)?;
-    for (campo, x) in [("target", v.target), ("consuntivo", v.consuntivo)] {
+    for (campo, x) in [("target", target.flatten()), ("consuntivo", consuntivo)] {
         if x.is_some_and(|x| !x.is_finite()) {
             return Err(Errore::campo(campo, "Non è un numero"));
         }
     }
-    let mut lavoro = Lavoro::apri(&stato, &chi, Motivo::Modifica, None).await?;
     let c = contesto(lavoro.tx(), id, periodo).await?;
-    let target = v.target.map(|x| arrotonda(x, c.decimali));
-    let consuntivo = v.consuntivo.map(|x| arrotonda(x, c.decimali));
-    let motivazione = non_vuoto(v.motivazione);
+    let target = match target {
+        Some(t) => t.map(|x| arrotonda(x, c.decimali)),
+        None => c.target,
+    };
+    let consuntivo = consuntivo.map(|x| arrotonda(x, c.decimali));
+    let motivazione = non_vuoto(motivazione);
     let mut risorse = Vec::new();
     if target != c.target {
         risorse.push(TARGET);
@@ -699,10 +777,9 @@ async fn scrivi_valore(State(stato): State<Stato>, chi: Chi, Path((id, periodo))
         risorse.push(CONSUNTIVI);
     }
     if risorse.is_empty() {
-        lavoro.chiudi().await?;
-        return uno(&mut *stato.db.acquire().await?, id).await.map(Json);
+        return Ok(());
     }
-    esigi_quando_e_chi(lavoro.tx(), &chi, c.nodo.esercizio, &risorse, Azione::Modificare).await?;
+    esigi_quando_e_chi(lavoro.tx(), chi, c.nodo.esercizio, &risorse, Azione::Modificare).await?;
     let nuovo = if c.tipo.validazione {
         StatoDelValore::InLavorazione
     } else {
@@ -724,9 +801,7 @@ async fn scrivi_valore(State(stato): State<Stato>, chi: Chi, Path((id, periodo))
     .execute(&mut **lavoro.tx())
     .await?;
     let dopo = foto_valore(lavoro.tx(), id, periodo).await?;
-    lavoro.storia_risorsa("valore", &format!("{id}:{periodo}"), prima.as_ref(), dopo.as_ref()).await?;
-    lavoro.chiudi().await?;
-    uno(&mut *stato.db.acquire().await?, id).await.map(Json)
+    lavoro.storia_risorsa("valore", &format!("{id}:{periodo}"), prima.as_ref(), dopo.as_ref()).await
 }
 
 /// Le transizioni del valore, tutte qui: `proponi` (da in lavorazione o respinto, con la motivazione se fuori
@@ -841,10 +916,10 @@ async fn riporta(State(stato): State<Stato>, chi: Chi, Corpo(r): Corpo<RiportoPi
         }
         let id = Uuid::new_v4();
         let periodicita: String = sqlx::query_scalar(
-            "insert into indicatore (id, nodo, codice, nome, unita, andamento, periodicita, decimali, base, tolleranza, ordine)
+            "insert into indicatore (id, nodo, codice, nome, unita, andamento, periodicita, decimali, base, tolleranza, ordine, peso)
              select $1, $2, i.codice, i.nome, i.unita, i.andamento, i.periodicita, i.decimali,
                     coalesce((select v.consuntivo from valore v where v.indicatore = i.id and v.consuntivo is not null order by v.periodo desc limit 1), i.base),
-                    i.tolleranza, (select count(*) + 1 from indicatore x where x.nodo = $2)
+                    i.tolleranza, (select count(*) + 1 from indicatore x where x.nodo = $2), i.peso
                from indicatore i where i.id = $3
              returning periodicita",
         )
