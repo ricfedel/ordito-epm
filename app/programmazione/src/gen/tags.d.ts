@@ -55,6 +55,7 @@ declare global {
     'importa-fattura': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/importa-fattura/importa-fattura').props>;
     'indicatori-nodo': import('nucleo').ElementOf<typeof import('../features/piano/indicatori-nodo/indicatori-nodo').props>;
     'kanban-elementi': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/kanban-elementi/kanban-elementi').props>;
+    'lingue-modello': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/modello/lingue-modello/lingue-modello').props>;
     'nuovo-nodo': import('nucleo').ElementOf<typeof import('../features/piano/nuovo-nodo/nuovo-nodo').props>;
     'pagina-accesso': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/base-ui/src/app/pagina-accesso/pagina-accesso').props>;
     'pagina-cruscotto': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/cruscotti/pagina-cruscotto/pagina-cruscotto').props>;
@@ -68,6 +69,7 @@ declare global {
     'riquadro-cruscotto': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/cruscotti/riquadro-cruscotto/riquadro-cruscotto').props>;
     'riquadro-vista': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/riquadro-vista/riquadro-vista').props>;
     'salva-vista': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/salva-vista/salva-vista').props>;
+    'scelta-lingua': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/scelta-lingua/scelta-lingua').props>;
     'scelta-piano': import('nucleo').ElementOf<typeof import('../features/piano/scelta-piano/scelta-piano').props>;
     'scelta-societa': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/base-ui/src/app/scelta-societa/scelta-societa').props>;
     'scheda-collezione': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/modello/scheda-collezione/scheda-collezione').props>;
@@ -82,6 +84,7 @@ declare global {
     'stampe-elemento': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/stampe-elemento/stampe-elemento').props>;
     'testata-elemento': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/testata-elemento/testata-elemento').props>;
     'ti-aspettano': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/base-ui/src/condivisi/ti-aspettano/ti-aspettano').props>;
+    'traduzioni-elemento': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/traduzioni-elemento/traduzioni-elemento').props>;
     'valore-filtro': import('nucleo').ElementOf<typeof import('../../../../../../ordito/app/dati-ui/src/contenuti/valore-filtro/valore-filtro').props>;
   }
 }

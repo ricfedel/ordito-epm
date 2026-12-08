@@ -29,6 +29,11 @@
         "/contenuti",
         "/profilo"
       ]
+    },
+    "testi": {
+      "lingue": [
+        "en"
+      ]
     }
   },
   "dependencies": {

@@ -70,6 +70,7 @@ export type Indicatore = components['schemas']['Indicatore'];
 export type IndicatoreDelPiano = components['schemas']['IndicatoreDelPiano'];
 export type InvioSdi = components['schemas']['InvioSdi'];
 export type Larghezza = components['schemas']['Larghezza'];
+export type LingueDelModello = components['schemas']['LingueDelModello'];
 export type Linguetta = components['schemas']['Linguetta'];
 export type MisuraRiquadro = components['schemas']['MisuraRiquadro'];
 export type Modello = components['schemas']['Modello'];
@@ -149,6 +150,8 @@ export type Titolo = components['schemas']['Titolo'];
 export type Token = components['schemas']['Token'];
 export type TokenCreato = components['schemas']['TokenCreato'];
 export type TonoMisura = components['schemas']['TonoMisura'];
+export type TraduzioniDaScrivere = components['schemas']['TraduzioniDaScrivere'];
+export type TraduzioniDiElemento = components['schemas']['TraduzioniDiElemento'];
 export type Transizione = components['schemas']['Transizione'];
 export type TransizioneValore = components['schemas']['TransizioneValore'];
 export type Trovato = components['schemas']['Trovato'];
@@ -258,10 +261,10 @@ indicato, se c'è), in ordine alfabetico senza badare alle maiuscole. — GET /a
     request<operations['colonne']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/collezioni/{collezione}/colonne', params), query: { 'raggruppa': params['raggruppa'], 'totale': params['totale'], 'misura': params['misura'], 'q': params['q'], 'stato': params['stato'], 'filtro': params['filtro'], 'ordina': params['ordina'], 'dimensione': params['dimensione'], 'valore': params['valore'], 'pagina': params['pagina'] } }, options),
   /** Gli elementi di una collezione, una pagina per volta. — GET /api/collezioni/{collezione}/elementi */
   elenco: (params: operations['elenco']['parameters']['path'] & NonNullable<operations['elenco']['parameters']['query']>, options?: RequestOptions) =>
-    request<operations['elenco']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/collezioni/{collezione}/elementi', params), query: { 'q': params['q'], 'stato': params['stato'], 'filtro': params['filtro'], 'campi': params['campi'], 'ordina': params['ordina'], 'pagina': params['pagina'], 'dimensione': params['dimensione'], 'dopo': params['dopo'] } }, options),
+    request<operations['elenco']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/collezioni/{collezione}/elementi', params), query: { 'q': params['q'], 'stato': params['stato'], 'filtro': params['filtro'], 'campi': params['campi'], 'ordina': params['ordina'], 'pagina': params['pagina'], 'dimensione': params['dimensione'], 'dopo': params['dopo'], 'lingua': params['lingua'] } }, options),
   /** Crea un elemento. I campi assenti prendono il valore predefinito del modello. — POST /api/collezioni/{collezione}/elementi */
-  crea: (params: operations['crea']['parameters']['path'] & { body: NonNullable<operations['crea']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
-    request<operations['crea']['responses'][201]['content']['application/json']>({ method: 'POST', path: fillPath('/api/collezioni/{collezione}/elementi', params), body: params.body }, options),
+  crea: (params: operations['crea']['parameters']['path'] & NonNullable<operations['crea']['parameters']['query']> & { body: NonNullable<operations['crea']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['crea']['responses'][201]['content']['application/json']>({ method: 'POST', path: fillPath('/api/collezioni/{collezione}/elementi', params), query: { 'lingua': params['lingua'] }, body: params.body }, options),
   /** Crea o aggiorna un elemento riconosciuto dalla sua chiave naturale, in qualunque stato del flusso: l'importazione
 della storia (R-008). Rifatta con gli stessi dati non cambia niente; la storia la registra col motivo
 «importazione», chi e quando. Vuole il permesso `importare`; perimetro, valori e regole del prodotto come sempre. — PUT /api/collezioni/{collezione}/elementi */
@@ -287,11 +290,11 @@ si chiede di restringere. — GET /api/collezioni/{collezione}/esportazione */
   singleton: (params: operations['singleton']['parameters']['path'], options?: RequestOptions) =>
     request<operations['singleton']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/collezioni/{collezione}/singleton', params) }, options),
   /** Un elemento. — GET /api/elementi/{id} */
-  leggi: (params: operations['leggi']['parameters']['path'], options?: RequestOptions) =>
-    request<operations['leggi']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/elementi/{id}', params) }, options),
+  leggi: (params: operations['leggi']['parameters']['path'] & NonNullable<operations['leggi']['parameters']['query']>, options?: RequestOptions) =>
+    request<operations['leggi']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/elementi/{id}', params), query: { 'lingua': params['lingua'] } }, options),
   /** Modifica un elemento: lo stato e i campi indicati. — PATCH /api/elementi/{id} */
-  modifica: (params: operations['modifica']['parameters']['path'] & { body: NonNullable<operations['modifica']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
-    request<operations['modifica']['responses'][200]['content']['application/json']>({ method: 'PATCH', path: fillPath('/api/elementi/{id}', params), body: params.body }, options),
+  modifica: (params: operations['modifica']['parameters']['path'] & NonNullable<operations['modifica']['parameters']['query']> & { body: NonNullable<operations['modifica']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['modifica']['responses'][200]['content']['application/json']>({ method: 'PATCH', path: fillPath('/api/elementi/{id}', params), query: { 'lingua': params['lingua'] }, body: params.body }, options),
   /** Elimina un elemento. I collegamenti che lo indicano si tolgono; i blocchi di una pagina eliminata, se nessun
 altro li usa, se ne vanno con lei. — DELETE /api/elementi/{id} */
   elimina: (params: operations['elimina']['parameters']['path'], options?: RequestOptions) =>
@@ -325,13 +328,20 @@ messaggio dell'intermediario (e allora si riprova). I dati che mancano per l'XML
 funzione sbagliata) tornano come regola, con la riga del modello. — GET /api/elementi/{id}/stampe/{stampa} */
   stampa: (params: operations['stampa']['parameters']['path'], options?: RequestOptions) =>
     request<Blob>({ method: 'GET', path: fillPath('/api/elementi/{id}/stampe/{stampa}', params) }, options),
+  /** Le traduzioni di un elemento, in tutte le lingue del modello. — GET /api/elementi/{id}/traduzioni */
+  traduzioni: (params: operations['traduzioni']['parameters']['path'], options?: RequestOptions) =>
+    request<operations['traduzioni']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/elementi/{id}/traduzioni', params) }, options),
+  /** Scrive le traduzioni di un elemento nelle lingue che compaiono, ognuna per intero. Vuole quello che vuole la
+modifica dell'elemento: il permesso, il perimetro e le regole del prodotto (il calendario di un esercizio chiuso). — PUT /api/elementi/{id}/traduzioni */
+  scriviTraduzioni: (params: operations['scriviTraduzioni']['parameters']['path'] & { body: NonNullable<operations['scriviTraduzioni']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['scriviTraduzioni']['responses'][200]['content']['application/json']>({ method: 'PUT', path: fillPath('/api/elementi/{id}/traduzioni', params), body: params.body }, options),
   /** Esegue una transizione del flusso: l'elemento passa allo stato in cui la transizione porta, se parte dal suo. Il
 registro tiene chi l'ha eseguita, quando e con quale nota. — POST /api/elementi/{id}/transizioni/{transizione} */
   transita: (params: operations['transita']['parameters']['path'] & { body: NonNullable<operations['transita']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
     request<operations['transita']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/elementi/{id}/transizioni/{transizione}', params), body: params.body }, options),
   /** Cerca in tutte le collezioni che il ruolo legge; quelle senza risultati non ci sono. — GET /api/ricerca */
   cercaOvunque: (params: NonNullable<operations['cercaOvunque']['parameters']['query']>, options?: RequestOptions) =>
-    request<operations['cercaOvunque']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/ricerca', query: { 'q': params['q'], 'quanti': params['quanti'] } }, options),
+    request<operations['cercaOvunque']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/ricerca', query: { 'q': params['q'], 'quanti': params['quanti'], 'lingua': params['lingua'] } }, options),
   /** Una ricevuta dall'intermediario della configurazione dell'installazione: aggiorna l'esito dell'invio del file.
 Senza il segreto giusto, 403; un file che non si conosce, o mandato con un'altra configurazione, 404. — POST /api/sdi/ricevute */
   ricevutaSdi: (params: { body: NonNullable<operations['ricevutaSdi']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
@@ -355,8 +365,8 @@ export const modelloApi = {
   estensioni: (params: Record<string, never> = {}, options?: RequestOptions) =>
     request<operations['estensioni']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/estensioni' }, options),
   /** Il modello dei contenuti: cartelle, flussi, collezioni e campi. — GET /api/modello */
-  modello: (params: Record<string, never> = {}, options?: RequestOptions) =>
-    request<operations['modello']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/modello' }, options),
+  modello: (params: NonNullable<operations['modello']['parameters']['query']> = {}, options?: RequestOptions) =>
+    request<operations['modello']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/modello', query: { 'lingua': params['lingua'] } }, options),
   /** Le cartelle della barra, tutte insieme. Una cartella che qualche collezione usa non si toglie. — PUT /api/modello/cartelle */
   salvaCartelle: (params: { body: NonNullable<operations['salvaCartelle']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
     request<operations['salvaCartelle']['responses'][200]['content']['application/json']>({ method: 'PUT', path: '/api/modello/cartelle', body: params.body }, options),
@@ -377,6 +387,9 @@ tabella, l'ordine della collezione e delle sue viste). Una colonna rinominata re
   /** Elimina un flusso che nessuna collezione usa. Tolto «pubblicazione», torna quello predefinito. — DELETE /api/modello/flussi/{nome} */
   eliminaFlusso: (params: operations['eliminaFlusso']['parameters']['path'], options?: RequestOptions) =>
     request<void>({ method: 'DELETE', path: fillPath('/api/modello/flussi/{nome}', params) }, options),
+  /** Scrive le lingue del modello e le traduzioni delle sue etichette (gli amministratori). — PUT /api/modello/lingue */
+  salvaLingue: (params: { body: NonNullable<operations['salvaLingue']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['salvaLingue']['responses'][200]['content']['application/json']>({ method: 'PUT', path: '/api/modello/lingue', body: params.body }, options),
   /** L'ordine delle collezioni nella barra. — PUT /api/modello/ordine */
   ordinaCollezioni: (params: { body: NonNullable<operations['ordinaCollezioni']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
     request<void>({ method: 'PUT', path: '/api/modello/ordine', body: params.body }, options),

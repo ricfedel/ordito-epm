@@ -141,6 +141,7 @@ export const schema = {
       'suggerimenti': { type: 'object' },
       'testo': { type: 'string' },
       'tipo': { type: 'object', required: true },
+      'traducibile': { type: 'boolean' },
       'univoco': { type: 'boolean' },
       'univocoNelProgetto': { type: 'boolean' },
     },
@@ -603,6 +604,13 @@ export const schema = {
       'tentativo': { type: 'integer', required: true },
     },
   } as FormSchema<T.InvioSdi>,
+  'LingueDelModello': {
+    name: 'LingueDelModello',
+    fields: {
+      'lingue': { type: 'array' },
+      'traduzioni': { type: 'object' },
+    },
+  } as FormSchema<T.LingueDelModello>,
   'Linguetta': {
     name: 'Linguetta',
     fields: {
@@ -634,6 +642,8 @@ export const schema = {
       'collezioni': { type: 'array', required: true },
       'cruscotti': { type: 'array' },
       'flussi': { type: 'array' },
+      'lingue': { type: 'array' },
+      'traduzioni': { type: 'object' },
     },
   } as FormSchema<T.Modello>,
   'ModelloDelModulo': {
@@ -643,6 +653,7 @@ export const schema = {
       'collezioni': { type: 'array' },
       'cruscotti': { type: 'array' },
       'flussi': { type: 'array' },
+      'traduzioni': { type: 'object' },
     },
   } as FormSchema<T.ModelloDelModulo>,
   'ModificaConfigurazioneSdi': {
@@ -1297,6 +1308,20 @@ export const schema = {
       'token': { type: 'object', required: true },
     },
   } as FormSchema<T.TokenCreato>,
+  'TraduzioniDaScrivere': {
+    name: 'TraduzioniDaScrivere',
+    fields: {
+      'testi': { type: 'object', required: true },
+    },
+  } as FormSchema<T.TraduzioniDaScrivere>,
+  'TraduzioniDiElemento': {
+    name: 'TraduzioniDiElemento',
+    fields: {
+      'campi': { type: 'array', required: true },
+      'lingue': { type: 'array', required: true },
+      'testi': { type: 'object', required: true },
+    },
+  } as FormSchema<T.TraduzioniDiElemento>,
   'Transizione': {
     name: 'Transizione',
     fields: {

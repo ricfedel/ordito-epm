@@ -2,12 +2,15 @@
 // «EPM», più la sezione «Piano» in cima al menù (i piani, da cui la programmazione e la consuntivazione) e le risorse
 // dei permessi che non sono collezioni: gli alberi e il piano. Niente anteprima.
 
+import { frase } from 'nucleo';
 import { descrizioneDelMotore } from 'ordito-dati-ui/condivisi/descrizione';
+// I testi dell'app nelle altre lingue (R-134c).
+import '../testi';
 
 const motore = descrizioneDelMotore('EPM', { titolo: 'Programmazione', anteprima: null, eliminati: true });
 
 export const descrizione = {
   ...motore,
-  sezioni: () => [{ nome: 'piano', etichetta: 'Piano', icona: 'flag', voci: [{ etichetta: 'Piani', icona: 'task_alt', href: '/piano' }] }, ...motore.sezioni()],
-  risorse: () => [...motore.risorse(), { nome: '_alberi', etichetta: 'Alberi' }, { nome: '_piano', etichetta: 'Piano' }],
+  sezioni: () => [{ nome: 'piano', etichetta: frase('Piano'), icona: 'flag', voci: [{ etichetta: frase('Piani'), icona: 'task_alt', href: '/piano' }] }, ...motore.sezioni()],
+  risorse: () => [...motore.risorse(), { nome: '_alberi', etichetta: frase('Alberi') }, { nome: '_piano', etichetta: frase('Piano') }],
 };
