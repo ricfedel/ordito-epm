@@ -6,7 +6,7 @@ export CARGO_TARGET_DIR ?= $(HOME)/.cache/ordito-epm/target
 export DATABASE_URL ?= postgres://epm:epm@127.0.0.1:5440/epm
 APP := app/programmazione
 
-.PHONY: db test contratto gen check avvia app build build-app tidy prove-esempi binario-linux binario-arm prova-binario-linux prova-vm prova-vm-locale
+.PHONY: db test contratto gen check avvia app build nucleo build-app tidy prove-esempi binario-linux binario-arm prova-binario-linux prova-vm prova-vm-locale
 
 db:
 	docker compose up -d postgres
@@ -42,8 +42,7 @@ app:
 	cd $(APP) && npm run dev
 
 # Il binario con l'interfaccia dentro.
-build:
-	cd $(APP) && npm run build
+build: build-app
 	$(CARGO) build --release -p ordito-epm
 
 # R5, il deploy su VM (docs/deploy-vm.md). Il binario statico musl con l'app dentro, compilato in un contenitore Alpine;
@@ -52,7 +51,13 @@ ORDITO_DIR ?= ../AI/NUCLEO/ordito
 DIST_LINUX ?= $(HOME)/.cache/ordito-epm-linux
 DIST_LINUX_ARM ?= $(HOME)/.cache/ordito-epm-linux-arm64
 
-build-app:
+# L'app legge nucleo dal suo dist/ (link simbolico, ignorato da git): si ricompila prima, o mancano i simboli nuovi.
+NUCLEO_DIR ?= ../AI/NUCLEO/nucleo
+
+nucleo:
+	cd $(NUCLEO_DIR) && npm run build
+
+build-app: nucleo
 	cd $(APP) && npm run build
 
 binario-linux: tidy build-app
