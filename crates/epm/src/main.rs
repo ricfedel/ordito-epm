@@ -2,8 +2,8 @@
 //! `ordito-base` (accesso, utenti, ruoli, file, token, webhook) e il motore dei dati (`ordito-dati`), nello schema
 //! `epm` del suo database. Ha il modulo dell'ente (ente, esercizi, calendario a fasi, `ordito-ente`), che allinea a
 //! ogni avvio, e le sue regole: una fase chiusa ferma le scritture delle collezioni che apre. Gli alberi per esercizio
-//! (organigramma, piano) stanno in `ordito-albero`; gli indicatori e i valori in `ordito-piano`, con le loro tabelle e
-//! la loro API.
+//! (organigramma, piano) stanno in `ordito-albero`; gli indicatori e i valori in `ordito-piano`, le schede della
+//! valutazione individuale in `ordito-valutazione`, con le loro tabelle e la loro API.
 //!
 //! - `ordito-epm` avvia il server: l'API su `/api`, l'interfaccia di programmazione su tutto il resto;
 //! - `ordito-epm contratto` stampa il contratto OpenAPI;
@@ -46,7 +46,7 @@ struct Contratto;
 struct Interfaccia;
 
 fn rotte() -> OpenApiRouter<Stato> {
-    OpenApiRouter::with_openapi(Contratto::openapi()).merge(ordito_base::rotte()).merge(ordito_dati::rotte()).merge(ordito_albero::rotte()).merge(ordito_piano::rotte())
+    OpenApiRouter::with_openapi(Contratto::openapi()).merge(ordito_base::rotte()).merge(ordito_dati::rotte()).merge(ordito_albero::rotte()).merge(ordito_piano::rotte()).merge(ordito_valutazione::rotte())
 }
 
 /// Il router completo: l'API e l'interfaccia.
@@ -56,9 +56,9 @@ pub fn app(stato: Stato) -> axum::Router {
 }
 
 /// Lo stato con le regole di EPM: il calendario a fasi, le persone e i profili (`ordito-ente`), gli alberi
-/// (`ordito-albero`).
+/// (`ordito-albero`), le schede di valutazione (`ordito-valutazione`).
 pub fn con_le_regole(stato: Stato) -> Stato {
-    stato.con_regole(Arc::new(Insieme(vec![Arc::new(ordito_ente::Calendario::default()), Arc::new(ordito_ente::Persone), Arc::new(ordito_albero::RegoleAlbero)])))
+    stato.con_regole(Arc::new(Insieme(vec![Arc::new(ordito_ente::Calendario::default()), Arc::new(ordito_ente::Persone), Arc::new(ordito_albero::RegoleAlbero), Arc::new(ordito_valutazione::RegoleValutazione)])))
 }
 
 /// Più regole in fila: la prima che rifiuta ferma la scrittura. Lo stato ne tiene una sola; se servirà anche al CMS o
@@ -106,9 +106,9 @@ impl Regole for Insieme {
 pub const SCHEMA: &str = "epm";
 
 /// Le migrazioni di EPM dopo quelle della base: il motore dei dati, gli alberi (che citano i suoi elementi), il piano
-/// (che sta sui nodi).
+/// (che sta sui nodi), la valutazione individuale (che cita i nodi del piano).
 pub fn migrazioni() -> Vec<Migrator> {
-    vec![ordito_dati::migrazioni(SCHEMA), ordito_albero::migrazioni(SCHEMA), ordito_piano::migrazioni(SCHEMA)]
+    vec![ordito_dati::migrazioni(SCHEMA), ordito_albero::migrazioni(SCHEMA), ordito_piano::migrazioni(SCHEMA), ordito_valutazione::migrazioni(SCHEMA)]
 }
 
 /// Il contratto OpenAPI, come lo stampa `ordito-epm contratto`.

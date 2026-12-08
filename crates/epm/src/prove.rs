@@ -1039,6 +1039,10 @@ async fn installa_il_pacchetto(db: PgPool, nome: &str, alberi: &[&str], ruolo: &
     let programmazione = fasi["righe"].as_array().unwrap().iter().find(|f| f["dati"]["codice"] == json!("programmazione")).unwrap().clone();
     assert!(programmazione["dati"]["collezioni"].as_str().unwrap().contains("_target"), "{nome}: le fasi dell'ente aggiornate: {programmazione}");
     assert!(fasi["righe"].as_array().unwrap().iter().any(|f| f["dati"]["codice"] == json!("variazioni")), "{nome}");
+    // R7: i modelli di scheda della valutazione, e la fase che la apre.
+    let (_, schede) = b.chiama("GET", "/valutazione/modelli", Some(&admin), None).await;
+    assert_eq!(schede.as_array().map(Vec::len), Some(1), "{nome}: {schede}");
+    assert!(fasi["righe"].as_array().unwrap().iter().any(|f| f["dati"]["collezioni"] == json!("_valutazione")), "{nome}");
     let (_, m) = b.chiama("GET", "/modello", Some(&admin), None).await;
     assert_eq!(m["lingue"].as_array().cloned().unwrap_or_default(), lingue.as_array().unwrap().clone(), "{nome}");
     // Un secondo avvio non cambia niente: né un ente in più, né una revisione nuova.
@@ -1063,6 +1067,8 @@ async fn il_pacchetto_dell_azienda_si_installa(db: PgPool) {
     let (_, m) = b.chiama("GET", "/modello?lingua=en", Some(&admin), None).await;
     let c = m["collezioni"].as_array().unwrap().iter().find(|c| c["nome"] == json!("obiettivi")).unwrap();
     assert_eq!(c["etichetta"], json!("Sustainability goals"), "{}", m["traduzioni"]);
+    let (_, schede) = b.chiama("GET", "/valutazione/modelli?lingua=en", Some(&admin), None).await;
+    assert_eq!((schede[0]["etichetta"].as_str(), schede[0]["parti"][1]["voci"][0]["etichetta"].as_str()), (Some("Managers' appraisal form"), Some("Results orientation")), "{schede}");
     // R6: le etichette del modulo dell'ente, che si allinea prima delle lingue, in inglese anche loro.
     let c = m["collezioni"].as_array().unwrap().iter().find(|c| c["nome"] == json!("esercizi")).unwrap();
     assert_eq!((c["etichetta"].as_str(), c["singolare"].as_str()), (Some("Years"), Some("Year")), "{}", m["traduzioni"]);
@@ -1093,4 +1099,145 @@ async fn il_pacchetto_dell_azienda_si_installa(db: PgPool) {
     let (_, a) = b.chiama("GET", &format!("/alberi/{albero}"), Some(&admin), None).await;
     assert_eq!(titoli(&a), ["Direzione tecnica", "Direzione acquisti"]);
     assert_eq!(b.chiama("GET", &format!("/alberi/{albero}?lingua=fr"), Some(&admin), None).await.0, StatusCode::BAD_REQUEST);
+}
+
+/// R7: la valutazione individuale. Il modello di scheda; la scheda di una persona col suo valutatore; gli obiettivi
+/// (nodi con indicatori dell'esercizio) e i loro pesi in bozza; i punteggi delle voci sulla scala; la valutazione che
+/// fissa raggiungimenti e punteggio; riapri col motivo; la presa visione del valutato; chi vede che cosa; il
+/// calendario; una persona con schede non si elimina.
+#[sqlx::test(migrations = false)]
+async fn la_valutazione_individuale(db: PgPool) {
+    let (b, admin) = banco_col_piano(db.clone()).await;
+    let fai = |metodo: &'static str, percorso: String, corpo: Option<Value>| {
+        let (b, admin) = (&b, &admin);
+        async move { b.chiama(metodo, &percorso, Some(admin), corpo).await }
+    };
+    let (stato, e) = fai("PUT", "/valutazione/modelli/dirigenti".into(), Some(ordito_valutazione::modello_di_prova())).await;
+    assert_eq!(stato, StatusCode::OK, "{e}");
+    let mut sbagliato = ordito_valutazione::modello_di_prova();
+    sbagliato["parti"][0]["peso"] = json!(70);
+    assert_eq!(fai("PUT", "/valutazione/modelli/dirigenti".into(), Some(sbagliato)).await.0, StatusCode::BAD_REQUEST, "i pesi fanno 110");
+
+    // Il piano del 2027: uno strategico (senza indicatori) con due azioni, ciascuna col suo indicatore.
+    let es27 = b.crea(&admin, "esercizi", json!({ "dati": { "anno": 2027 } })).await;
+    let es28 = b.crea(&admin, "esercizi", json!({ "dati": { "anno": 2028 } })).await;
+    let albero = |es: String| {
+        let fai = &fai;
+        async move { fai("POST", "/alberi".into(), Some(json!({ "tipo": "piano", "esercizio": es }))).await.1["id"].as_str().unwrap().to_owned() }
+    };
+    let (piano, piano28) = (albero(es27.clone()).await, albero(es28.clone()).await);
+    let nodo = |piano: String, es: String, c: &'static str, titolo: &'static str, padre: Option<String>| {
+        let (b, admin, fai) = (&b, &admin, &fai);
+        async move {
+            let e = b.crea(admin, c, json!({ "dati": { "titolo": titolo, "esercizio": es } })).await;
+            let (stato, n) = fai("POST", format!("/alberi/{piano}/nodi"), Some(json!({ "elemento": e, "padre": padre }))).await;
+            assert_eq!(stato, StatusCode::OK, "{n}");
+            n["id"].as_str().unwrap().to_owned()
+        }
+    };
+    let s = nodo(piano.clone(), es27.clone(), "strategici", "Servizi più vicini", None).await;
+    let a1 = nodo(piano.clone(), es27.clone(), "azioni", "Sportello unico", Some(s.clone())).await;
+    let a2 = nodo(piano.clone(), es27.clone(), "azioni", "Pratiche in linea", Some(s.clone())).await;
+    let altrove = nodo(piano28.clone(), es28.clone(), "azioni", "L'anno dopo", None).await;
+    let mut indicatori = Vec::new();
+    for n in [&a1, &a2] {
+        let (stato, i) = fai("POST", format!("/piano/nodi/{n}/indicatori"), Some(json!({ "nome": "Pratiche chiuse", "andamento": "crescente", "periodicita": "annuale" }))).await;
+        assert_eq!(stato, StatusCode::OK, "{i}");
+        indicatori.push(i["id"].as_str().unwrap().to_owned());
+    }
+
+    // Le persone: Anna valuta Mario; Bruno è un'altra persona, valutata da Mario.
+    let utente = |nome: &'static str| {
+        let b = &b;
+        async move { b.chiama("GET", "/accesso/chi", Some(&b.entra(nome).await), None).await.1["id"].clone() }
+    };
+    let pa = b.crea(&admin, "persone", json!({ "dati": { "cognome": "Neri", "nome": "Anna", "utente": utente("anna").await } })).await;
+    let pb = b.crea(&admin, "persone", json!({ "dati": { "cognome": "Bianchi", "nome": "Bruno", "utente": utente("bruno").await } })).await;
+    let mario = b.crea(&admin, "persone", json!({ "dati": { "cognome": "Rossi", "nome": "Mario" } })).await;
+    let anna = b.entra("anna").await;
+    let bruno = b.entra("bruno").await;
+    let come = |token: &str, metodo: &'static str, percorso: String, corpo: Option<Value>| {
+        let (b, token) = (&b, token.to_owned());
+        async move { b.chiama(metodo, &percorso, Some(&token), corpo).await }
+    };
+
+    let nuova = |persona: &str, valutatore: &str| json!({ "modello": "dirigenti", "esercizio": es27, "persona": persona, "valutatore": valutatore });
+    assert_eq!(come(&anna, "POST", "/valutazione/schede".into(), Some(nuova(&mario, &pa))).await.0, StatusCode::FORBIDDEN, "Anna non crea schede");
+    let (stato, sm) = fai("POST", "/valutazione/schede".into(), Some(nuova(&mario, &pa))).await;
+    assert_eq!(stato, StatusCode::OK, "{sm}");
+    assert_eq!((sm["stato"].as_str(), sm["persona"]["nome"].as_str(), sm["valutatore"]["nome"].as_str()), (Some("bozza"), Some("Rossi Mario"), Some("Neri Anna")));
+    assert_eq!(fai("POST", "/valutazione/schede".into(), Some(nuova(&mario, &pa))).await.0, StatusCode::UNPROCESSABLE_ENTITY, "una sola");
+    assert_eq!(fai("POST", "/valutazione/schede".into(), Some(nuova(&mario, &mario))).await.0, StatusCode::BAD_REQUEST, "non si valuta da sé");
+    let sm = sm["id"].as_str().unwrap().to_owned();
+    let (_, sb) = fai("POST", "/valutazione/schede".into(), Some(nuova(&pb, &mario))).await;
+    let sb = sb["id"].as_str().unwrap().to_owned();
+
+    // Chi vede che cosa: Anna solo la scheda che valuta.
+    let (_, elenco) = come(&anna, "GET", format!("/valutazione/schede?esercizio={es27}"), None).await;
+    assert_eq!(elenco.as_array().unwrap().iter().map(|s| s["id"].as_str().unwrap()).collect::<Vec<_>>(), vec![sm.as_str()], "{elenco}");
+    assert_eq!(come(&anna, "GET", format!("/valutazione/schede/{sb}"), None).await.0, StatusCode::FORBIDDEN);
+
+    // Gli obiettivi, in bozza, dal valutatore: nodi con indicatori dell'esercizio della scheda.
+    let obiettivi = |oo: Value| come(&anna, "PUT", format!("/valutazione/schede/{sm}/obiettivi"), Some(oo));
+    assert_eq!(obiettivi(json!([{ "nodo": s, "peso": 1 }])).await.0, StatusCode::UNPROCESSABLE_ENTITY, "lo strategico non porta indicatori");
+    assert_eq!(obiettivi(json!([{ "nodo": altrove, "peso": 1 }])).await.0, StatusCode::UNPROCESSABLE_ENTITY, "un altro esercizio");
+    assert_eq!(obiettivi(json!([{ "nodo": a1, "peso": 0 }])).await.0, StatusCode::BAD_REQUEST, "il peso");
+    let (stato, sc) = obiettivi(json!([{ "nodo": a1, "peso": 1 }, { "nodo": a2, "peso": 3 }])).await;
+    assert_eq!(stato, StatusCode::OK, "{sc}");
+    assert_eq!((sc["obiettivi"][0]["titolo"].as_str(), sc["puoi"]["assegna"].as_bool(), sc["puoi"]["chiudi"].as_bool()), (Some("Sportello unico"), Some(true), Some(false)), "{sc}");
+    let transita = |token: &str, azione: &'static str, corpo: Value| come(token, "POST", format!("/valutazione/schede/{sm}/{azione}"), Some(corpo));
+    assert_eq!(transita(&anna, "valuta", json!({})).await.0, StatusCode::UNPROCESSABLE_ENTITY, "prima si assegna");
+    let (stato, sc) = transita(&anna, "assegna", json!({})).await;
+    assert_eq!((stato, sc["stato"].as_str()), (StatusCode::OK, Some("assegnata")), "{sc}");
+    assert_eq!(obiettivi(json!([])).await.0, StatusCode::UNPROCESSABLE_ENTITY, "assegnata, gli obiettivi non cambiano");
+
+    // I punteggi delle voci, sulla scala da 1 a 5; Bruno non è il valutatore.
+    let voci = |token: &str, vv: Value| come(token, "PUT", format!("/valutazione/schede/{sm}/voci"), Some(vv));
+    assert_eq!(voci(&anna, json!([{ "codice": "C1", "punteggio": 6 }])).await.0, StatusCode::BAD_REQUEST);
+    assert_eq!(voci(&anna, json!([{ "codice": "C9", "punteggio": 3 }])).await.0, StatusCode::BAD_REQUEST);
+    assert_eq!(voci(&bruno, json!([{ "codice": "C1", "punteggio": 3 }])).await.0, StatusCode::FORBIDDEN);
+    let (stato, sc) = voci(&anna, json!([{ "codice": "C1", "punteggio": 5 }, { "codice": "C2", "punteggio": 3, "nota": "Da curare" }])).await;
+    assert_eq!(stato, StatusCode::OK, "{sc}");
+    assert_eq!((sc["parti"][1]["punteggio"].as_f64(), sc["punteggio"].clone(), sc["provvisorio"].as_bool()), (Some(75.0), Value::Null, Some(true)), "senza consuntivi: {sc}");
+
+    // La valutazione vuole il raggiungimento di ogni obiettivo.
+    let (stato, e) = transita(&anna, "valuta", json!({})).await;
+    assert!(stato == StatusCode::UNPROCESSABLE_ENTITY && e["detail"].as_str().unwrap().contains("non ha ancora un raggiungimento"), "{e}");
+    let consuntivo = |i: String, c: f64| fai("PUT", format!("/piano/indicatori/{i}/valori/1"), Some(json!({ "target": 100, "consuntivo": c, "motivazione": "Personale ridotto" })));
+    assert_eq!(consuntivo(indicatori[0].clone(), 80.0).await.0, StatusCode::OK);
+    assert_eq!(consuntivo(indicatori[1].clone(), 100.0).await.0, StatusCode::OK);
+    // Obiettivi (80·1 + 100·3) / 4 = 95; comportamenti (100 + 50) / 2 = 75; totale 0,6·95 + 0,4·75 = 87.
+    let (stato, sc) = transita(&anna, "valuta", json!({ "nota": "Un buon anno" })).await;
+    assert_eq!(stato, StatusCode::OK, "{sc}");
+    assert_eq!((sc["stato"].as_str(), sc["punteggio"].as_f64(), sc["provvisorio"].as_bool(), sc["nota"].as_str()), (Some("valutata"), Some(87.0), Some(false), Some("Un buon anno")), "{sc}");
+    // Il raggiungimento è fissato: un consuntivo cambiato dopo non tocca la scheda.
+    assert_eq!(consuntivo(indicatori[0].clone(), 40.0).await.0, StatusCode::OK);
+    let (_, sc) = come(&anna, "GET", format!("/valutazione/schede/{sm}"), None).await;
+    assert_eq!((sc["obiettivi"][0]["raggiungimento"].as_f64(), sc["punteggio"].as_f64()), (Some(80.0), Some(87.0)), "{sc}");
+
+    // Riaprire vuole il motivo; riaperta, il conto torna provvisorio coi raggiungimenti di adesso.
+    assert_eq!(transita(&anna, "chiudi", json!({})).await.0, StatusCode::FORBIDDEN, "la presa visione è del valutato");
+    assert_eq!(transita(&anna, "riapri", json!({ "motivo": " " })).await.0, StatusCode::BAD_REQUEST);
+    let (stato, sc) = transita(&anna, "riapri", json!({ "motivo": "Consuntivo corretto" })).await;
+    assert_eq!(stato, StatusCode::OK, "{sc}");
+    assert_eq!((sc["stato"].as_str(), sc["obiettivi"][0]["raggiungimento"].as_f64(), sc["motivo"].as_str()), (Some("assegnata"), Some(40.0), Some("Consuntivo corretto")), "{sc}");
+    let (_, sc) = transita(&anna, "valuta", json!({})).await;
+    // (40 + 300) / 4 = 85; 0,6·85 + 0,4·75 = 81.
+    assert_eq!(sc["punteggio"].as_f64(), Some(81.0), "{sc}");
+
+    // La presa visione del valutato (qui l'amministratore per Mario, che non ha un utente), col commento.
+    let (stato, sc) = transita(&admin, "chiudi", json!({ "commento": "Visto" })).await;
+    assert_eq!((stato, sc["stato"].as_str(), sc["commento"].as_str()), (StatusCode::OK, Some("chiusa"), Some("Visto")), "{sc}");
+    assert_eq!(transita(&admin, "riapri", json!({ "motivo": "Tardi" })).await.0, StatusCode::UNPROCESSABLE_ENTITY, "chiusa resta chiusa");
+
+    // Il calendario: una fase dell'esercizio che apre `_valutazione`, già finita, ferma le scritture.
+    b.crea(&admin, "fasi_esercizio", json!({ "dati": { "dell_esercizio": es27, "codice": "valutazione", "etichetta": "Valutazione",
+        "dal": "2020-01-01", "al": "2020-12-31", "collezioni": "_valutazione" } })).await;
+    let (stato, e) = fai("PUT", format!("/valutazione/schede/{sb}/obiettivi"), Some(json!([{ "nodo": a1, "peso": 1 }]))).await;
+    assert_eq!(stato, StatusCode::CONFLICT, "{e}");
+
+    // Una persona con schede non si elimina; la storia della scheda c'è.
+    assert_eq!(fai("DELETE", format!("/elementi/{mario}"), None).await.0, StatusCode::CONFLICT);
+    let righe: i64 = sqlx::query_scalar("select count(*) from base.storia where risorsa = 'scheda' and chiave = $1").bind(&sm).fetch_one(&db).await.unwrap();
+    assert!(righe >= 8, "una riga per scrittura: {righe}");
 }

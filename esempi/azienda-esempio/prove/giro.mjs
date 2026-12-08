@@ -8,6 +8,7 @@ await giro({
   ente: 'Tessiture Lavagnino S.p.A.',
   atto: 'Delibera del Consiglio di amministrazione del 12 marzo',
   titoli: {},
+  valutazione: { modello: 'responsabili' },
   validatore: { username: 'giulia', nome: 'Giulia', cognome: 'Lavagnino', ruolo: 'sostenibilita' },
   referente: { username: 'marco', nome: 'Marco', cognome: 'Serra', ruolo: 'referente_esg' },
   organigramma: { tipo: 'organigramma', scala: ['direzioni', 'funzioni'], nodi: [

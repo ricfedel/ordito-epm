@@ -429,19 +429,19 @@ async fn leggi(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>, Query
     let mut db = stato.db.acquire().await?;
     let albero = albero(&mut db, id).await?;
     let tipo = tipo_di(&mut db, &albero.tipo).await?;
-    let nodi = nodi(&mut db, &modello, &chi, &tipo, id, None, lingua.as_deref()).await?;
+    let nodi = nodi(&mut db, &modello, Some(&chi), &tipo, id, None, lingua.as_deref()).await?;
     Ok(Json(AlberoLetto { albero, nodi }))
 }
 
 /// I nodi di un albero (o uno solo), col titolo dell'elemento dalla tabella della sua collezione; con `lingua`, dalla
 /// tabella nella lingua, dove il titolo tradotto prende il posto di quello della principale.
-async fn nodi(db: &mut PgConnection, modello: &Modello, chi: &Chi, tipo: &TipoAlbero, albero: Uuid, solo: Option<Uuid>, lingua: Option<&str>) -> Esito<Vec<NodoAlbero>> {
+async fn nodi(db: &mut PgConnection, modello: &Modello, chi: Option<&Chi>, tipo: &TipoAlbero, albero: Uuid, solo: Option<Uuid>, lingua: Option<&str>) -> Esito<Vec<NodoAlbero>> {
     let mut giunte = String::new();
     let mut titoli = Vec::new();
     for (i, t) in tipo.scala.iter().enumerate() {
         let Ok(c) = modello.collezione(&t.collezione) else { continue };
         let Some(tabella) = ordito_dati::traduzioni::tabella_nella_lingua(modello, c, lingua) else { continue };
-        if !chi.ruolo.puo(Azione::Leggere, &c.nome) || !c.campi.iter().any(|f| f.nome == t.titolo && testuale(&f.tipo)) {
+        if chi.is_some_and(|chi| !chi.ruolo.puo(Azione::Leggere, &c.nome)) || !c.campi.iter().any(|f| f.nome == t.titolo && testuale(&f.tipo)) {
             continue;
         }
         giunte.push_str(&format!(" left join {tabella} t{i} on t{i}.id = n.elemento"));
@@ -470,7 +470,7 @@ async fn un_nodo(stato: &Stato, chi: &Chi, albero: Uuid, id: Uuid) -> Esito<Nodo
     let a = self::albero(&mut db, albero).await?;
     let tipo = tipo_di(&mut db, &a.tipo).await?;
     let modello = stato.modello().await?;
-    nodi(&mut db, &modello, chi, &tipo, albero, Some(id), None).await?.pop().ok_or_else(|| Errore::NonTrovato("Il nodo non c'è".into()))
+    nodi(&mut db, &modello, Some(chi), &tipo, albero, Some(id), None).await?.pop().ok_or_else(|| Errore::NonTrovato("Il nodo non c'è".into()))
 }
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -871,6 +871,15 @@ pub async fn nodo_di_esercizio(db: &mut PgConnection, id: Uuid) -> Esito<Option<
     let Some((albero, esercizio, codice, chiuso, tipo, collezione)) = r else { return Ok(None) };
     let tipo = tipo_di(db, &tipo).await?.gradino(&collezione).cloned();
     Ok(Some(NodoDiEsercizio { id, albero, esercizio, codice, chiuso, tipo }))
+}
+
+/// I nodi di un albero coi titoli (`lingua` per quelli tradotti), per chi ci mostra altro. Con `chi`, i titoli delle
+/// sole collezioni che legge, come nella lettura dell'albero; senza, tutti: chi chiama ha già deciso che può vederli
+/// (la scheda di valutazione, per i suoi obiettivi).
+pub async fn nodi_coi_titoli(db: &mut PgConnection, modello: &Modello, chi: Option<&Chi>, albero: Uuid, lingua: Option<&str>) -> Esito<Vec<NodoAlbero>> {
+    let a = self::albero(&mut *db, albero).await?;
+    let tipo = tipo_di(&mut *db, &a.tipo).await?;
+    nodi(db, modello, chi, &tipo, albero, None, lingua).await
 }
 
 /// L'albero `id`: tipo ed esercizio.

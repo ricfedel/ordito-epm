@@ -6,6 +6,7 @@
 //!   anche su quelle dell'ente, sulle classificazioni e sulle risorse `_alberi`, `_piano`); a ogni avvio si aggiungono
 //!   quelli che mancano, quelli che ci sono restano come li ha lasciati l'amministratore;
 //! - `alberi.json`: i tipi d'albero con la loro scala, allineati a ogni avvio (un tipo uguale non si riscrive);
+//! - `valutazione.json`: i modelli delle schede di valutazione individuale, allineati a ogni avvio come gli alberi;
 //! - `calendario.json`: le fasi tipo, per codice (quelle dell'ente con lo stesso codice si aggiornano);
 //! - `installazione.json`: il nome, le lingue del modello e i dati dell'ente.
 //!
@@ -42,6 +43,7 @@ pub struct Pacchetto {
     pub moduli: Vec<ordito_dati::moduli::Pacchetto>,
     pub ruoli: Vec<ordito_base::permessi::Ruolo>,
     pub alberi: Vec<TipoAlbero>,
+    pub valutazione: Vec<ordito_valutazione::ModelloDiScheda>,
     /// Le fasi tipo: i campi della collezione `fasi_tipo`, col codice.
     pub calendario: Vec<Map<String, Value>>,
     pub installazione: Installazione,
@@ -65,7 +67,11 @@ pub fn leggi(cartella: &Path) -> anyhow::Result<Pacchetto> {
     }
     let moduli_dir = cartella.join("moduli");
     let moduli = if moduli_dir.exists() { ordito_dati::moduli::leggi_moduli(&moduli_dir)? } else { Vec::new() };
-    Ok(Pacchetto { moduli, ruoli: json(cartella, "ruoli.json")?.unwrap_or_default(), alberi: json(cartella, "alberi.json")?.unwrap_or_default(), calendario, installazione })
+    Ok(Pacchetto { moduli, ruoli: json(cartella, "ruoli.json")?.unwrap_or_default(), alberi: json(cartella, "alberi.json")?.unwrap_or_default(),
+        valutazione: json(cartella, "valutazione.json")?.unwrap_or_default(),
+        calendario,
+        installazione,
+    })
 }
 
 /// Il pacchetto di `EPM_PACCHETTO`, se c'è.
@@ -126,9 +132,15 @@ pub async fn allinea(stato: &Stato, p: &Pacchetto) -> anyhow::Result<()> {
             cambiati += 1;
         }
     }
-    if cambiati > 0 {
+    let mut schede = 0;
+    for m in &p.valutazione {
+        if ordito_valutazione::scrivi_modello_in(&mut lavoro, m).await.map_err(|e| anyhow::anyhow!("valutazione.json, modello {}: {e:?}", m.nome))? {
+            schede += 1;
+        }
+    }
+    if cambiati + schede > 0 {
         lavoro.chiudi().await.map_err(errore)?;
-        tracing::info!(tipi = cambiati, "pacchetto: alberi allineati");
+        tracing::info!(tipi = cambiati, schede, "pacchetto: alberi e modelli di scheda allineati");
     }
 
     if !primo {

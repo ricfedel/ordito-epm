@@ -288,7 +288,13 @@ async fn componi(db: &mut PgConnection, albero: Uuid, nodi: &[NodoPerIlConto], i
 async fn raggiungimento(State(stato): State<Stato>, chi: Chi, Path(albero): Path<Uuid>) -> Esito<Json<RaggiungimentoDelPiano>> {
     esigi_lettura(&chi)?;
     let mut db = stato.db.acquire().await?;
-    ordito_albero::albero_di_esercizio(&mut db, albero).await?;
+    Ok(Json(dell_albero(&mut db, albero).await?))
+}
+
+/// Il raggiungimento di adesso di un albero: dei nodi e degli indicatori, calcolato ed effettivo. Lo usa anche la
+/// valutazione individuale, per gli obiettivi di una scheda.
+pub async fn dell_albero(db: &mut PgConnection, albero: Uuid) -> Esito<RaggiungimentoDelPiano> {
+    ordito_albero::albero_di_esercizio(&mut *db, albero).await?;
     type Riga = (Uuid, Option<Uuid>, i32, bool, Option<f64>);
     let righe: Vec<Riga> = sqlx::query_as(
         "select n.id, n.padre, n.profondita, n.chiuso_il is not null, p.peso::float8 from albero_nodo n left join peso_nodo p on p.nodo = n.id
@@ -298,8 +304,8 @@ async fn raggiungimento(State(stato): State<Stato>, chi: Chi, Path(albero): Path
     .fetch_all(&mut *db)
     .await?;
     let nodi: Vec<NodoPerIlConto> = righe.into_iter().map(|(id, padre, profondita, chiuso, peso)| NodoPerIlConto { id, padre, profondita, chiuso, peso: peso.unwrap_or(1.0) }).collect();
-    let indicatori = crate::indicatori(&mut db, "n.albero = $1", albero).await?;
-    Ok(Json(componi(&mut db, albero, &nodi, &indicatori).await?))
+    let indicatori = crate::indicatori(&mut *db, "n.albero = $1", albero).await?;
+    componi(&mut *db, albero, &nodi, &indicatori).await
 }
 
 /// L'ultima revisione prima della fine dell'esercizio dell'albero; se l'esercizio non è finito, l'ultima.

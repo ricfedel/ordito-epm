@@ -7,8 +7,9 @@
 // spostate per il giro (prima la programmazione aperta, poi chiusa con le variazioni e il monitoraggio aperti);
 // l'organigramma e il piano con indicatori e target; i consuntivi proposti, validati e respinti; un target diretto a
 // programmazione chiusa (409); una variazione approvata in una revisione col nome e l'atto; una forzatura validata;
-// la relazione, la storia e il confronto. Con `scenario.inglese`, anche il modello e un obiettivo in inglese (le
-// traduzioni seguono il calendario come i dati: si scrivono a programmazione aperta).
+// la relazione, la storia e il confronto; con `scenario.valutazione`, la scheda del referente valutata e vista. Con
+// `scenario.inglese`, anche il modello e un obiettivo in inglese (le traduzioni seguono il calendario come i dati: si
+// scrivono a programmazione aperta).
 
 const base = process.env.EPM_URL ?? 'http://127.0.0.1:8110';
 const password = process.env.EPM_PASSWORD;
@@ -181,6 +182,30 @@ export async function giro(sc) {
   const revisioni = await a('GET', `/piano/alberi/${piano}/revisioni`);
   const confronto = await a('GET', `/piano/alberi/${piano}/confronto?da=${revisioni.at(-1).revisione}&a=${revisioni[0].revisione}`);
   verifica(confronto.nodi.some((n) => n.titolo === sc.nuovaAzione && n.cambio === 'nato'), 'il confronto vede l\'azione nata');
+
+  // R7: la valutazione individuale del referente, fatta dal validatore, con la fase della valutazione aperta.
+  if (sc.valutazione) {
+    passo = 'la valutazione individuale';
+    verifica(fasi.valutazione, 'manca la fase della valutazione');
+    await sposta('valutazione', -1, 30);
+    const modelloScheda = (await a('GET', '/valutazione/modelli')).find((m) => m.nome === sc.valutazione.modello);
+    verifica(modelloScheda, `manca il modello di scheda ${sc.valutazione.modello}`);
+    let scheda = await v('POST', '/valutazione/schede', { modello: modelloScheda.nome, esercizio: es, persona: referente.persona, valutatore: validatore.persona });
+    const azione = senza[0].nodo;
+    scheda = await v('PUT', `/valutazione/schede/${scheda.id}/obiettivi`, [{ nodo: operativo.id, peso: 2 }, { nodo: azione, peso: 1 }]);
+    scheda = await v('POST', `/valutazione/schede/${scheda.id}/assegna`, {});
+    const voci = modelloScheda.parti.find((p) => p.tipo === 'comportamenti');
+    scheda = await v('PUT', `/valutazione/schede/${scheda.id}/voci`, voci.voci.map((x) => ({ codice: x.codice, punteggio: voci.scala.max })));
+    scheda = await v('POST', `/valutazione/schede/${scheda.id}/valuta`, { nota: 'Obiettivi raggiunti quasi del tutto' });
+    const atteso = Math.round(scheda.parti.reduce((t, p) => t + p.punteggio * p.peso / 100, 0) * 10) / 10;
+    verifica(scheda.stato === 'valutata' && scheda.punteggio === atteso && !scheda.provvisorio, `la scheda valutata: ${scheda.stato} ${scheda.punteggio} (atteso ${atteso})`);
+    verifica(scheda.obiettivi.find((o) => o.nodo === operativo.id)?.raggiungimento === 95, 'l\'obiettivo forzato vale 95');
+    const mie = await r('GET', `/valutazione/schede?esercizio=${es}`);
+    verifica(mie.length === 1 && mie[0].id === scheda.id, `il referente vede la sua scheda: ${mie.length}`);
+    await r('PUT', `/valutazione/schede/${scheda.id}/voci`, [], [403, 422]);
+    const vista = await r('POST', `/valutazione/schede/${scheda.id}/chiudi`, { commento: 'Presa visione' });
+    verifica(vista.stato === 'chiusa', `presa visione: ${vista.stato}`);
+  }
 
   console.log(`${sc.nome}: giro end-to-end verde in ${((Date.now() - t0) / 1000).toFixed(1)} s (${letto.nodi.length + 1} nodi, ${indicatori.length} indicatori, revisione ${approvata.revisione}); il piano: /piano/${piano}`);
   return { piano, organigramma: org, esercizio: es };

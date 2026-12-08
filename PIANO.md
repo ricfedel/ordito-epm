@@ -36,6 +36,7 @@ ordito-epm/
 │   ├── ente/           ente, esercizio, persone, profili, calendario
 │   ├── albero/         l'albero generico per esercizio (organigramma, piano, …)
 │   ├── piano/          indicatori, valori, consuntivi
+│   ├── valutazione/    le schede della valutazione individuale (R7)
 │   └── epm/            il binario del prodotto (come crates/cms di Ordito)
 ├── app/
 │   └── programmazione/ l'app Nucleo; dichiara le librerie ordito-base-ui e ordito-dati-ui
@@ -104,6 +105,7 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
 | **R4** | I due pacchetti d'esempio completi, ciascuno da un database vuoto | le loro prove end-to-end verdi |
 | **R5** | Deploy su VM: binario Linux statico, systemd, nginx sulla porta di Tomcat, runbook (dalla parte C del piano di Ordito) | la prova in contenitore che fa il giro del runbook |
 | **R6** | Le lacune di R3 e R4: la storia del singolo nodo; gli alberi in più lingue (`?lingua` sui titoli dei nodi, le etichette dei tipi d'albero e del modulo dell'ente) | le prove in `make test` e i giri di `make prove-esempi` verdi; le pagine guardate in italiano e in inglese, desktop e telefono |
+| **R7** | La valutazione individuale (§9): il modello di scheda nel pacchetto (`valutazione.json`), la scheda di una persona per esercizio col valutatore, gli obiettivi presi dal piano e i comportamenti su una scala, il flusso e il punteggio | `la_valutazione_individuale` in `make test` e la scheda nei giri di `make prove-esempi` verdi; le pagine guardate in italiano e in inglese, desktop e telefono |
 
 ## Stato
 
@@ -241,6 +243,25 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
   `il_piano_com_era` (la storia del nodo), `il_pacchetto_dell_azienda_si_installa` (le lingue), i giri dei due
   pacchetti; le pagine guardate in italiano e in inglese, desktop e telefono, senza chiamate fallite.
 
+- **R7 fatta** (8 dicembre 2026). Crate `valutazione` (`ordito-valutazione`, tabelle `valutazione_modello`, `scheda`,
+  `scheda_obiettivo`, `scheda_voce`). **Il modello di scheda** viene dal pacchetto (`valutazione.json`, allineato a ogni
+  avvio come gli alberi; con le etichette tradotte): le parti coi pesi che fanno 100, gli **obiettivi** (nodi del piano
+  che portano indicatori) e i **comportamenti** (voci su una scala). Una voce che ha già punteggi non si toglie (409).
+  **La scheda** è di una persona, in un esercizio, con un valutatore (un'altra persona), una per persona e modello.
+  Il flusso sta in `transita`: bozza (gli obiettivi coi pesi) → *assegna* → assegnata (i punteggi del valutatore) →
+  *valuta* → valutata (il raggiungimento di ogni obiettivo e il punteggio si fissano; mancandone uno, 422) → *chiudi*
+  (la presa visione del valutato, col commento) → chiusa; *riapri* col motivo torna da valutata ad assegnata. **Il
+  punteggio**: degli obiettivi la media pesata dei raggiungimenti effettivi (con le forzature), dei comportamenti la
+  media portata su 0–100, il totale per i pesi delle parti; prima della valutazione è provvisorio. **Chi**: la risorsa
+  `_valutazione` (leggere le vede tutte; senza, ognuno le sue come valutato o valutatore; creare; modificare organizza
+  come il valutatore, col profilo dell'esercizio); solo il valutatore dà i punteggi e valuta, solo il valutato prende
+  visione; la scheda mostra i titoli dei suoi obiettivi a chi la legge. **Quando**: le fasi che aprono `_valutazione`
+  (tranne la presa visione). Persone ed esercizi citati da una scheda non si eliminano (409). Ogni scrittura è un
+  `Lavoro` con la storia della scheda intera. Le API: `/api/valutazione/modelli`, `/api/valutazione/schede` e
+  `…/{id}/obiettivi`, `…/voci`, `…/assegna`, `…/valuta`, `…/riapri`, `…/chiudi`. I pacchetti d'esempio hanno un modello
+  ciascuno, la fase «valutazione» nel primo trimestre dell'anno dopo e i permessi al ruolo che la organizza. Le pagine:
+  `/valutazione` (le schede dell'esercizio e la scheda nuova) e `/valutazione/:scheda`.
+
 ## 8. Le prove che non si saltano
 
 1. Ogni scrittura del prodotto passa da un `Lavoro` e lascia la sua revisione.
@@ -254,5 +275,5 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
 
 ## 9. Fuori da questo piano
 
-Valutazione individuale, standard ESG, carbon footprint, rischi, assistente AI: moduli successivi, da progettare
-qui senza riprendere nulla dal codice di Perform+.
+Standard ESG, carbon footprint, rischi, assistente AI: moduli successivi, da progettare qui senza riprendere nulla
+dal codice di Perform+. La valutazione individuale è R7.

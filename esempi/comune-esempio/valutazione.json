@@ -1,0 +1,44 @@
+[
+  {
+    "nome": "dirigenti",
+    "etichetta": "Scheda di valutazione dei dirigenti",
+    "parti": [
+      {
+        "tipo": "obiettivi",
+        "etichetta": "Obiettivi assegnati",
+        "peso": 70
+      },
+      {
+        "tipo": "comportamenti",
+        "etichetta": "Comportamenti organizzativi",
+        "peso": 30,
+        "scala": {
+          "min": 1,
+          "max": 5
+        },
+        "voci": [
+          {
+            "codice": "PROG",
+            "etichetta": "Programmazione e controllo",
+            "descrizione": "Traduce gli obiettivi in attività, tempi e risorse, e ne segue l'avanzamento"
+          },
+          {
+            "codice": "GUIDA",
+            "etichetta": "Guida dei collaboratori",
+            "descrizione": "Assegna i compiti, fa crescere le persone, valuta con equità"
+          },
+          {
+            "codice": "CITT",
+            "etichetta": "Attenzione ai cittadini",
+            "descrizione": "Ascolta le richieste e semplifica i servizi"
+          },
+          {
+            "codice": "INNOV",
+            "etichetta": "Innovazione",
+            "descrizione": "Propone e porta a termine miglioramenti nei processi"
+          }
+        ]
+      }
+    ]
+  }
+]

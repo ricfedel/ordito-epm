@@ -1,0 +1,22 @@
+scheda-valutazione { display: block; }
+scheda-valutazione .pagina { --pagina-larghezza: 64rem; }
+scheda-valutazione h2 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+scheda-valutazione .carta { display: grid; gap: 0.6rem; }
+scheda-valutazione dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; margin: 0; }
+scheda-valutazione dt { color: var(--testo-tenue); font-size: 0.85rem; }
+scheda-valutazione dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+scheda-valutazione .totale { font-size: 1.5rem; }
+scheda-valutazione .parti { margin: 0; padding-left: 1.25rem; }
+scheda-valutazione .righe, scheda-valutazione .voci { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.6rem; }
+scheda-valutazione .righe li, scheda-valutazione .voci li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+scheda-valutazione .cosa { flex: 1 1 16rem; min-width: 0; display: grid; overflow-wrap: anywhere; }
+scheda-valutazione .cosa small { color: var(--testo-tenue); }
+scheda-valutazione .peso input, scheda-valutazione .punti input { width: 5rem; }
+scheda-valutazione .nota-voce { flex: 1 1 12rem; display: flex; gap: 0.5rem; align-items: center; }
+scheda-valutazione .nota-voce input { flex: 1; min-width: 0; }
+scheda-valutazione .aggiungi { display: grid; gap: 0.25rem; max-width: 32rem; }
+scheda-valutazione .aggiungi select { max-width: 100%; }
+scheda-valutazione .posizione { color: var(--testo-tenue); font-variant-numeric: tabular-nums; }
+scheda-valutazione .nota { color: var(--testo-tenue); margin: 0; }
+scheda-valutazione textarea { width: 100%; }
+scheda-valutazione .testata p { margin: 0; }

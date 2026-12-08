@@ -17,5 +17,8 @@ Qui va solo ciò che è di questa app: il dominio, le rotte principali, il backe
   `variazioni.model.ts`.
 - `/piano/:albero/nodi/:nodo/storia` (R6): la storia di un nodo, coi cambi di ogni revisione. Gli alberi si leggono
   nella lingua dell'interfaccia, se il modello la ha (`lingua-dei-dati.ts`).
+- `/valutazione`, `/valutazione/:scheda` (R7, `src/features/valutazione/`): le schede della valutazione individuale e
+  una scheda (obiettivi, punteggi, conto, comandi). Le API: `valutazioneApi`; le funzioni pure in
+  `valutazione.model.ts`. Dal modulo del piano si prende solo ciò che esporta `features/piano/index.ts`.
 - Un piano da guardare: il server avviato con `EPM_PACCHETTO=esempi/comune-esempio` su un database vuoto, poi
   `EPM_PASSWORD=… node esempi/comune-esempio/prove/giro.mjs` dalla radice (stampa l'indirizzo del piano).
