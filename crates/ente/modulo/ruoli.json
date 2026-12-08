@@ -1,0 +1,40 @@
+[
+  {
+    "nome": "programmatore",
+    "etichetta": "Programmatore",
+    "permessi": [
+      {
+        "collezione": "ente",
+        "leggere": true
+      },
+      {
+        "collezione": "esercizi",
+        "leggere": true
+      },
+      {
+        "collezione": "fasi_esercizio",
+        "leggere": true
+      },
+      {
+        "collezione": "fasi_tipo",
+        "leggere": true
+      },
+      {
+        "collezione": "persone",
+        "leggere": true
+      },
+      {
+        "collezione": "tipi_incarico",
+        "leggere": true
+      },
+      {
+        "collezione": "incarichi",
+        "leggere": true
+      },
+      {
+        "collezione": "profili",
+        "leggere": true
+      }
+    ]
+  }
+]

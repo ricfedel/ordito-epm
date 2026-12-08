@@ -1,0 +1,9 @@
+._*
+.DS_Store
+node_modules/
+dist/
+/dati/
+# I file della compilazione Rust: di solito stanno in CARGO_TARGET_DIR (il Makefile), fuori dal disco.
+/target/
+**/.claude/*
+!/.claude/skills/

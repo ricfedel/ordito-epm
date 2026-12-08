@@ -1,0 +1,9 @@
+indicatori-nodo { display: block; }
+indicatori-nodo .carta { display: grid; gap: 1rem; }
+indicatori-nodo h2 { margin: 0; font-size: 1.1rem; }
+indicatori-nodo .indicatore { display: grid; gap: 0.5rem; padding-top: 1rem; border-top: 1px solid var(--bordo); }
+indicatori-nodo .indicatore.chiuso { opacity: 0.65; }
+indicatori-nodo h3 { margin: 0; font-size: 1rem; }
+indicatori-nodo .nota { margin: 0; color: var(--testo-tenue); font-size: 0.85rem; }
+indicatori-nodo .comandi { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+indicatori-nodo .numero { width: 8rem; max-width: 100%; text-align: right; }

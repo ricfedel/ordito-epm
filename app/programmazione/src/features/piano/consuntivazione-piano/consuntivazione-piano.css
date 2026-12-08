@@ -1,0 +1,15 @@
+consuntivazione-piano { display: block; }
+consuntivazione-piano .pagina { --pagina-larghezza: 84rem; }
+consuntivazione-piano .riepilogo { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; }
+consuntivazione-piano .filtro { max-width: 16rem; }
+consuntivazione-piano .nota { color: var(--testo-tenue); font-size: 0.85rem; }
+consuntivazione-piano .cifra { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+consuntivazione-piano .fuori { color: var(--pericolo); font-weight: 600; }
+consuntivazione-piano .scrivi { display: grid; gap: 0.35rem; min-width: 12rem; }
+consuntivazione-piano .numero { width: 8rem; max-width: 100%; text-align: right; }
+consuntivazione-piano textarea { width: 100%; box-sizing: border-box; resize: vertical; }
+consuntivazione-piano .motivo { margin: 0; color: var(--pericolo); font-size: 0.85rem; }
+consuntivazione-piano .comandi-riga { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+@media (max-width: 48rem) {
+  consuntivazione-piano .cifra { text-align: left; }
+}

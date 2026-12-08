@@ -1,0 +1,19 @@
+# Il piano di EPM (R2): indicatori sui nodi degli alberi, valori per periodo con il loro stato, consuntivazione.
+[package]
+name = "ordito-piano"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ordito-base.workspace = true
+ordito-dati.workspace = true
+ordito-albero.workspace = true
+ordito-ente.workspace = true
+axum.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+utoipa.workspace = true
+utoipa-axum.workspace = true
+uuid.workspace = true

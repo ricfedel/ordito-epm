@@ -1,0 +1,49 @@
+{
+  "name": "ordito-epm-programmazione",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "tidy": "find . -name '._*' -not -path './node_modules/*' -delete",
+    "dev": "npm run tidy && vite",
+    "build": "npm run tidy && tsc --noEmit && vite build",
+    "gen": "nucleo gen && npm run tidy",
+    "test": "npm run tidy && vitest run",
+    "check": "npm run tidy && nucleo check",
+    "lint": "npm run tidy && eslint src",
+    "skill": "nucleo skill && npm run tidy"
+  },
+  "nucleo": {
+    "contract": "../../crates/epm/openapi.json",
+    "out": "src/gen",
+    "src": "src",
+    "librerie": [
+      "ordito-base-ui",
+      "ordito-dati-ui"
+    ],
+    "schermi": {
+      "url": "http://localhost:4220",
+      "accesso": "prove/accesso.mjs",
+      "pagine": [
+        "/piano",
+        "/contenuti",
+        "/profilo"
+      ]
+    }
+  },
+  "dependencies": {
+    "bootstrap-icons": "^1.13.1",
+    "nucleo": "file:../../../AI/NUCLEO/nucleo",
+    "ordito-base-ui": "file:../../../AI/NUCLEO/ordito/app/base-ui",
+    "ordito-dati-ui": "file:../../../AI/NUCLEO/ordito/app/dati-ui"
+  },
+  "devDependencies": {
+    "eslint": "^10.11.0",
+    "happy-dom": "^20.14.5",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.70.1",
+    "vite": "^8.3.1",
+    "vitest": "^5.0.2"
+  },
+  "description": "L'interfaccia di Ordito EPM: la programmazione, sull'interfaccia comune di Ordito (ordito-base-ui, ordito-dati-ui), in Nucleo"
+}
