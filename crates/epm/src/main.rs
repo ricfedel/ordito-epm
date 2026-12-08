@@ -2,7 +2,8 @@
 //! `ordito-base` (accesso, utenti, ruoli, file, token, webhook) e il motore dei dati (`ordito-dati`), nello schema
 //! `epm` del suo database. Ha il modulo dell'ente (ente, esercizi, calendario a fasi, `ordito-ente`), che allinea a
 //! ogni avvio, e le sue regole: una fase chiusa ferma le scritture delle collezioni che apre. Gli alberi per esercizio
-//! (organigramma, piano) stanno in `ordito-albero`, con le loro tabelle e la loro API; il piano arriva con R2.
+//! (organigramma, piano) stanno in `ordito-albero`; gli indicatori e i valori in `ordito-piano`, con le loro tabelle e
+//! la loro API.
 //!
 //! - `ordito-epm` avvia il server: l'API su `/api`, l'interfaccia di programmazione su tutto il resto;
 //! - `ordito-epm contratto` stampa il contratto OpenAPI;
@@ -44,7 +45,7 @@ struct Contratto;
 struct Interfaccia;
 
 fn rotte() -> OpenApiRouter<Stato> {
-    OpenApiRouter::with_openapi(Contratto::openapi()).merge(ordito_base::rotte()).merge(ordito_dati::rotte()).merge(ordito_albero::rotte())
+    OpenApiRouter::with_openapi(Contratto::openapi()).merge(ordito_base::rotte()).merge(ordito_dati::rotte()).merge(ordito_albero::rotte()).merge(ordito_piano::rotte())
 }
 
 /// Il router completo: l'API e l'interfaccia.
@@ -103,9 +104,10 @@ impl Regole for Insieme {
 /// Lo schema Postgres di EPM.
 pub const SCHEMA: &str = "epm";
 
-/// Le migrazioni di EPM dopo quelle della base: il motore dei dati, poi gli alberi (che citano i suoi elementi).
+/// Le migrazioni di EPM dopo quelle della base: il motore dei dati, gli alberi (che citano i suoi elementi), il piano
+/// (che sta sui nodi).
 pub fn migrazioni() -> Vec<Migrator> {
-    vec![ordito_dati::migrazioni(SCHEMA), ordito_albero::migrazioni(SCHEMA)]
+    vec![ordito_dati::migrazioni(SCHEMA), ordito_albero::migrazioni(SCHEMA), ordito_piano::migrazioni(SCHEMA)]
 }
 
 /// Il contratto OpenAPI, come lo stampa `ordito-epm contratto`.

@@ -1037,6 +1037,133 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/piano/alberi/{albero}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tutti gli indicatori di un albero coi valori, nell'ordine dei nodi: la consuntivazione. */
+        get: operations["pianoDellAlbero"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/indicatori/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Cambia la definizione di un indicatore. La periodicità cambia solo finché i valori sono vuoti. */
+        patch: operations["pianoIndicatoreModifica"];
+        trace?: never;
+    };
+    "/api/piano/indicatori/{id}/chiudi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chiude un indicatore: resta coi suoi valori, ma non si scrive più e non si riporta. */
+        post: operations["pianoIndicatoreChiudi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/indicatori/{id}/valori/{periodo}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Scrive target, consuntivo e motivazione di un periodo. Un valore riscritto torna in lavorazione; dove la scala non
+         *     chiede validazione è validato, e un consuntivo fuori target vuole la motivazione.
+         */
+        put: operations["pianoValoreScrivi"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/indicatori/{id}/valori/{periodo}/{transizione}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propone, valida o respinge il valore di un periodo, dove la scala chiede la validazione. */
+        post: operations["pianoValoreTransita"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/nodi/{nodo}/indicatori": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Gli indicatori di un nodo, coi valori. */
+        get: operations["pianoIndicatori"];
+        put?: never;
+        /** Un indicatore nuovo su un nodo, con un valore vuoto per periodo. */
+        post: operations["pianoIndicatoreCrea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/piano/riporta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Gli indicatori aperti di un albero passano a quello dell'esercizio nuovo, sui nodi aperti con lo stesso codice
+         *     interno che portano indicatori e non hanno già un indicatore con lo stesso codice. I valori nascono vuoti; la base
+         *     è l'ultimo consuntivo, se c'è.
+         */
+        post: operations["pianoRiporta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/progetti": {
         parameters: {
             query?: never;
@@ -1787,6 +1914,8 @@ export interface components {
          * @enum {string}
          */
         Ambito: "tutti" | "gruppo" | "propri" | "progetto" | "partecipanti";
+        /** @enum {string} */
+        Andamento: "crescente" | "decrescente" | "stabile";
         Apertura: {
             /** Format: date-time */
             scade: string;
@@ -2656,6 +2785,19 @@ export interface components {
             noRitaglio: boolean;
             titolo?: string | null;
         };
+        /** @description Quello che cambia di un indicatore; ciò che manca resta com'è. */
+        ModificaIndicatore: {
+            andamento?: components["schemas"]["Andamento"] | null;
+            /** Format: double */
+            base?: number | null;
+            /** Format: int32 */
+            decimali?: number | null;
+            nome?: string | null;
+            periodicita?: components["schemas"]["Periodicita"] | null;
+            /** Format: double */
+            tolleranza?: number | null;
+            unita?: string | null;
+        };
         /** @description I campi indicati cambiano; la password solo se c'è. Un cognome o un'email vuoti si tolgono. */
         ModificaUtente: {
             cognome?: string | null;
@@ -2768,6 +2910,20 @@ export interface components {
                 [key: string]: components["schemas"]["RigaDelDocumento"][];
             } | null;
             stato?: string | null;
+        };
+        NuovoIndicatore: {
+            andamento: components["schemas"]["Andamento"];
+            /** Format: double */
+            base?: number | null;
+            /** @description Senza, lo dà il server: `I1`, `I2`… */
+            codice?: string | null;
+            /** Format: int32 */
+            decimali?: number;
+            nome: string;
+            periodicita: components["schemas"]["Periodicita"];
+            /** Format: double */
+            tolleranza?: number;
+            unita?: string;
         };
         /** @description Un token per sé (R-008): il token MCP o quello della CLI di uno sviluppatore. Scade sempre, entro un anno. */
         NuovoMioToken: {
@@ -2894,6 +3050,8 @@ export interface components {
             /** @description testo, segreto (cifrato, mai restituito) o booleano. */
             tipo: string;
         };
+        /** @enum {string} */
+        Periodicita: "annuale" | "semestrale" | "trimestrale" | "mensile";
         Permesso: {
             /** @description Sugli elementi con un responsabile: tutti, quelli del gruppo, i propri; o quelli dei progetti dell'utente. */
             ambito?: components["schemas"]["Ambito"];
@@ -2928,6 +3086,10 @@ export interface components {
             /** Format: uuid */
             id: string;
             nome: string;
+        };
+        PianoRiportato: {
+            /** Format: int64 */
+            indicatori: number;
         };
         /**
          * @description Una pillola: l'etichetta della scelta di un campo («Cliente»), solo se il campo ha `valore` (in una scelta multipla:
@@ -3102,6 +3264,18 @@ export interface components {
              */
             esercizio: string;
         };
+        RiportoPiano: {
+            /**
+             * Format: uuid
+             * @description L'albero dell'esercizio nuovo, dello stesso tipo.
+             */
+            a: string;
+            /**
+             * Format: uuid
+             * @description L'albero di prima.
+             */
+            da: string;
+        };
         Riquadro: {
             apri?: components["schemas"]["CollegamentoRiquadro"] | null;
             /** @description `elenco` e `tabella`: i campi da mostrare. */
@@ -3177,6 +3351,14 @@ export interface components {
         Scheda: {
             linguette?: components["schemas"]["Linguetta"][];
             testata?: components["schemas"]["TestataScheda"] | null;
+        };
+        /** @description Il valore di un periodo, per intero: ciò che manca diventa vuoto. */
+        ScritturaValore: {
+            /** Format: double */
+            consuntivo?: number | null;
+            motivazione?: string | null;
+            /** Format: double */
+            target?: number | null;
         };
         /** @description Una società: i dati che vanno nelle intestazioni delle stampe e, come cedente, nella fattura elettronica (R-098). */
         Societa: {
@@ -3265,6 +3447,8 @@ export interface components {
             /** @description Il sito lo mostra al pubblico. */
             pubblico?: boolean;
         };
+        /** @enum {string} */
+        StatoDelValore: "in_lavorazione" | "proposto" | "validato" | "respinto";
         /**
          * @description Da dove vengono i valori che un campo stringa propone.
          * @enum {string}
@@ -3294,10 +3478,14 @@ export interface components {
              * @description 1 è il gradino più alto; più gradini possono essere uguali.
              */
             gradino: number;
+            /** @description I nodi di questa collezione portano indicatori (`ordito-piano`). */
+            indicatori?: boolean;
             /** @description I campi che il riporto copia nell'elemento dell'esercizio nuovo. */
             riporta?: string[];
             /** @description Il campo che dà il titolo del nodo. */
             titolo?: string;
+            /** @description I valori dei loro indicatori passano dalla proposta e dalla validazione; senza, scritti sono validati. */
+            validazione?: boolean;
         };
         /** @description Un tipo d'intermediario coi suoi parametri. */
         TipoIntermediario: {
@@ -3358,6 +3546,10 @@ export interface components {
             messaggio?: string | null;
             nome: string;
         };
+        TransizioneValore: {
+            /** @description Per respingere, obbligatorio. */
+            motivo?: string | null;
+        };
         /** @description Un elemento trovato. */
         Trovato: {
             /** @description I valori dei campi che l'elenco della collezione mostra in colonna, come li dà l'elenco. */
@@ -3389,6 +3581,26 @@ export interface components {
             /** @description Le società in cui lavora (R-097); senza, lavora nella predefinita. Facoltativo nel contratto. */
             societa?: string[];
             username: string;
+        };
+        /** @description Il valore di un indicatore in un periodo. */
+        ValoreDelPeriodo: {
+            /** Format: double */
+            consuntivo?: number | null;
+            etichetta: string;
+            fuoriTarget: boolean;
+            motivazione?: string | null;
+            /** @description Perché è stato respinto. */
+            motivo?: string | null;
+            /** Format: int32 */
+            periodo: number;
+            /**
+             * Format: double
+             * @description Secondo l'andamento: positivo è meglio del target. Con target e consuntivo.
+             */
+            scostamento?: number | null;
+            stato: components["schemas"]["StatoDelValore"];
+            /** Format: double */
+            target?: number | null;
         };
         ValoreProposto: {
             valore: string;
@@ -6313,6 +6525,436 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    pianoDellAlbero: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                albero: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Indicatore"][];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoIndicatoreModifica: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModificaIndicatore"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Indicatore"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoIndicatoreChiudi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Indicatore"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoValoreScrivi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                periodo: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScritturaValore"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Indicatore"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoValoreTransita: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+                periodo: number;
+                /** @description proponi, valida o respingi */
+                transizione: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TransizioneValore"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Indicatore"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoIndicatori: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nodo: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Indicatore"][];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoIndicatoreCrea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                nodo: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NuovoIndicatore"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Indicatore"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    pianoRiporta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RiportoPiano"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PianoRiportato"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
             };
         };
     };

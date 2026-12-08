@@ -3689,6 +3689,594 @@
         }
       }
     },
+    "/api/piano/alberi/{albero}": {
+      "get": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Tutti gli indicatori di un albero coi valori, nell'ordine dei nodi: la consuntivazione.",
+        "operationId": "pianoDellAlbero",
+        "parameters": [
+          {
+            "name": "albero",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Indicatore"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/indicatori/{id}": {
+      "patch": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Cambia la definizione di un indicatore. La periodicità cambia solo finché i valori sono vuoti.",
+        "operationId": "pianoIndicatoreModifica",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModificaIndicatore"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Indicatore"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/indicatori/{id}/chiudi": {
+      "post": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Chiude un indicatore: resta coi suoi valori, ma non si scrive più e non si riporta.",
+        "operationId": "pianoIndicatoreChiudi",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Indicatore"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/indicatori/{id}/valori/{periodo}": {
+      "put": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Scrive target, consuntivo e motivazione di un periodo. Un valore riscritto torna in lavorazione; dove la scala non\nchiede validazione è validato, e un consuntivo fuori target vuole la motivazione.",
+        "operationId": "pianoValoreScrivi",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "periodo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScritturaValore"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Indicatore"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/indicatori/{id}/valori/{periodo}/{transizione}": {
+      "post": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Propone, valida o respinge il valore di un periodo, dove la scala chiede la validazione.",
+        "operationId": "pianoValoreTransita",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "periodo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "transizione",
+            "in": "path",
+            "description": "proponi, valida o respingi",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransizioneValore"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Indicatore"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/nodi/{nodo}/indicatori": {
+      "get": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Gli indicatori di un nodo, coi valori.",
+        "operationId": "pianoIndicatori",
+        "parameters": [
+          {
+            "name": "nodo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Indicatore"
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Un indicatore nuovo su un nodo, con un valore vuoto per periodo.",
+        "operationId": "pianoIndicatoreCrea",
+        "parameters": [
+          {
+            "name": "nodo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuovoIndicatore"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Indicatore"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/piano/riporta": {
+      "post": {
+        "tags": [
+          "piano"
+        ],
+        "summary": "Gli indicatori aperti di un albero passano a quello dell'esercizio nuovo, sui nodi aperti con lo stesso codice\ninterno che portano indicatori e non hanno già un indicatore con lo stesso codice. I valori nascono vuoti; la base\nè l'ultimo consuntivo, se c'è.",
+        "operationId": "pianoRiporta",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RiportoPiano"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PianoRiportato"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/progetti": {
       "get": {
         "tags": [
@@ -5726,6 +6314,14 @@
           "propri",
           "progetto",
           "partecipanti"
+        ]
+      },
+      "Andamento": {
+        "type": "string",
+        "enum": [
+          "crescente",
+          "decrescente",
+          "stabile"
         ]
       },
       "Apertura": {
@@ -8255,6 +8851,65 @@
         },
         "additionalProperties": false
       },
+      "ModificaIndicatore": {
+        "type": "object",
+        "description": "Quello che cambia di un indicatore; ciò che manca resta com'è.",
+        "properties": {
+          "andamento": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Andamento"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "base": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "decimali": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "nome": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "periodicita": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/Periodicita"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tolleranza": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "unita": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
       "ModificaUtente": {
         "type": "object",
         "description": "I campi indicati cambiano; la password solo se c'è. Un cognome o un'email vuoti si tolgono.",
@@ -8684,6 +9339,50 @@
         },
         "additionalProperties": false
       },
+      "NuovoIndicatore": {
+        "type": "object",
+        "required": [
+          "nome",
+          "andamento",
+          "periodicita"
+        ],
+        "properties": {
+          "andamento": {
+            "$ref": "#/components/schemas/Andamento"
+          },
+          "base": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "codice": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Senza, lo dà il server: `I1`, `I2`…"
+          },
+          "decimali": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "periodicita": {
+            "$ref": "#/components/schemas/Periodicita"
+          },
+          "tolleranza": {
+            "type": "number",
+            "format": "double"
+          },
+          "unita": {
+            "type": "string"
+          }
+        }
+      },
       "NuovoMioToken": {
         "type": "object",
         "description": "Un token per sé (R-008): il token MCP o quello della CLI di uno sviluppatore. Scade sempre, entro un anno.",
@@ -9088,6 +9787,15 @@
           }
         }
       },
+      "Periodicita": {
+        "type": "string",
+        "enum": [
+          "annuale",
+          "semestrale",
+          "trimestrale",
+          "mensile"
+        ]
+      },
       "Permesso": {
         "type": "object",
         "required": [
@@ -9157,6 +9865,18 @@
           },
           "nome": {
             "type": "string"
+          }
+        }
+      },
+      "PianoRiportato": {
+        "type": "object",
+        "required": [
+          "indicatori"
+        ],
+        "properties": {
+          "indicatori": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -9720,6 +10440,25 @@
           }
         }
       },
+      "RiportoPiano": {
+        "type": "object",
+        "required": [
+          "da",
+          "a"
+        ],
+        "properties": {
+          "a": {
+            "type": "string",
+            "format": "uuid",
+            "description": "L'albero dell'esercizio nuovo, dello stesso tipo."
+          },
+          "da": {
+            "type": "string",
+            "format": "uuid",
+            "description": "L'albero di prima."
+          }
+        }
+      },
       "Riquadro": {
         "type": "object",
         "required": [
@@ -9983,6 +10722,32 @@
           }
         },
         "additionalProperties": false
+      },
+      "ScritturaValore": {
+        "type": "object",
+        "description": "Il valore di un periodo, per intero: ciò che manca diventa vuoto.",
+        "properties": {
+          "consuntivo": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "motivazione": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "target": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          }
+        }
       },
       "Societa": {
         "type": "object",
@@ -10257,6 +11022,15 @@
         },
         "additionalProperties": false
       },
+      "StatoDelValore": {
+        "type": "string",
+        "enum": [
+          "in_lavorazione",
+          "proposto",
+          "validato",
+          "respinto"
+        ]
+      },
       "Suggerimenti": {
         "type": "string",
         "description": "Da dove vengono i valori che un campo stringa propone.",
@@ -10371,6 +11145,10 @@
             "description": "1 è il gradino più alto; più gradini possono essere uguali.",
             "minimum": 0
           },
+          "indicatori": {
+            "type": "boolean",
+            "description": "I nodi di questa collezione portano indicatori (`ordito-piano`)."
+          },
           "riporta": {
             "type": "array",
             "items": {
@@ -10381,6 +11159,10 @@
           "titolo": {
             "type": "string",
             "description": "Il campo che dà il titolo del nodo."
+          },
+          "validazione": {
+            "type": "boolean",
+            "description": "I valori dei loro indicatori passano dalla proposta e dalla validazione; senza, scritti sono validati."
           }
         }
       },
@@ -10565,6 +11347,18 @@
         },
         "additionalProperties": false
       },
+      "TransizioneValore": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Per respingere, obbligatorio."
+          }
+        }
+      },
       "Trovato": {
         "type": "object",
         "description": "Un elemento trovato.",
@@ -10671,6 +11465,66 @@
           },
           "username": {
             "type": "string"
+          }
+        }
+      },
+      "ValoreDelPeriodo": {
+        "type": "object",
+        "description": "Il valore di un indicatore in un periodo.",
+        "required": [
+          "periodo",
+          "etichetta",
+          "fuoriTarget",
+          "stato"
+        ],
+        "properties": {
+          "consuntivo": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "etichetta": {
+            "type": "string"
+          },
+          "fuoriTarget": {
+            "type": "boolean"
+          },
+          "motivazione": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Perché è stato respinto."
+          },
+          "periodo": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "scostamento": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Secondo l'andamento: positivo è meglio del target. Con target e consuntivo."
+          },
+          "stato": {
+            "$ref": "#/components/schemas/StatoDelValore"
+          },
+          "target": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
           }
         }
       },

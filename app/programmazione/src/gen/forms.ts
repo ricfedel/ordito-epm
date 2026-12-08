@@ -653,6 +653,18 @@ export const schema = {
       'titolo': { type: 'string', maxLength: 255 },
     },
   } as FormSchema<T.ModificaFile>,
+  'ModificaIndicatore': {
+    name: 'ModificaIndicatore',
+    fields: {
+      'andamento': { type: 'object' },
+      'base': { type: 'number' },
+      'decimali': { type: 'integer' },
+      'nome': { type: 'string' },
+      'periodicita': { type: 'object' },
+      'tolleranza': { type: 'number' },
+      'unita': { type: 'string' },
+    },
+  } as FormSchema<T.ModificaIndicatore>,
   'ModificaUtente': {
     name: 'ModificaUtente',
     fields: {
@@ -757,6 +769,19 @@ export const schema = {
       'stato': { type: 'string' },
     },
   } as FormSchema<T.NuovoElemento>,
+  'NuovoIndicatore': {
+    name: 'NuovoIndicatore',
+    fields: {
+      'andamento': { type: 'object', required: true },
+      'base': { type: 'number' },
+      'codice': { type: 'string' },
+      'decimali': { type: 'integer' },
+      'nome': { type: 'string', required: true },
+      'periodicita': { type: 'object', required: true },
+      'tolleranza': { type: 'number' },
+      'unita': { type: 'string' },
+    },
+  } as FormSchema<T.NuovoIndicatore>,
   'NuovoMioToken': {
     name: 'NuovoMioToken',
     fields: {
@@ -885,6 +910,12 @@ export const schema = {
       'nome': { type: 'string', required: true },
     },
   } as FormSchema<T.Persona>,
+  'PianoRiportato': {
+    name: 'PianoRiportato',
+    fields: {
+      'indicatori': { type: 'integer', required: true },
+    },
+  } as FormSchema<T.PianoRiportato>,
   'Pillola': {
     name: 'Pillola',
     fields: {
@@ -1036,6 +1067,13 @@ export const schema = {
       'esercizio': { type: 'string', required: true },
     },
   } as FormSchema<T.RiportoAlbero>,
+  'RiportoPiano': {
+    name: 'RiportoPiano',
+    fields: {
+      'a': { type: 'string', required: true },
+      'da': { type: 'string', required: true },
+    },
+  } as FormSchema<T.RiportoPiano>,
   'Riquadro': {
     name: 'Riquadro',
     fields: {
@@ -1100,6 +1138,14 @@ export const schema = {
       'testata': { type: 'object' },
     },
   } as FormSchema<T.Scheda>,
+  'ScritturaValore': {
+    name: 'ScritturaValore',
+    fields: {
+      'consuntivo': { type: 'number' },
+      'motivazione': { type: 'string' },
+      'target': { type: 'number' },
+    },
+  } as FormSchema<T.ScritturaValore>,
   'Societa': {
     name: 'Societa',
     fields: {
@@ -1189,8 +1235,10 @@ export const schema = {
     fields: {
       'collezione': { type: 'string', required: true },
       'gradino': { type: 'integer', required: true, minimum: 0 },
+      'indicatori': { type: 'boolean' },
       'riporta': { type: 'array' },
       'titolo': { type: 'string' },
+      'validazione': { type: 'boolean' },
     },
   } as FormSchema<T.TipoDiNodo>,
   'TipoIntermediario': {
@@ -1241,6 +1289,12 @@ export const schema = {
       'nome': { type: 'string', required: true },
     },
   } as FormSchema<T.Transizione>,
+  'TransizioneValore': {
+    name: 'TransizioneValore',
+    fields: {
+      'motivo': { type: 'string' },
+    },
+  } as FormSchema<T.TransizioneValore>,
   'Trovato': {
     name: 'Trovato',
     fields: {
@@ -1268,6 +1322,20 @@ export const schema = {
       'username': { type: 'string', required: true },
     },
   } as FormSchema<T.Utente>,
+  'ValoreDelPeriodo': {
+    name: 'ValoreDelPeriodo',
+    fields: {
+      'consuntivo': { type: 'number' },
+      'etichetta': { type: 'string', required: true },
+      'fuoriTarget': { type: 'boolean', required: true },
+      'motivazione': { type: 'string' },
+      'motivo': { type: 'string' },
+      'periodo': { type: 'integer', required: true },
+      'scostamento': { type: 'number' },
+      'stato': { type: 'object', required: true },
+      'target': { type: 'number' },
+    },
+  } as FormSchema<T.ValoreDelPeriodo>,
   'ValoreProposto': {
     name: 'ValoreProposto',
     fields: {

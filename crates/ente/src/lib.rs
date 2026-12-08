@@ -87,6 +87,12 @@ impl Calendario {
     /// Si può scrivere adesso un elemento di `c` dell'esercizio `esercizio`? Le righe lette restano lette fino alla
     /// fine della transazione: chi intanto chiude la fase aspetta, e poi vede questa scrittura.
     async fn esigi(&self, db: &mut PgConnection, c: &Collezione, esercizio: Uuid) -> Esito<()> {
+        self.esigi_risorsa(db, &c.nome, &c.etichetta, esercizio).await
+    }
+
+    /// Come per una collezione, per una risorsa che non è una collezione (i target e i consuntivi del piano, `_target`
+    /// e `_consuntivi`): le fasi la aprono se la elencano col suo nome.
+    pub async fn esigi_risorsa(&self, db: &mut PgConnection, nome: &str, etichetta: &str, esercizio: Uuid) -> Esito<()> {
         // I dati stanno nelle tabelle delle collezioni (Ordito R-132); le righe si leggono e restano lette nel catalogo.
         let Some(schema) = ordito_dati::tabelle::schema_del_prodotto(&mut *db).await? else { return Ok(()) };
         let s = ordito_dati::tabelle::q(&schema);
@@ -99,7 +105,7 @@ impl Calendario {
         let Some((stato, anno)) = riga else { return Ok(()) };
         let anno = anno.map(|a| a.to_string()).unwrap_or_default();
         if stato.as_deref() == Some("chiuso") {
-            return Err(Errore::Conflitto(format!("L'esercizio {anno} è chiuso: «{}» non si scrive più", c.etichetta)));
+            return Err(Errore::Conflitto(format!("L'esercizio {anno} è chiuso: «{}» non si scrive più", etichetta)));
         }
         type RigaFase = (Option<String>, Option<NaiveDate>, Option<NaiveDate>, Option<bool>, Option<String>);
         let righe: Vec<RigaFase> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
@@ -118,7 +124,7 @@ impl Calendario {
                 chiusa: chiusa.unwrap_or(false),
                 collezioni: collezioni.unwrap_or_default().split(',').map(|x| x.trim().to_owned()).filter(|x| !x.is_empty()).collect(),
             })
-            .filter(|f| f.collezioni.contains(&c.nome))
+            .filter(|f| f.collezioni.contains(nome))
             .collect();
         let oggi = (self.oggi)();
         if fasi.is_empty() || fasi.iter().any(|f| f.aperta(oggi)) {
@@ -128,7 +134,7 @@ impl Calendario {
             .iter()
             .map(|f| if f.chiusa { format!("«{}», chiusa", f.etichetta) } else { format!("«{}», dal {} al {}", f.etichetta, it(f.dal), it(f.al)) })
             .collect();
-        Err(Errore::Conflitto(format!("«{}» dell'esercizio {anno} si scrive solo in una fase aperta: {}", c.etichetta, quali.join("; "))))
+        Err(Errore::Conflitto(format!("«{}» dell'esercizio {anno} si scrive solo in una fase aperta: {}", etichetta, quali.join("; "))))
     }
 }
 

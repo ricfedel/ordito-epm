@@ -426,3 +426,209 @@ async fn persone_incarichi_e_profili(db: PgPool) {
     let (stato, e) = b.chiama("DELETE", &format!("/elementi/{}", mio["id"].as_str().unwrap()), Some(&bruno), None).await;
     assert!(stato.is_success(), "{stato} {e}");
 }
+
+/// La programmazione di prova: obiettivi strategici, operativi e azioni di un esercizio, e il tipo d'albero «piano»:
+/// gli operativi portano indicatori con la validazione, le azioni indicatori senza.
+fn programmazione() -> Value {
+    let collezione = |nome: &str, etichetta: &str| json!({ "nome": nome, "etichetta": etichetta, "icona": "flag", "campi": [
+        { "nome": "titolo", "tipo": "stringa", "etichetta": "Titolo" },
+        { "nome": "esercizio", "tipo": "m2o", "etichetta": "Esercizio", "collezione": "esercizi" } ] });
+    json!({ "nome": "programmazione", "versione": "1.0.0", "etichetta": "Programmazione", "dipende": { "ente": "^1.0" },
+        "modello": { "collezioni": [collezione("strategici", "Obiettivi strategici"), collezione("operativi", "Obiettivi operativi"), collezione("azioni", "Azioni")] } })
+}
+
+fn tipo_piano() -> Value {
+    json!({ "nome": "piano", "etichetta": "Piano della performance", "scala": [
+        { "collezione": "strategici", "gradino": 1, "riporta": ["titolo"] },
+        { "collezione": "operativi", "gradino": 2, "riporta": ["titolo"], "indicatori": true, "validazione": true },
+        { "collezione": "azioni", "gradino": 3, "riporta": ["titolo"], "indicatori": true } ] })
+}
+
+async fn banco_col_piano(db: PgPool) -> (Banco, String) {
+    let (mut b, admin) = banco_con_le_strutture(db).await;
+    let (stato, e) = b.chiama("PUT", "/moduli/programmazione", Some(&admin), Some(programmazione())).await;
+    assert_eq!(stato, StatusCode::OK, "{e}");
+    let (stato, e) = b.chiama("PUT", "/alberi/tipi/piano", Some(&admin), Some(tipo_piano())).await;
+    assert_eq!(stato, StatusCode::OK, "{e}");
+    b.app = crate::app(crate::con_le_regole(b.stato.clone()));
+    (b, admin)
+}
+
+/// R2a: indicatori e valori. Gli indicatori stanno dove la scala lo dice; lo scostamento segue l'andamento; un
+/// consuntivo fuori target vuole la motivazione; lo stato sul valore (proposto, respinto col motivo, validato; un
+/// validato riscritto torna in lavorazione); senza validazione un valore scritto è validato; nodi e indicatori chiusi
+/// non si scrivono; il calendario (`_target`) e i profili valgono anche qui; il riporto all'esercizio nuovo.
+#[sqlx::test(migrations = false)]
+async fn indicatori_e_valori(db: PgPool) {
+    let (b, admin) = banco_col_piano(db.clone()).await;
+    let fai = |metodo: &'static str, percorso: String, corpo: Option<Value>| {
+        let (b, admin) = (&b, &admin);
+        async move { b.chiama(metodo, &percorso, Some(admin), corpo).await }
+    };
+    let es27 = b.crea(&admin, "esercizi", json!({ "dati": { "anno": 2027 } })).await;
+    let es28 = b.crea(&admin, "esercizi", json!({ "dati": { "anno": 2028 } })).await;
+    let (_, albero) = fai("POST", "/alberi".into(), Some(json!({ "tipo": "piano", "esercizio": es27 }))).await;
+    let albero = albero["id"].as_str().unwrap().to_owned();
+    let nodo = |c: &'static str, titolo: &'static str, padre: Option<String>| {
+        let (b, admin, albero, es27) = (&b, &admin, &albero, &es27);
+        async move {
+            let e = b.crea(admin, c, json!({ "dati": { "titolo": titolo, "esercizio": es27 } })).await;
+            let (stato, n) = b.chiama("POST", &format!("/alberi/{albero}/nodi"), Some(admin), Some(json!({ "elemento": e, "padre": padre }))).await;
+            assert_eq!(stato, StatusCode::OK, "{n}");
+            n["id"].as_str().unwrap().to_owned()
+        }
+    };
+    let s = nodo("strategici", "Una città semplice", None).await;
+    let o = nodo("operativi", "Ridurre i tempi di risposta", Some(s.clone())).await;
+    let a = nodo("azioni", "Sportello unico digitale", Some(o.clone())).await;
+
+    // Solo dove la scala lo dice.
+    let tempi = json!({ "nome": "Tempi medi di risposta", "unita": "giorni", "andamento": "decrescente", "periodicita": "semestrale", "decimali": 1, "base": 30 });
+    let (stato, e) = fai("POST", format!("/piano/nodi/{s}/indicatori"), Some(tempi.clone())).await;
+    assert_eq!(stato, StatusCode::UNPROCESSABLE_ENTITY, "{e}");
+    let (stato, ind) = fai("POST", format!("/piano/nodi/{o}/indicatori"), Some(tempi)).await;
+    assert_eq!(stato, StatusCode::OK, "{ind}");
+    assert_eq!((ind["codice"].as_str(), ind["valori"].as_array().unwrap().len(), ind["validazione"].as_bool()), (Some("I1"), 2, Some(true)), "{ind}");
+    assert_eq!(ind["valori"][1]["etichetta"], json!("2° semestre"));
+    let io = ind["id"].as_str().unwrap().to_owned();
+    let (_, ind) = fai("POST", format!("/piano/nodi/{a}/indicatori"), Some(json!({ "nome": "Pratiche online", "unita": "%", "andamento": "crescente", "periodicita": "annuale" }))).await;
+    assert_eq!(ind["validazione"], json!(false), "{ind}");
+    let ia = ind["id"].as_str().unwrap().to_owned();
+
+    let scrivi = |id: &str, periodo: i32, v: Value| fai("PUT", format!("/piano/indicatori/{id}/valori/{periodo}"), Some(v));
+    let transita = |id: &str, periodo: i32, t: &str, corpo: Value| fai("POST", format!("/piano/indicatori/{id}/valori/{periodo}/{t}"), Some(corpo));
+    let stato_di = |ind: &Value, periodo: usize| ind["valori"][periodo - 1]["stato"].as_str().unwrap().to_owned();
+
+    // Lo scostamento secondo l'andamento, coi decimali dell'indicatore.
+    let (stato, ind) = scrivi(&io, 1, json!({ "target": 25, "consuntivo": 27.04 })).await;
+    assert_eq!(stato, StatusCode::OK, "{ind}");
+    let v = &ind["valori"][0];
+    assert_eq!((v["consuntivo"].as_f64(), v["scostamento"].as_f64(), v["fuoriTarget"].as_bool(), v["stato"].as_str()), (Some(27.0), Some(-2.0), Some(true), Some("in_lavorazione")), "{v}");
+    // Fuori target non si propone senza motivazione; poi proposto, respinto col motivo, riproposto, validato.
+    assert_eq!(transita(&io, 1, "proponi", json!({})).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    scrivi(&io, 1, json!({ "target": 25, "consuntivo": 27, "motivazione": "Due mesi di personale ridotto" })).await;
+    let (_, ind) = transita(&io, 1, "proponi", json!({})).await;
+    assert_eq!(stato_di(&ind, 1), "proposto");
+    assert_eq!(transita(&io, 1, "respingi", json!({})).await.0, StatusCode::BAD_REQUEST, "senza motivo");
+    let (_, ind) = transita(&io, 1, "respingi", json!({ "motivo": "Manca la fonte del dato" })).await;
+    assert_eq!((stato_di(&ind, 1), ind["valori"][0]["motivo"].as_str()), ("respinto".into(), Some("Manca la fonte del dato")));
+    transita(&io, 1, "proponi", json!({})).await;
+    let (stato, ind) = transita(&io, 1, "valida", json!({})).await;
+    assert_eq!((stato, stato_di(&ind, 1)), (StatusCode::OK, "validato".into()), "{ind}");
+    assert_eq!(transita(&io, 1, "valida", json!({})).await.0, StatusCode::CONFLICT);
+    // Riscritto, torna in lavorazione; uguale, resta com'è.
+    let (_, ind) = scrivi(&io, 1, json!({ "target": 25, "consuntivo": 27, "motivazione": "Due mesi di personale ridotto" })).await;
+    assert_eq!(stato_di(&ind, 1), "validato", "niente di cambiato");
+    let (_, ind) = scrivi(&io, 1, json!({ "target": 25, "consuntivo": 26, "motivazione": "Recuperato in parte" })).await;
+    assert_eq!(stato_di(&ind, 1), "in_lavorazione");
+    assert_eq!(scrivi(&io, 3, json!({ "target": 1 })).await.0, StatusCode::BAD_REQUEST, "un semestrale ha due periodi");
+    let (stato, e) = fai("PATCH", format!("/piano/indicatori/{io}"), Some(json!({ "periodicita": "mensile" }))).await;
+    assert_eq!(stato, StatusCode::UNPROCESSABLE_ENTITY, "{e}");
+
+    // Senza validazione: scritto è validato, e fuori target vuole subito la motivazione; le transizioni non ci sono.
+    assert_eq!(scrivi(&ia, 1, json!({ "target": 60, "consuntivo": 55 })).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    let (_, ind) = scrivi(&ia, 1, json!({ "target": 60, "consuntivo": 55, "motivazione": "Avvio a marzo" })).await;
+    assert_eq!(stato_di(&ind, 1), "validato");
+    assert_eq!(transita(&ia, 1, "proponi", json!({})).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+
+    // La consuntivazione: tutto l'albero, nell'ordine dei nodi.
+    let (_, piano) = fai("GET", format!("/piano/alberi/{albero}"), None).await;
+    let codici: Vec<&str> = piano.as_array().unwrap().iter().map(|i| i["nome"].as_str().unwrap()).collect();
+    assert_eq!(codici, ["Tempi medi di risposta", "Pratiche online"], "{piano}");
+
+    // Chi non ha `_piano` non lo vede; chi ce l'ha ma non ha un profilo nell'esercizio non lo scrive.
+    let anna = b.entra("anna").await;
+    assert_eq!(b.chiama("GET", &format!("/piano/alberi/{albero}"), Some(&anna), None).await.0, StatusCode::FORBIDDEN);
+    let bruno = b.entra("bruno").await;
+    let (stato, e) = b.chiama("PUT", &format!("/piano/indicatori/{io}/valori/2"), Some(&bruno), Some(json!({ "target": 24 }))).await;
+    assert_eq!(stato, StatusCode::FORBIDDEN, "{e}");
+
+    // Il calendario: in una fase che apre `_target` e non è aperta, i target non si scrivono; i consuntivi sì.
+    assert_eq!(fai("POST", format!("/elementi/{es27}/azioni/prepara"), Some(json!({}))).await.0, StatusCode::OK);
+    let (_, fasi) = fai("GET", format!("/collezioni/fasi_esercizio/elementi?filtro=dell_esercizio={es27}"), None).await;
+    let prog = fasi["righe"].as_array().unwrap().iter().find(|f| f["dati"]["codice"] == "programmazione").unwrap()["id"].as_str().unwrap().to_owned();
+    let ieri = (chrono::Local::now().date_naive() - chrono::Duration::days(1)).to_string();
+    assert_eq!(fai("PATCH", format!("/elementi/{prog}"), Some(json!({ "dati": { "collezioni": "_target", "dal": "2026-01-01", "al": ieri } }))).await.0, StatusCode::OK);
+    let (stato, e) = scrivi(&io, 2, json!({ "target": 24 })).await;
+    assert!(stato == StatusCode::CONFLICT && e["detail"].as_str().unwrap().contains("«Target del piano» dell'esercizio 2027"), "{e}");
+    assert_eq!(scrivi(&io, 2, json!({ "consuntivo": 23 })).await.0, StatusCode::OK);
+    assert_eq!(fai("POST", format!("/piano/nodi/{a}/indicatori"), Some(json!({ "nome": "Altro", "andamento": "crescente", "periodicita": "annuale" }))).await.0, StatusCode::CONFLICT);
+    assert_eq!(fai("PATCH", format!("/elementi/{prog}"), Some(json!({ "dati": { "collezioni": "" } }))).await.0, StatusCode::OK);
+
+    // Un nodo chiuso: i suoi indicatori non si scrivono e non si riportano.
+    assert_eq!(fai("POST", format!("/alberi/nodi/{a}/chiudi"), None).await.0, StatusCode::OK);
+    assert_eq!(scrivi(&ia, 1, json!({ "target": 70 })).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+
+    // Il riporto: l'albero, poi il piano; la base è l'ultimo consuntivo.
+    let (_, nuovo) = fai("POST", format!("/alberi/{albero}/riporta"), Some(json!({ "esercizio": es28 }))).await;
+    let nuovo = nuovo["id"].as_str().unwrap().to_owned();
+    let (stato, r) = fai("POST", "/piano/riporta".into(), Some(json!({ "da": albero, "a": nuovo }))).await;
+    assert_eq!((stato, r["indicatori"].as_i64()), (StatusCode::OK, Some(1)), "{r}");
+    let (_, piano) = fai("GET", format!("/piano/alberi/{nuovo}"), None).await;
+    let i = &piano[0];
+    assert_eq!((i["codice"].as_str(), i["base"].as_f64(), i["valori"][0]["target"].is_null(), i["valori"][0]["stato"].as_str()), (Some("I1"), Some(23.0), true, Some("in_lavorazione")), "{piano}");
+    assert_eq!(fai("POST", "/piano/riporta".into(), Some(json!({ "da": albero, "a": nuovo }))).await.1["indicatori"], json!(0), "già riportato");
+
+    let (righe,): (i64,) = sqlx::query_as("select count(*) from base.storia where risorsa in ('indicatore', 'valore')").fetch_one(&db).await.unwrap();
+    assert!(righe >= 12, "la storia del piano: {righe}");
+}
+
+/// Il criterio di R2: un piano di cento nodi del Comune d'esempio (4 obiettivi strategici, 16 operativi, 80 azioni) si
+/// scrive, si consuntiva e si valida.
+#[sqlx::test(migrations = false)]
+async fn un_piano_di_cento_nodi(db: PgPool) {
+    use std::time::Instant;
+    let (b, admin) = banco_col_piano(db).await;
+    let inizio = Instant::now();
+    let es = b.crea(&admin, "esercizi", json!({ "dati": { "anno": 2027 } })).await;
+    let (_, albero) = b.chiama("POST", "/alberi", Some(&admin), Some(json!({ "tipo": "piano", "esercizio": es }))).await;
+    let albero = albero["id"].as_str().unwrap().to_owned();
+    let nodo = |c: &'static str, titolo: String, padre: Option<String>| {
+        let (b, admin, albero, es) = (&b, &admin, &albero, &es);
+        async move {
+            let e = b.crea(admin, c, json!({ "dati": { "titolo": titolo, "esercizio": es } })).await;
+            let (_, n) = b.chiama("POST", &format!("/alberi/{albero}/nodi"), Some(admin), Some(json!({ "elemento": e, "padre": padre }))).await;
+            n["id"].as_str().unwrap().to_owned()
+        }
+    };
+    let chiama = |metodo: &'static str, percorso: String, corpo: Value| {
+        let (b, admin) = (&b, &admin);
+        async move {
+            let (stato, r) = b.chiama(metodo, &percorso, Some(admin), Some(corpo)).await;
+            assert_eq!(stato, StatusCode::OK, "{percorso}: {r}");
+            r
+        }
+    };
+    let mut operativi = Vec::new();
+    let mut azioni = Vec::new();
+    for s in 1..=4 {
+        let ns = nodo("strategici", format!("Strategico {s}"), None).await;
+        for o in 1..=4 {
+            let no = nodo("operativi", format!("Operativo {s}.{o}"), Some(ns.clone())).await;
+            let i = chiama("POST", format!("/piano/nodi/{no}/indicatori"), json!({ "nome": "Tempi", "andamento": "decrescente", "periodicita": "semestrale" })).await;
+            operativi.push(i["id"].as_str().unwrap().to_owned());
+            for a in 1..=5 {
+                let na = nodo("azioni", format!("Azione {s}.{o}.{a}"), Some(no.clone())).await;
+                let i = chiama("POST", format!("/piano/nodi/{na}/indicatori"), json!({ "nome": "Avanzamento", "unita": "%", "andamento": "crescente", "periodicita": "annuale" })).await;
+                azioni.push(i["id"].as_str().unwrap().to_owned());
+            }
+        }
+    }
+    let (_, letto) = b.chiama("GET", &format!("/alberi/{albero}"), Some(&admin), None).await;
+    assert_eq!(letto["nodi"].as_array().unwrap().len(), 100);
+    for i in &operativi {
+        for p in 1..=2 {
+            chiama("PUT", format!("/piano/indicatori/{i}/valori/{p}"), json!({ "target": 20, "consuntivo": 18 })).await;
+            chiama("POST", format!("/piano/indicatori/{i}/valori/{p}/proponi"), json!({})).await;
+            chiama("POST", format!("/piano/indicatori/{i}/valori/{p}/valida"), json!({})).await;
+        }
+    }
+    for i in &azioni {
+        chiama("PUT", format!("/piano/indicatori/{i}/valori/1"), json!({ "target": 100, "consuntivo": 100 })).await;
+    }
+    let (_, piano) = b.chiama("GET", &format!("/piano/alberi/{albero}"), Some(&admin), None).await;
+    let piano = piano.as_array().unwrap();
+    assert_eq!(piano.len(), 96);
+    assert!(piano.iter().flat_map(|i| i["valori"].as_array().unwrap()).all(|v| v["stato"] == "validato" && v["fuoriTarget"] == false));
+    println!("un piano di cento nodi scritto, consuntivato e validato in {:.1} s", inizio.elapsed().as_secs_f64());
+}

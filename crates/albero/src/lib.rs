@@ -93,6 +93,12 @@ pub struct TipoDiNodo {
     /// I campi che il riporto copia nell'elemento dell'esercizio nuovo.
     #[serde(default)]
     pub riporta: Vec<String>,
+    /// I nodi di questa collezione portano indicatori (`ordito-piano`).
+    #[serde(default)]
+    pub indicatori: bool,
+    /// I valori dei loro indicatori passano dalla proposta e dalla validazione; senza, scritti sono validati.
+    #[serde(default)]
+    pub validazione: bool,
 }
 
 fn campo_titolo() -> String {
@@ -255,6 +261,9 @@ fn esigi_tipo(modello: &Modello, tipo: &TipoAlbero) -> Esito<()> {
         }
         if !c.campi.iter().any(|f| f.nome == t.titolo && testuale(&f.tipo)) {
             return Err(Errore::campo(&campo("titolo"), format!("«{}» non ha un campo di testo «{}»", c.etichetta, t.titolo)));
+        }
+        if t.validazione && !t.indicatori {
+            return Err(Errore::campo(&campo("validazione"), "La validazione è dei valori degli indicatori: vuole gli indicatori"));
         }
         for r in &t.riporta {
             if r == ESERCIZIO || !c.campi.iter().any(|f| &f.nome == r && !f.tipo.senza_valore()) {
@@ -640,7 +649,7 @@ async fn sposta(State(stato): State<Stato>, chi: Chi, Path(id): Path<Uuid>, Corp
         return Err(Errore::regola("albero.chiuso", "Il nodo è chiuso: non si sposta"));
     }
     if let Some(p) = s.padre {
-        let t = tipo.gradino(&n.collezione).cloned().unwrap_or(TipoDiNodo { collezione: n.collezione.clone(), gradino: u32::MAX, titolo: campo_titolo(), riporta: vec![] });
+        let t = tipo.gradino(&n.collezione).cloned().unwrap_or(TipoDiNodo { collezione: n.collezione.clone(), gradino: u32::MAX, titolo: campo_titolo(), riporta: vec![], indicatori: false, validazione: false });
         let p = esigi_padre(lavoro.tx(), &modello, &tipo, albero, p, &t).await?;
         if p.percorso.contains(&id) {
             return Err(Errore::regola("albero.ciclo", "Un nodo non va sotto se stesso o un suo discendente"));
@@ -763,6 +772,37 @@ async fn dati_riportati(lavoro: &mut Lavoro<'_>, c: &Collezione, t: Option<&Tipo
         dati.insert(ESERCIZIO.into(), Value::String(esercizio.to_string()));
     }
     Ok(dati)
+}
+
+/// Un nodo come lo vede chi ci attacca altro (il piano): il suo albero, l'esercizio, se è chiuso, il tipo di nodo.
+#[derive(Debug, Clone)]
+pub struct NodoDiEsercizio {
+    pub id: Uuid,
+    pub albero: Uuid,
+    pub esercizio: Uuid,
+    pub codice: String,
+    pub chiuso: bool,
+    /// Senza, se la collezione dell'elemento non sta più sulla scala.
+    pub tipo: Option<TipoDiNodo>,
+}
+
+/// Il nodo `id`, se c'è.
+pub async fn nodo_di_esercizio(db: &mut PgConnection, id: Uuid) -> Esito<Option<NodoDiEsercizio>> {
+    let r: Option<(Uuid, Uuid, String, bool, String, String)> = sqlx::query_as(
+        "select n.albero, a.esercizio, n.codice, n.chiuso_il is not null, a.tipo, e.collezione
+           from albero_nodo n join albero a on a.id = n.albero join elemento e on e.id = n.elemento where n.id = $1",
+    )
+    .bind(id)
+    .fetch_optional(&mut *db)
+    .await?;
+    let Some((albero, esercizio, codice, chiuso, tipo, collezione)) = r else { return Ok(None) };
+    let tipo = tipo_di(db, &tipo).await?.gradino(&collezione).cloned();
+    Ok(Some(NodoDiEsercizio { id, albero, esercizio, codice, chiuso, tipo }))
+}
+
+/// L'albero `id`: tipo ed esercizio.
+pub async fn albero_di_esercizio(db: &mut PgConnection, id: Uuid) -> Esito<AlberoDiEsercizio> {
+    albero(db, id).await
 }
 
 // ---------------------------------------------------------------------------------------------------------------

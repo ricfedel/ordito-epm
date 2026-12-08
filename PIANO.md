@@ -143,6 +143,19 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
   dell'utente resta il primo filtro, il profilo restringe e non allarga; la lettura non passa dai profili. Un ruolo
   che cambia con l'esercizio vorrebbe un `Chi` con più ruoli in Ordito.
 
+- **R2a fatta** (8 dicembre 2026). Crate `piano`: le tabelle `indicatore` (sul nodo, con codice, nome, unità,
+  andamento, periodicità, decimali, base, tolleranza) e `valore` (uno per periodo dell'anno: target, consuntivo,
+  motivazione, stato, motivo); l'API `/api/piano` per gli indicatori di un nodo e di un albero intero, la loro
+  definizione e chiusura, la scrittura e le transizioni dei valori, il riporto. Gli indicatori stanno dove la scala
+  del tipo d'albero lo dice (`indicatori`), e la `validazione` decide se i valori passano dalla proposta: proponi,
+  valida, respingi col motivo, in un posto solo (`transita`); un valore riscritto torna in lavorazione, senza
+  validazione un valore scritto è validato. Lo scostamento segue l'andamento, oltre la tolleranza è fuori target e
+  allora la motivazione è obbligatoria. I target e le definizioni si scrivono nelle fasi che aprono `_target`, i
+  consuntivi in quelle che aprono `_consuntivi`; la risorsa `_piano` dei ruoli, anche nel profilo dell'esercizio.
+  Il riporto passa gli indicatori aperti ai nodi con lo stesso codice dell'albero nuovo, con la base dall'ultimo
+  consuntivo. Un piano di cento nodi (4 strategici, 16 operativi, 80 azioni) si scrive, si consuntiva e si valida in
+  3,4 s in debug. Le pagine Nucleo con la R2b.
+
 ## 8. Le prove che non si saltano
 
 1. Ogni scrittura del prodotto passa da un `Lavoro` e lascia la sua revisione.

@@ -8,6 +8,7 @@ export type Aggregato = components['schemas']['Aggregato'];
 export type AlberoDiEsercizio = components['schemas']['AlberoDiEsercizio'];
 export type AlberoLetto = components['schemas']['AlberoLetto'];
 export type Ambito = components['schemas']['Ambito'];
+export type Andamento = components['schemas']['Andamento'];
 export type Apertura = components['schemas']['Apertura'];
 export type Aspetto = components['schemas']['Aspetto'];
 export type AspettoAzione = components['schemas']['AspettoAzione'];
@@ -75,6 +76,7 @@ export type ModelloDelModulo = components['schemas']['ModelloDelModulo'];
 export type ModificaConfigurazioneSdi = components['schemas']['ModificaConfigurazioneSdi'];
 export type ModificaElemento = components['schemas']['ModificaElemento'];
 export type ModificaFile = components['schemas']['ModificaFile'];
+export type ModificaIndicatore = components['schemas']['ModificaIndicatore'];
 export type ModificaUtente = components['schemas']['ModificaUtente'];
 export type ModificaVersione = components['schemas']['ModificaVersione'];
 export type ModoAccesso = components['schemas']['ModoAccesso'];
@@ -85,6 +87,7 @@ export type NuovaVersione = components['schemas']['NuovaVersione'];
 export type NuovaVista = components['schemas']['NuovaVista'];
 export type NuovoAlbero = components['schemas']['NuovoAlbero'];
 export type NuovoElemento = components['schemas']['NuovoElemento'];
+export type NuovoIndicatore = components['schemas']['NuovoIndicatore'];
 export type NuovoMioToken = components['schemas']['NuovoMioToken'];
 export type NuovoNodo = components['schemas']['NuovoNodo'];
 export type NuovoNome = components['schemas']['NuovoNome'];
@@ -97,8 +100,10 @@ export type Pacchetto = components['schemas']['Pacchetto'];
 export type PaginaDiElementi = components['schemas']['PaginaDiElementi'];
 export type PaginaDiFile = components['schemas']['PaginaDiFile'];
 export type Parametro = components['schemas']['Parametro'];
+export type Periodicita = components['schemas']['Periodicita'];
 export type Permesso = components['schemas']['Permesso'];
 export type Persona = components['schemas']['Persona'];
+export type PianoRiportato = components['schemas']['PianoRiportato'];
 export type Pillola = components['schemas']['Pillola'];
 export type ProblemDetail = components['schemas']['ProblemDetail'];
 export type ProblemaDiRiga = components['schemas']['ProblemaDiRiga'];
@@ -117,18 +122,21 @@ export type RichiestaImportazione = components['schemas']['RichiestaImportazione
 export type RigaDelDocumento = components['schemas']['RigaDelDocumento'];
 export type RigaDiRevisione = components['schemas']['RigaDiRevisione'];
 export type RiportoAlbero = components['schemas']['RiportoAlbero'];
+export type RiportoPiano = components['schemas']['RiportoPiano'];
 export type Riquadro = components['schemas']['Riquadro'];
 export type RisultatiDellaCollezione = components['schemas']['RisultatiDellaCollezione'];
 export type Ruolo = components['schemas']['Ruolo'];
 export type Salute = components['schemas']['Salute'];
 export type Scelta = components['schemas']['Scelta'];
 export type Scheda = components['schemas']['Scheda'];
+export type ScritturaValore = components['schemas']['ScritturaValore'];
 export type Societa = components['schemas']['Societa'];
 export type Sorgente = components['schemas']['Sorgente'];
 export type SpostaNodo = components['schemas']['SpostaNodo'];
 export type StampaDellaCollezione = components['schemas']['StampaDellaCollezione'];
 export type StatoCambiato = components['schemas']['StatoCambiato'];
 export type StatoDelFlusso = components['schemas']['StatoDelFlusso'];
+export type StatoDelValore = components['schemas']['StatoDelValore'];
 export type Suggerimenti = components['schemas']['Suggerimenti'];
 export type TestataScheda = components['schemas']['TestataScheda'];
 export type TipoAlbero = components['schemas']['TipoAlbero'];
@@ -141,8 +149,10 @@ export type Token = components['schemas']['Token'];
 export type TokenCreato = components['schemas']['TokenCreato'];
 export type TonoMisura = components['schemas']['TonoMisura'];
 export type Transizione = components['schemas']['Transizione'];
+export type TransizioneValore = components['schemas']['TransizioneValore'];
 export type Trovato = components['schemas']['Trovato'];
 export type Utente = components['schemas']['Utente'];
+export type ValoreDelPeriodo = components['schemas']['ValoreDelPeriodo'];
 export type ValoreProposto = components['schemas']['ValoreProposto'];
 export type ValoreScelta = components['schemas']['ValoreScelta'];
 export type VariazioneFatta = components['schemas']['VariazioneFatta'];
@@ -550,6 +560,36 @@ nessuno con l'ambito «progetto» li vede più. — DELETE /api/progetti/{nome} 
   /** Azzera l'Authenticator di un utente: al prossimo accesso lo associa di nuovo. — DELETE /api/utenti/{id}/secondo-fattore */
   azzeraSecondoFattore: (params: operations['azzeraSecondoFattore']['parameters']['path'], options?: RequestOptions) =>
     request<operations['azzeraSecondoFattore']['responses'][200]['content']['application/json']>({ method: 'DELETE', path: fillPath('/api/utenti/{id}/secondo-fattore', params) }, options),
+};
+
+export const pianoApi = {
+  /** Tutti gli indicatori di un albero coi valori, nell'ordine dei nodi: la consuntivazione. — GET /api/piano/alberi/{albero} */
+  pianoDellAlbero: (params: operations['pianoDellAlbero']['parameters']['path'], options?: RequestOptions) =>
+    request<operations['pianoDellAlbero']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/piano/alberi/{albero}', params) }, options),
+  /** Cambia la definizione di un indicatore. La periodicità cambia solo finché i valori sono vuoti. — PATCH /api/piano/indicatori/{id} */
+  pianoIndicatoreModifica: (params: operations['pianoIndicatoreModifica']['parameters']['path'] & { body: NonNullable<operations['pianoIndicatoreModifica']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['pianoIndicatoreModifica']['responses'][200]['content']['application/json']>({ method: 'PATCH', path: fillPath('/api/piano/indicatori/{id}', params), body: params.body }, options),
+  /** Chiude un indicatore: resta coi suoi valori, ma non si scrive più e non si riporta. — POST /api/piano/indicatori/{id}/chiudi */
+  pianoIndicatoreChiudi: (params: operations['pianoIndicatoreChiudi']['parameters']['path'], options?: RequestOptions) =>
+    request<operations['pianoIndicatoreChiudi']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/piano/indicatori/{id}/chiudi', params) }, options),
+  /** Scrive target, consuntivo e motivazione di un periodo. Un valore riscritto torna in lavorazione; dove la scala non
+chiede validazione è validato, e un consuntivo fuori target vuole la motivazione. — PUT /api/piano/indicatori/{id}/valori/{periodo} */
+  pianoValoreScrivi: (params: operations['pianoValoreScrivi']['parameters']['path'] & { body: NonNullable<operations['pianoValoreScrivi']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['pianoValoreScrivi']['responses'][200]['content']['application/json']>({ method: 'PUT', path: fillPath('/api/piano/indicatori/{id}/valori/{periodo}', params), body: params.body }, options),
+  /** Propone, valida o respinge il valore di un periodo, dove la scala chiede la validazione. — POST /api/piano/indicatori/{id}/valori/{periodo}/{transizione} */
+  pianoValoreTransita: (params: operations['pianoValoreTransita']['parameters']['path'] & { body: NonNullable<operations['pianoValoreTransita']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['pianoValoreTransita']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/piano/indicatori/{id}/valori/{periodo}/{transizione}', params), body: params.body }, options),
+  /** Gli indicatori di un nodo, coi valori. — GET /api/piano/nodi/{nodo}/indicatori */
+  pianoIndicatori: (params: operations['pianoIndicatori']['parameters']['path'], options?: RequestOptions) =>
+    request<operations['pianoIndicatori']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/piano/nodi/{nodo}/indicatori', params) }, options),
+  /** Un indicatore nuovo su un nodo, con un valore vuoto per periodo. — POST /api/piano/nodi/{nodo}/indicatori */
+  pianoIndicatoreCrea: (params: operations['pianoIndicatoreCrea']['parameters']['path'] & { body: NonNullable<operations['pianoIndicatoreCrea']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['pianoIndicatoreCrea']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/piano/nodi/{nodo}/indicatori', params), body: params.body }, options),
+  /** Gli indicatori aperti di un albero passano a quello dell'esercizio nuovo, sui nodi aperti con lo stesso codice
+interno che portano indicatori e non hanno già un indicatore con lo stesso codice. I valori nascono vuoti; la base
+è l'ultimo consuntivo, se c'è. — POST /api/piano/riporta */
+  pianoRiporta: (params: { body: NonNullable<operations['pianoRiporta']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['pianoRiporta']['responses'][200]['content']['application/json']>({ method: 'POST', path: '/api/piano/riporta', body: params.body }, options),
 };
 
 export const sdiApi = {

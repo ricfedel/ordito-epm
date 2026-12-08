@@ -168,8 +168,18 @@ impl Persone {
         Ok(())
     }
 
+    /// Come per un elemento, per una risorsa che non è una collezione (`_piano`): chi non è amministratore deve avere
+    /// nell'esercizio un profilo il cui ruolo fa `azione` sulla risorsa.
+    pub async fn esigi_su_risorsa(db: &mut PgConnection, chi: &Chi, esercizio: Uuid, risorsa: &str, etichetta: &str, azione: Azione) -> Esito<()> {
+        if chi.ruolo.amministratore {
+            return Ok(());
+        }
+        let Some(s) = schema(db).await? else { return Ok(()) };
+        Self::esigi_profilo(db, &s, etichetta, chi, esercizio, |r| r.puo(azione, risorsa)).await
+    }
+
     /// Chi scrive un elemento dell'esercizio deve avervi un profilo che lo permette.
-    async fn esigi_profilo(db: &mut PgConnection, s: &str, c: &Collezione, chi: &Chi, esercizio: Uuid, permesso: impl Fn(&Ruolo) -> bool) -> Esito<()> {
+    async fn esigi_profilo(db: &mut PgConnection, s: &str, etichetta: &str, chi: &Chi, esercizio: Uuid, permesso: impl Fn(&Ruolo) -> bool) -> Esito<()> {
         let riga: Option<(Option<i64>, Option<String>)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
             "select x.anno, (select f.ruolo from {s}.profili f join {s}.persone p on p.id = f.persona
                               where p.utente = $2 and f.esercizio = x.id limit 1)
@@ -181,7 +191,6 @@ impl Persone {
         .await?;
         let Some((anno, ruolo)) = riga else { return Ok(()) };
         let anno = anno.map(|a| a.to_string()).unwrap_or_default();
-        let etichetta = &c.etichetta;
         let Some(ruolo) = ruolo else {
             return Err(Errore::Vietato(format!("Non hai un profilo nell'esercizio {anno}: «{etichetta}» non la scrivi")));
         };
@@ -219,7 +228,7 @@ impl Regole for Persone {
                 return Ok(());
             }
             for e in crate::toccati(db, c, id, dati).await? {
-                Self::esigi_profilo(db, &s, c, chi, e, |r| match (transizione, id) {
+                Self::esigi_profilo(db, &s, &c.etichetta, chi, e, |r| match (transizione, id) {
                     (Some(t), _) => r.puo_transizione(&c.nome, &t.nome),
                     (None, None) => r.puo(Azione::Creare, &c.nome),
                     (None, Some(_)) => r.puo(Azione::Modificare, &c.nome),
@@ -244,7 +253,7 @@ impl Regole for Persone {
                 return Ok(());
             }
             let (Some(s), Some(e)) = (schema(db).await?, crate::esercizio_di(dati)) else { return Ok(()) };
-            Self::esigi_profilo(db, &s, c, chi, e, |r| r.puo(Azione::Eliminare, &c.nome)).await
+            Self::esigi_profilo(db, &s, &c.etichetta, chi, e, |r| r.puo(Azione::Eliminare, &c.nome)).await
         })
     }
 }
