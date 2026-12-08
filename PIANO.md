@@ -36,6 +36,7 @@ ordito-epm/
 │   ├── ente/           ente, esercizio, persone, profili, calendario
 │   ├── albero/         l'albero generico per esercizio (organigramma, piano, …)
 │   ├── piano/          indicatori, valori, consuntivi
+│   ├── rischi/         il registro dei rischi (R8)
 │   ├── valutazione/    le schede della valutazione individuale (R7)
 │   └── epm/            il binario del prodotto (come crates/cms di Ordito)
 ├── app/
@@ -106,6 +107,7 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
 | **R5** | Deploy su VM: binario Linux statico, systemd, nginx sulla porta di Tomcat, runbook (dalla parte C del piano di Ordito) | la prova in contenitore che fa il giro del runbook |
 | **R6** | Le lacune di R3 e R4: la storia del singolo nodo; gli alberi in più lingue (`?lingua` sui titoli dei nodi, le etichette dei tipi d'albero e del modulo dell'ente) | le prove in `make test` e i giri di `make prove-esempi` verdi; le pagine guardate in italiano e in inglese, desktop e telefono |
 | **R7** | La valutazione individuale (§9): il modello di scheda nel pacchetto (`valutazione.json`), la scheda di una persona per esercizio col valutatore, gli obiettivi presi dal piano e i comportamenti su una scala, il flusso e il punteggio | `la_valutazione_individuale` in `make test` e la scheda nei giri di `make prove-esempi` verdi; le pagine guardate in italiano e in inglese, desktop e telefono |
+| **R8** | Il registro dei rischi (§9): la matrice nel pacchetto (`rischi.json`), i rischi sui nodi degli alberi con la valutazione inerente e i riesami, le misure di trattamento, la mappa | `il_registro_dei_rischi` in `make test` e il rischio nei giri di `make prove-esempi` verdi; le pagine guardate in italiano e in inglese, desktop e telefono |
 
 ## Stato
 
@@ -262,6 +264,24 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
   ciascuno, la fase «valutazione» nel primo trimestre dell'anno dopo e i permessi al ruolo che la organizza. Le pagine:
   `/valutazione` (le schede dell'esercizio e la scheda nuova) e `/valutazione/:scheda`.
 
+- **R8 fatta** (8 dicembre 2026). Crate `rischi` (`ordito-rischi`, tabelle `rischi_matrice`, `rischio`,
+  `rischio_riesame`, `rischio_misura`). **La matrice** viene dal pacchetto (`rischi.json`, allineata a ogni avvio; con le
+  etichette tradotte): le scale di probabilità e impatto (da 2 a 10 livelli), le soglie dei livelli sul prodotto P×I
+  (la prima da 1, crescenti), le categorie; non si accorcia sotto i valori usati né perde una categoria usata (409).
+  **Il rischio** sta su un nodo aperto di un albero ed è del suo esercizio, col codice per esercizio (`R-001`), il
+  titolo, la categoria, la valutazione **inerente** e un responsabile. **Il riesame** registra la valutazione
+  **residua** con la nota, e la serie resta; l'**attuale** è la residua, o l'inerente prima del primo riesame. Chiudi
+  e riapri vogliono il motivo; chiuso, non si riesamina e le misure non cambiano. **Le misure** hanno responsabile,
+  scadenza e stato (da fare, in corso, fatta con la data, annullata); oltre la scadenza e non fatte sono scadute.
+  **La mappa** conta i rischi aperti per cella e per livello, inerenti e attuali, e le misure scadute. **Chi**: la
+  risorsa `_rischi` (leggere li vede tutti e la mappa; senza, ciascuno quelli di cui è responsabile, o di una misura;
+  creare; modificare li gestisce, col profilo dell'esercizio); il responsabile del rischio lo gestisce senza il ruolo,
+  quello di una misura ne cambia solo lo stato. **Quando**: le fasi che aprono `_rischi` (se nessuna la elenca,
+  sempre). Persone ed esercizi citati non si eliminano (409). Ogni scrittura è un `Lavoro` con la storia del rischio e
+  delle sue misure. Le funzioni sulle persone dell'utente stanno ora in `ordito-ente` (le usano valutazione e rischi).
+  I pacchetti d'esempio hanno una matrice 5×5 a quattro livelli con le loro categorie, e `_rischi` nei ruoli. Le
+  pagine: `/rischi` (la mappa, l'elenco, il rischio nuovo) e `/rischi/:rischio`.
+
 ## 8. Le prove che non si saltano
 
 1. Ogni scrittura del prodotto passa da un `Lavoro` e lascia la sua revisione.
@@ -275,5 +295,5 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
 
 ## 9. Fuori da questo piano
 
-Standard ESG, carbon footprint, rischi, assistente AI: moduli successivi, da progettare qui senza riprendere nulla
-dal codice di Perform+. La valutazione individuale è R7.
+Standard ESG, carbon footprint, assistente AI: moduli successivi, da progettare qui senza riprendere nulla dal
+codice di Perform+. La valutazione individuale è R7, i rischi R8.

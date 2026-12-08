@@ -1,0 +1,31 @@
+registro-rischi { display: block; }
+registro-rischi .intestazione { flex-wrap: wrap; }
+registro-rischi .esercizio { min-width: 8rem; }
+registro-rischi h2 { margin: 0; font-size: 1.15rem; }
+registro-rischi .mappa { display: grid; gap: 0.75rem; margin-bottom: 1rem; }
+registro-rischi .griglia-mappa { display: flex; flex-wrap: wrap; gap: 1rem 2rem; align-items: flex-start; }
+registro-rischi .matrice { border-collapse: separate; border-spacing: 3px; max-width: 100%; }
+registro-rischi .matrice caption { caption-side: bottom; text-align: start; font-size: 0.8rem; padding-top: 0.25rem; }
+registro-rischi .matrice th { font-weight: 500; font-size: 0.75rem; color: var(--testo-tenue); padding: 0 0.35rem; text-align: end; }
+registro-rischi .matrice thead th { text-align: center; vertical-align: bottom; width: 4rem; max-width: 4rem; font-size: 0.7rem; hyphens: auto; }
+registro-rischi .cella { width: 4rem; height: 2.5rem; text-align: center; font-weight: 700; border-radius: 6px;
+  background: color-mix(in srgb, var(--tono, var(--bordo)) 16%, transparent); }
+registro-rischi .cella.piena { background: color-mix(in srgb, var(--tono, var(--bordo)) 60%, transparent); }
+registro-rischi .codice { white-space: nowrap; }
+registro-rischi .livelli { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+registro-rischi td small { display: block; color: var(--testo-tenue); }
+registro-rischi tr.chiuso { opacity: 0.6; }
+registro-rischi .posizione { color: var(--testo-tenue); font-variant-numeric: tabular-nums; }
+registro-rischi .nuovo { display: grid; gap: 0.75rem; max-width: 36rem; margin-top: 1rem; }
+registro-rischi .nuovo .due { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+registro-rischi .nuovo select { max-width: 100%; }
+@media (max-width: 30rem) {
+  registro-rischi .cella { width: 2.2rem; height: 2.2rem; }
+  registro-rischi .matrice thead th { width: 2.2rem; max-width: 2.2rem; overflow-wrap: anywhere; }
+  registro-rischi .matrice th { font-size: 0.65rem; }
+}
+registro-rischi .tono-0 { --tono: var(--successo); }
+registro-rischi .tono-1 { --tono: var(--attenzione); }
+registro-rischi .tono-2 { --tono: color-mix(in srgb, var(--attenzione) 45%, var(--pericolo)); }
+registro-rischi .tono-3 { --tono: var(--pericolo); }
+registro-rischi .stato[class*='tono-'] { --stato-colore: var(--tono); color: var(--tono); }

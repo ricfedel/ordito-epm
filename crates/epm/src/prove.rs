@@ -1043,6 +1043,9 @@ async fn installa_il_pacchetto(db: PgPool, nome: &str, alberi: &[&str], ruolo: &
     let (_, schede) = b.chiama("GET", "/valutazione/modelli", Some(&admin), None).await;
     assert_eq!(schede.as_array().map(Vec::len), Some(1), "{nome}: {schede}");
     assert!(fasi["righe"].as_array().unwrap().iter().any(|f| f["dati"]["collezioni"] == json!("_valutazione")), "{nome}");
+    // R8: la matrice dei rischi.
+    let (stato, m) = b.chiama("GET", "/rischi/matrice", Some(&admin), None).await;
+    assert_eq!((stato, m["probabilita"].as_array().map(Vec::len), m["soglie"].as_array().map(Vec::len)), (StatusCode::OK, Some(5), Some(4)), "{nome}: {m}");
     let (_, m) = b.chiama("GET", "/modello", Some(&admin), None).await;
     assert_eq!(m["lingue"].as_array().cloned().unwrap_or_default(), lingue.as_array().unwrap().clone(), "{nome}");
     // Un secondo avvio non cambia niente: né un ente in più, né una revisione nuova.
@@ -1067,6 +1070,8 @@ async fn il_pacchetto_dell_azienda_si_installa(db: PgPool) {
     let (_, m) = b.chiama("GET", "/modello?lingua=en", Some(&admin), None).await;
     let c = m["collezioni"].as_array().unwrap().iter().find(|c| c["nome"] == json!("obiettivi")).unwrap();
     assert_eq!(c["etichetta"], json!("Sustainability goals"), "{}", m["traduzioni"]);
+    let (_, matrice) = b.chiama("GET", "/rischi/matrice?lingua=en", Some(&admin), None).await;
+    assert_eq!((matrice["soglie"][3]["etichetta"].as_str(), matrice["categorie"][2]["etichetta"].as_str()), (Some("Critical"), Some("Supply chain")), "{matrice}");
     let (_, schede) = b.chiama("GET", "/valutazione/modelli?lingua=en", Some(&admin), None).await;
     assert_eq!((schede[0]["etichetta"].as_str(), schede[0]["parti"][1]["voci"][0]["etichetta"].as_str()), (Some("Managers' appraisal form"), Some("Results orientation")), "{schede}");
     // R6: le etichette del modulo dell'ente, che si allinea prima delle lingue, in inglese anche loro.
@@ -1240,4 +1245,124 @@ async fn la_valutazione_individuale(db: PgPool) {
     assert_eq!(fai("DELETE", format!("/elementi/{mario}"), None).await.0, StatusCode::CONFLICT);
     let righe: i64 = sqlx::query_scalar("select count(*) from base.storia where risorsa = 'scheda' and chiave = $1").bind(&sm).fetch_one(&db).await.unwrap();
     assert!(righe >= 8, "una riga per scrittura: {righe}");
+}
+
+/// R8: il registro dei rischi. La matrice; il rischio su un nodo aperto col codice per esercizio; la valutazione
+/// inerente e i riesami; le misure con la scadenza; il responsabile del rischio che lo gestisce senza il ruolo, quello
+/// di una misura che ne cambia solo lo stato; chi vede che cosa; la mappa; chiudi e riapri col motivo; la matrice che
+/// non si accorcia sotto i rischi; il calendario; le persone citate che non si eliminano.
+#[sqlx::test(migrations = false)]
+async fn il_registro_dei_rischi(db: PgPool) {
+    let (b, admin) = banco_col_piano(db.clone()).await;
+    let fai = |metodo: &'static str, percorso: String, corpo: Option<Value>| {
+        let (b, admin) = (&b, &admin);
+        async move { b.chiama(metodo, &percorso, Some(admin), corpo).await }
+    };
+    assert_eq!(fai("GET", "/rischi/matrice".into(), None).await.0, StatusCode::UNPROCESSABLE_ENTITY, "senza matrice");
+    let (stato, e) = fai("PUT", "/rischi/matrice".into(), Some(ordito_rischi::matrice_di_prova())).await;
+    assert_eq!(stato, StatusCode::OK, "{e}");
+
+    let es27 = b.crea(&admin, "esercizi", json!({ "dati": { "anno": 2027 } })).await;
+    let (_, piano) = fai("POST", "/alberi".into(), Some(json!({ "tipo": "piano", "esercizio": es27 }))).await;
+    let piano = piano["id"].as_str().unwrap().to_owned();
+    let nodo = |c: &'static str, titolo: &'static str| {
+        let (b, admin, fai, piano, es27) = (&b, &admin, &fai, &piano, &es27);
+        async move {
+            let e = b.crea(admin, c, json!({ "dati": { "titolo": titolo, "esercizio": es27 } })).await;
+            fai("POST", format!("/alberi/{piano}/nodi"), Some(json!({ "elemento": e }))).await.1["id"].as_str().unwrap().to_owned()
+        }
+    };
+    let (s, a1, chiuso) = (nodo("strategici", "Servizi più vicini").await, nodo("azioni", "Sportello unico").await, nodo("azioni", "Vecchia azione").await);
+    fai("POST", format!("/alberi/nodi/{chiuso}/chiudi"), None).await;
+
+    let utente = |nome: &'static str| {
+        let b = &b;
+        async move { b.chiama("GET", "/accesso/chi", Some(&b.entra(nome).await), None).await.1["id"].clone() }
+    };
+    let pa = b.crea(&admin, "persone", json!({ "dati": { "cognome": "Neri", "nome": "Anna", "utente": utente("anna").await } })).await;
+    let mario = b.crea(&admin, "persone", json!({ "dati": { "cognome": "Rossi", "nome": "Mario" } })).await;
+    let anna = b.entra("anna").await;
+    let come = |metodo: &'static str, percorso: String, corpo: Option<Value>| {
+        let (b, anna) = (&b, &anna);
+        async move { b.chiama(metodo, &percorso, Some(anna), corpo).await }
+    };
+
+    // I rischi: il codice per esercizio, i valori sulla matrice, i nodi aperti.
+    let nuovo = |nodo: &str, p: i32, i: i32, responsabile: &str| json!({ "nodo": nodo, "titolo": "Ritardi nei pagamenti", "categoria": "OPE", "probabilita": p, "impatto": i, "responsabile": responsabile });
+    assert_eq!(come("POST", "/rischi".into(), Some(nuovo(&a1, 3, 3, &pa))).await.0, StatusCode::FORBIDDEN, "Anna non crea rischi");
+    let (stato, r1) = fai("POST", "/rischi".into(), Some(nuovo(&a1, 3, 3, &pa))).await;
+    assert_eq!(stato, StatusCode::OK, "{r1}");
+    assert_eq!((r1["codice"].as_str(), r1["inerente"]["livello"].as_str(), r1["nodo"]["titolo"].as_str()), (Some("R-001"), Some("alto"), Some("Sportello unico")), "{r1}");
+    let r1 = r1["id"].as_str().unwrap().to_owned();
+    let (_, r2) = fai("POST", "/rischi".into(), Some(nuovo(&s, 2, 2, &mario))).await;
+    assert_eq!(r2["codice"].as_str(), Some("R-002"));
+    let r2 = r2["id"].as_str().unwrap().to_owned();
+    assert_eq!(fai("POST", "/rischi".into(), Some(nuovo(&a1, 4, 1, &pa))).await.0, StatusCode::BAD_REQUEST, "la probabilità va da 1 a 3");
+    let mut x = nuovo(&a1, 1, 1, &pa);
+    x["categoria"] = json!("XXX");
+    assert_eq!(fai("POST", "/rischi".into(), Some(x)).await.0, StatusCode::BAD_REQUEST, "la categoria");
+    assert_eq!(fai("POST", "/rischi".into(), Some(nuovo(&chiuso, 1, 1, &pa))).await.0, StatusCode::UNPROCESSABLE_ENTITY, "il nodo chiuso");
+
+    // Il responsabile gestisce il suo rischio senza il ruolo: lo cambia, lo riesamina, ci mette le misure.
+    let (stato, x) = come("PATCH", format!("/rischi/{r1}"), Some(json!({ "titolo": "Ritardi nei pagamenti ai fornitori" }))).await;
+    assert_eq!((stato, x["titolo"].as_str(), x["puoi"]["riesame"].as_bool()), (StatusCode::OK, Some("Ritardi nei pagamenti ai fornitori"), Some(true)), "{x}");
+    let (stato, x) = come("POST", format!("/rischi/{r1}/riesame"), Some(json!({ "probabilita": 1, "impatto": 2, "nota": "Pagamenti automatici attivati" }))).await;
+    assert_eq!(stato, StatusCode::OK, "{x}");
+    assert_eq!((x["residuo"]["livello"].as_str(), x["inerente"]["livello"].as_str(), x["riesami"].as_array().map(Vec::len)), (Some("basso"), Some("alto"), Some(1)), "{x}");
+    assert_eq!(come("POST", format!("/rischi/{r2}/riesame"), Some(json!({ "probabilita": 1, "impatto": 1 }))).await.0, StatusCode::FORBIDDEN, "il rischio di Mario");
+    assert_eq!(come("GET", format!("/rischi/{r2}"), None).await.0, StatusCode::FORBIDDEN);
+
+    // Le misure: una scaduta su R-001; su R-002 una di cui Anna è responsabile, che le fa vedere il rischio.
+    let (stato, x) = come("POST", format!("/rischi/{r1}/misure"), Some(json!({ "descrizione": "Scadenzario condiviso", "scadenza": "2020-01-31" }))).await;
+    assert_eq!(stato, StatusCode::OK, "{x}");
+    assert_eq!(x["misure"][0]["scaduta"], json!(true), "{x}");
+    assert_eq!(fai("POST", format!("/rischi/{r1}/misure"), Some(json!({ "descrizione": "Altro", "scadenza": "31/01/2020" }))).await.0, StatusCode::BAD_REQUEST);
+    let (_, x) = fai("POST", format!("/rischi/{r2}/misure"), Some(json!({ "descrizione": "Formazione degli sportellisti", "responsabile": pa }))).await;
+    let m2 = x["misure"][0]["id"].as_str().unwrap_or_else(|| panic!("{x}")).to_owned();
+    let (_, elenco) = come("GET", format!("/rischi?esercizio={es27}"), None).await;
+    assert_eq!(elenco.as_array().unwrap().iter().map(|r| r["codice"].as_str().unwrap()).collect::<Vec<_>>(), vec!["R-001", "R-002"], "{elenco}");
+    let (stato, x) = come("GET", format!("/rischi/{r2}"), None).await;
+    assert_eq!((stato, x["puoi"]["riesame"].as_bool(), x["misure"][0]["puoiAggiornare"].as_bool()), (StatusCode::OK, Some(false), Some(true)), "{x}");
+    assert_eq!(come("PATCH", format!("/rischi/misure/{m2}"), Some(json!({ "descrizione": "Altro" }))).await.0, StatusCode::FORBIDDEN, "solo lo stato");
+    let (stato, x) = come("PATCH", format!("/rischi/misure/{m2}"), Some(json!({ "stato": "fatta" }))).await;
+    assert_eq!((stato, x["misure"][0]["stato"].as_str(), x["misure"][0]["fattaIl"].is_string()), (StatusCode::OK, Some("fatta"), true), "{x}");
+
+    // L'elenco di chi legge tutto, coi conti delle misure; la mappa.
+    let (_, elenco) = fai("GET", format!("/rischi?esercizio={es27}"), None).await;
+    assert_eq!((elenco[0]["misureAperte"].as_i64(), elenco[0]["misureScadute"].as_i64(), elenco[1]["misureAperte"].as_i64()), (Some(1), Some(1), Some(0)), "{elenco}");
+    let (stato, mp) = fai("GET", format!("/rischi/mappa?esercizio={es27}"), None).await;
+    assert_eq!(stato, StatusCode::OK, "{mp}");
+    let livelli: Vec<(String, i64, i64)> = mp["livelli"].as_array().unwrap().iter().map(|l| (l["livello"].as_str().unwrap().to_owned(), l["inerenti"].as_i64().unwrap(), l["attuali"].as_i64().unwrap())).collect();
+    assert_eq!(livelli, vec![("basso".into(), 0, 1), ("medio".into(), 1, 1), ("alto".into(), 1, 0)], "R-001 da alto a basso, R-002 medio: {mp}");
+    assert_eq!((mp["aperti"].as_i64(), mp["misureScadute"].as_i64(), mp["celle"].as_array().map(Vec::len)), (Some(2), Some(1), Some(9)));
+    assert_eq!(come("GET", format!("/rischi/mappa?esercizio={es27}"), None).await.0, StatusCode::FORBIDDEN);
+
+    // Chiudi e riapri col motivo; chiuso, non si riesamina e le misure non cambiano.
+    assert_eq!(fai("POST", format!("/rischi/{r2}/chiudi"), Some(json!({}))).await.0, StatusCode::BAD_REQUEST);
+    let (stato, x) = fai("POST", format!("/rischi/{r2}/chiudi"), Some(json!({ "motivo": "Lo sportello è stato riorganizzato" }))).await;
+    assert_eq!((stato, x["stato"].as_str()), (StatusCode::OK, Some("chiuso")), "{x}");
+    assert_eq!(fai("POST", format!("/rischi/{r2}/riesame"), Some(json!({ "probabilita": 1, "impatto": 1 }))).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(come("PATCH", format!("/rischi/misure/{m2}"), Some(json!({ "stato": "in_corso" }))).await.0, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(fai("GET", format!("/rischi/mappa?esercizio={es27}"), None).await.1["chiusi"].as_i64(), Some(1));
+    let (stato, x) = fai("POST", format!("/rischi/{r2}/riapri"), Some(json!({ "motivo": "Il problema è tornato" }))).await;
+    assert_eq!((stato, x["stato"].as_str(), x["motivo"].as_str()), (StatusCode::OK, Some("aperto"), Some("Il problema è tornato")));
+
+    // La matrice non si accorcia sotto i rischi e non perde una categoria usata.
+    let mut corta = ordito_rischi::matrice_di_prova();
+    corta["probabilita"].as_array_mut().unwrap().pop();
+    corta["soglie"][2]["da"] = json!(5);
+    assert_eq!(fai("PUT", "/rischi/matrice".into(), Some(corta)).await.0, StatusCode::CONFLICT);
+    let mut senza = ordito_rischi::matrice_di_prova();
+    senza["categorie"].as_array_mut().unwrap().remove(0);
+    assert_eq!(fai("PUT", "/rischi/matrice".into(), Some(senza)).await.0, StatusCode::CONFLICT);
+
+    // Il calendario: una fase finita che apre `_rischi` ferma anche il responsabile.
+    b.crea(&admin, "fasi_esercizio", json!({ "dati": { "dell_esercizio": es27, "codice": "rischi", "etichetta": "Rischi",
+        "dal": "2020-01-01", "al": "2020-12-31", "collezioni": "_rischi" } })).await;
+    assert_eq!(come("POST", format!("/rischi/{r1}/riesame"), Some(json!({ "probabilita": 1, "impatto": 1 }))).await.0, StatusCode::CONFLICT);
+
+    // Le persone citate non si eliminano; la storia del rischio c'è.
+    assert_eq!(fai("DELETE", format!("/elementi/{mario}"), None).await.0, StatusCode::CONFLICT);
+    let righe: i64 = sqlx::query_scalar("select count(*) from base.storia where risorsa = 'rischio' and chiave = $1").bind(&r1).fetch_one(&db).await.unwrap();
+    assert!(righe >= 4, "una riga per scrittura: {righe}");
 }

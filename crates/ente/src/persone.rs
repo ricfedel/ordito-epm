@@ -206,6 +206,25 @@ impl Persone {
     }
 }
 
+/// Le persone di chi agisce: quelle che hanno il suo utente. Le usano la valutazione e i rischi, dove chi è valutatore
+/// o responsabile agisce per quello che è, oltre che per il suo ruolo.
+pub async fn persone_dell_utente(db: &mut PgConnection, chi: &Chi) -> Esito<Vec<Uuid>> {
+    let Some(s) = schema(&mut *db).await? else { return Ok(Vec::new()) };
+    Ok(sqlx::query_scalar(sqlx::AssertSqlSafe(format!("select id from {s}.persone where utente = $1"))).bind(chi.id).fetch_all(&mut *db).await?)
+}
+
+/// Cognome e nome delle persone, per id.
+pub async fn nomi_delle_persone(db: &mut PgConnection, ids: &[Uuid]) -> Esito<std::collections::HashMap<Uuid, String>> {
+    let Some(s) = schema(&mut *db).await? else { return Ok(Default::default()) };
+    let righe: Vec<(Uuid, String)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "select id, trim(coalesce(cognome, '') || ' ' || coalesce(nome, '')) from {s}.persone where id = any($1)"
+    )))
+    .bind(ids)
+    .fetch_all(&mut *db)
+    .await?;
+    Ok(righe.into_iter().collect())
+}
+
 impl Regole for Persone {
     fn controlla<'a>(
         &'a self,

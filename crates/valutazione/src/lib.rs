@@ -554,28 +554,12 @@ fn nome_azione(a: AzioneSullaScheda) -> &'static str {
 // Chi è chi
 // ---------------------------------------------------------------------------------------------------------------
 
-async fn schema(db: &mut PgConnection) -> Esito<String> {
-    ordito_dati::tabelle::schema_del_prodotto(&mut *db)
-        .await?
-        .map(|s| ordito_dati::tabelle::q(&s))
-        .ok_or_else(|| Errore::Interno(anyhow::anyhow!("la valutazione vuole le tabelle del prodotto")))
-}
-
-/// Le persone di chi agisce: quelle col suo utente.
 async fn persone_di(db: &mut PgConnection, chi: &Chi) -> Esito<Vec<Uuid>> {
-    let s = schema(&mut *db).await?;
-    Ok(sqlx::query_scalar(sqlx::AssertSqlSafe(format!("select id from {s}.persone where utente = $1"))).bind(chi.id).fetch_all(&mut *db).await?)
+    ordito_ente::persone_dell_utente(db, chi).await
 }
 
 async fn nomi_delle_persone(db: &mut PgConnection, ids: &[Uuid]) -> Esito<HashMap<Uuid, String>> {
-    let s = schema(&mut *db).await?;
-    let righe: Vec<(Uuid, String)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
-        "select id, trim(coalesce(cognome, '') || ' ' || coalesce(nome, '')) from {s}.persone where id = any($1)"
-    )))
-    .bind(ids)
-    .fetch_all(&mut *db)
-    .await?;
-    Ok(righe.into_iter().collect())
+    ordito_ente::nomi_delle_persone(db, ids).await
 }
 
 /// Che cosa è chi rispetto alla scheda.

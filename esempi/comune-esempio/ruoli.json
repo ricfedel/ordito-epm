@@ -85,6 +85,12 @@
         "leggere": true,
         "creare": true,
         "modificare": true
+      },
+      {
+        "collezione": "_rischi",
+        "leggere": true,
+        "creare": true,
+        "modificare": true
       }
     ]
   },
@@ -161,6 +167,12 @@
         "collezione": "_piano",
         "leggere": true,
         "modificare": true
+      },
+      {
+        "collezione": "_rischi",
+        "leggere": true,
+        "creare": true,
+        "modificare": true
       }
     ]
   },
@@ -232,6 +244,10 @@
         "collezione": "_piano",
         "leggere": true,
         "modificare": true
+      },
+      {
+        "collezione": "_rischi",
+        "leggere": true
       }
     ]
   }

@@ -1,0 +1,130 @@
+{
+  "probabilita": [
+    {
+      "etichetta": "Rara",
+      "traduzioni": {
+        "en": "Rare"
+      }
+    },
+    {
+      "etichetta": "Improbabile",
+      "traduzioni": {
+        "en": "Unlikely"
+      }
+    },
+    {
+      "etichetta": "Possibile",
+      "traduzioni": {
+        "en": "Possible"
+      }
+    },
+    {
+      "etichetta": "Probabile",
+      "traduzioni": {
+        "en": "Likely"
+      }
+    },
+    {
+      "etichetta": "Quasi certa",
+      "traduzioni": {
+        "en": "Almost certain"
+      }
+    }
+  ],
+  "impatto": [
+    {
+      "etichetta": "Trascurabile",
+      "traduzioni": {
+        "en": "Negligible"
+      }
+    },
+    {
+      "etichetta": "Lieve",
+      "traduzioni": {
+        "en": "Minor"
+      }
+    },
+    {
+      "etichetta": "Moderato",
+      "traduzioni": {
+        "en": "Moderate"
+      }
+    },
+    {
+      "etichetta": "Grave",
+      "traduzioni": {
+        "en": "Major"
+      }
+    },
+    {
+      "etichetta": "Gravissimo",
+      "traduzioni": {
+        "en": "Severe"
+      }
+    }
+  ],
+  "soglie": [
+    {
+      "nome": "basso",
+      "etichetta": "Basso",
+      "da": 1,
+      "traduzioni": {
+        "en": "Low"
+      }
+    },
+    {
+      "nome": "medio",
+      "etichetta": "Medio",
+      "da": 5,
+      "traduzioni": {
+        "en": "Medium"
+      }
+    },
+    {
+      "nome": "alto",
+      "etichetta": "Alto",
+      "da": 10,
+      "traduzioni": {
+        "en": "High"
+      }
+    },
+    {
+      "nome": "critico",
+      "etichetta": "Critico",
+      "da": 17,
+      "traduzioni": {
+        "en": "Critical"
+      }
+    }
+  ],
+  "categorie": [
+    {
+      "codice": "AMB",
+      "etichetta": "Ambientale",
+      "traduzioni": {
+        "en": "Environmental"
+      }
+    },
+    {
+      "codice": "SIC",
+      "etichetta": "Salute e sicurezza",
+      "traduzioni": {
+        "en": "Health and safety"
+      }
+    },
+    {
+      "codice": "FOR",
+      "etichetta": "Catena di fornitura",
+      "traduzioni": {
+        "en": "Supply chain"
+      }
+    },
+    {
+      "codice": "CON",
+      "etichetta": "Conformità",
+      "traduzioni": {
+        "en": "Compliance"
+      }
+    }
+  ]
+}

@@ -7,6 +7,7 @@
 //!   quelli che mancano, quelli che ci sono restano come li ha lasciati l'amministratore;
 //! - `alberi.json`: i tipi d'albero con la loro scala, allineati a ogni avvio (un tipo uguale non si riscrive);
 //! - `valutazione.json`: i modelli delle schede di valutazione individuale, allineati a ogni avvio come gli alberi;
+//! - `rischi.json`: la matrice dei rischi (scale, soglie, categorie), allineata a ogni avvio;
 //! - `calendario.json`: le fasi tipo, per codice (quelle dell'ente con lo stesso codice si aggiornano);
 //! - `installazione.json`: il nome, le lingue del modello e i dati dell'ente.
 //!
@@ -44,6 +45,7 @@ pub struct Pacchetto {
     pub ruoli: Vec<ordito_base::permessi::Ruolo>,
     pub alberi: Vec<TipoAlbero>,
     pub valutazione: Vec<ordito_valutazione::ModelloDiScheda>,
+    pub rischi: Option<ordito_rischi::MatriceDeiRischi>,
     /// Le fasi tipo: i campi della collezione `fasi_tipo`, col codice.
     pub calendario: Vec<Map<String, Value>>,
     pub installazione: Installazione,
@@ -69,6 +71,7 @@ pub fn leggi(cartella: &Path) -> anyhow::Result<Pacchetto> {
     let moduli = if moduli_dir.exists() { ordito_dati::moduli::leggi_moduli(&moduli_dir)? } else { Vec::new() };
     Ok(Pacchetto { moduli, ruoli: json(cartella, "ruoli.json")?.unwrap_or_default(), alberi: json(cartella, "alberi.json")?.unwrap_or_default(),
         valutazione: json(cartella, "valutazione.json")?.unwrap_or_default(),
+        rischi: json(cartella, "rischi.json")?,
         calendario,
         installazione,
     })
@@ -138,9 +141,15 @@ pub async fn allinea(stato: &Stato, p: &Pacchetto) -> anyhow::Result<()> {
             schede += 1;
         }
     }
-    if cambiati + schede > 0 {
+    let mut matrice = 0;
+    if let Some(m) = &p.rischi
+        && ordito_rischi::scrivi_matrice_in(&mut lavoro, m).await.map_err(|e| anyhow::anyhow!("rischi.json: {e:?}"))?
+    {
+        matrice = 1;
+    }
+    if cambiati + schede + matrice > 0 {
         lavoro.chiudi().await.map_err(errore)?;
-        tracing::info!(tipi = cambiati, schede, "pacchetto: alberi e modelli di scheda allineati");
+        tracing::info!(tipi = cambiati, schede, matrice, "pacchetto: alberi, modelli di scheda e matrice dei rischi allineati");
     }
 
     if !primo {

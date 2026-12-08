@@ -20,6 +20,7 @@ export type Associazione = components['schemas']['Associazione'];
 export type Attraverso = components['schemas']['Attraverso'];
 export type AzioneDellaCollezione = components['schemas']['AzioneDellaCollezione'];
 export type AzioniPossibili = components['schemas']['AzioniPossibili'];
+export type AzioniSulRischio = components['schemas']['AzioniSulRischio'];
 export type Binario = components['schemas']['Binario'];
 export type CalcoloIndicatore = components['schemas']['CalcoloIndicatore'];
 export type CambioDelNodo = components['schemas']['CambioDelNodo'];
@@ -29,6 +30,8 @@ export type Campo = components['schemas']['Campo'];
 export type CampoDelPiano = components['schemas']['CampoDelPiano'];
 export type CampoTolto = components['schemas']['CampoTolto'];
 export type Cartella = components['schemas']['Cartella'];
+export type CategoriaDiRischio = components['schemas']['CategoriaDiRischio'];
+export type CellaDellaMappa = components['schemas']['CellaDellaMappa'];
 export type ChiSono = components['schemas']['ChiSono'];
 export type CodiceDelSecondoFattore = components['schemas']['CodiceDelSecondoFattore'];
 export type CollegamentoRiquadro = components['schemas']['CollegamentoRiquadro'];
@@ -44,6 +47,7 @@ export type ConfrontoDelPiano = components['schemas']['ConfrontoDelPiano'];
 export type Consegna = components['schemas']['Consegna'];
 export type ContenutoIniziale = components['schemas']['ContenutoIniziale'];
 export type ContestoCruscotto = components['schemas']['ContestoCruscotto'];
+export type ContoPerLivello = components['schemas']['ContoPerLivello'];
 export type CorpoDellaTransizione = components['schemas']['CorpoDellaTransizione'];
 export type CorrezioneDiStato = components['schemas']['CorrezioneDiStato'];
 export type Credenziali = components['schemas']['Credenziali'];
@@ -80,6 +84,10 @@ export type InvioSdi = components['schemas']['InvioSdi'];
 export type Larghezza = components['schemas']['Larghezza'];
 export type LingueDelModello = components['schemas']['LingueDelModello'];
 export type Linguetta = components['schemas']['Linguetta'];
+export type LivelloDellaScala = components['schemas']['LivelloDellaScala'];
+export type MappaDeiRischi = components['schemas']['MappaDeiRischi'];
+export type MatriceDeiRischi = components['schemas']['MatriceDeiRischi'];
+export type MisuraDelRischio = components['schemas']['MisuraDelRischio'];
 export type MisuraRiquadro = components['schemas']['MisuraRiquadro'];
 export type Modello = components['schemas']['Modello'];
 export type ModelloDelModulo = components['schemas']['ModelloDelModulo'];
@@ -88,15 +96,20 @@ export type ModificaConfigurazioneSdi = components['schemas']['ModificaConfigura
 export type ModificaElemento = components['schemas']['ModificaElemento'];
 export type ModificaFile = components['schemas']['ModificaFile'];
 export type ModificaIndicatore = components['schemas']['ModificaIndicatore'];
+export type ModificaMisura = components['schemas']['ModificaMisura'];
+export type ModificaRischio = components['schemas']['ModificaRischio'];
 export type ModificaUtente = components['schemas']['ModificaUtente'];
 export type ModificaVariazioneDelPiano = components['schemas']['ModificaVariazioneDelPiano'];
 export type ModificaVersione = components['schemas']['ModificaVersione'];
 export type ModoAccesso = components['schemas']['ModoAccesso'];
 export type ModuloInstallato = components['schemas']['ModuloInstallato'];
+export type MotivoDelRischio = components['schemas']['MotivoDelRischio'];
 export type NodoAlbero = components['schemas']['NodoAlbero'];
 export type NodoAllaRevisione = components['schemas']['NodoAllaRevisione'];
+export type NodoDelRischio = components['schemas']['NodoDelRischio'];
 export type NodoNelConfronto = components['schemas']['NodoNelConfronto'];
 export type NuovaForzatura = components['schemas']['NuovaForzatura'];
+export type NuovaMisura = components['schemas']['NuovaMisura'];
 export type NuovaScheda = components['schemas']['NuovaScheda'];
 export type NuovaVariazione = components['schemas']['NuovaVariazione'];
 export type NuovaVariazioneDelPiano = components['schemas']['NuovaVariazioneDelPiano'];
@@ -109,6 +122,7 @@ export type NuovoMioToken = components['schemas']['NuovoMioToken'];
 export type NuovoNodo = components['schemas']['NuovoNodo'];
 export type NuovoNome = components['schemas']['NuovoNome'];
 export type NuovoOrdine = components['schemas']['NuovoOrdine'];
+export type NuovoRischio = components['schemas']['NuovoRischio'];
 export type NuovoToken = components['schemas']['NuovoToken'];
 export type NuovoUtente = components['schemas']['NuovoUtente'];
 export type ObiettivoAssegnato = components['schemas']['ObiettivoAssegnato'];
@@ -125,6 +139,7 @@ export type ParteNelConto = components['schemas']['ParteNelConto'];
 export type Periodicita = components['schemas']['Periodicita'];
 export type Permesso = components['schemas']['Permesso'];
 export type Persona = components['schemas']['Persona'];
+export type PersonaDelRischio = components['schemas']['PersonaDelRischio'];
 export type PersonaDellaScheda = components['schemas']['PersonaDellaScheda'];
 export type PesoDelNodo = components['schemas']['PesoDelNodo'];
 export type PianoAllaRevisione = components['schemas']['PianoAllaRevisione'];
@@ -152,6 +167,8 @@ export type RevisioneDiRisorsa = components['schemas']['RevisioneDiRisorsa'];
 export type RichiestaDiAssociazione = components['schemas']['RichiestaDiAssociazione'];
 export type RichiestaDiTransizione = components['schemas']['RichiestaDiTransizione'];
 export type RichiestaImportazione = components['schemas']['RichiestaImportazione'];
+export type RiesameDelRischio = components['schemas']['RiesameDelRischio'];
+export type RiesameNuovo = components['schemas']['RiesameNuovo'];
 export type RifiutoDellaForzatura = components['schemas']['RifiutoDellaForzatura'];
 export type RifiutoDellaVariazione = components['schemas']['RifiutoDellaVariazione'];
 export type RigaDelDocumento = components['schemas']['RigaDelDocumento'];
@@ -159,6 +176,8 @@ export type RigaDiRevisione = components['schemas']['RigaDiRevisione'];
 export type RiportoAlbero = components['schemas']['RiportoAlbero'];
 export type RiportoPiano = components['schemas']['RiportoPiano'];
 export type Riquadro = components['schemas']['Riquadro'];
+export type RischioDelRegistro = components['schemas']['RischioDelRegistro'];
+export type RischioInElenco = components['schemas']['RischioInElenco'];
 export type RisultatiDellaCollezione = components['schemas']['RisultatiDellaCollezione'];
 export type Ruolo = components['schemas']['Ruolo'];
 export type Salute = components['schemas']['Salute'];
@@ -169,13 +188,16 @@ export type SchedaDiValutazione = components['schemas']['SchedaDiValutazione'];
 export type SchedaInElenco = components['schemas']['SchedaInElenco'];
 export type ScritturaValore = components['schemas']['ScritturaValore'];
 export type Societa = components['schemas']['Societa'];
+export type SogliaDiRischio = components['schemas']['SogliaDiRischio'];
 export type Sorgente = components['schemas']['Sorgente'];
 export type SpostaNodo = components['schemas']['SpostaNodo'];
 export type StampaDellaCollezione = components['schemas']['StampaDellaCollezione'];
 export type StatoCambiato = components['schemas']['StatoCambiato'];
 export type StatoDelFlusso = components['schemas']['StatoDelFlusso'];
+export type StatoDelRischio = components['schemas']['StatoDelRischio'];
 export type StatoDelValore = components['schemas']['StatoDelValore'];
 export type StatoDellaForzatura = components['schemas']['StatoDellaForzatura'];
+export type StatoDellaMisura = components['schemas']['StatoDellaMisura'];
 export type StatoDellaScheda = components['schemas']['StatoDellaScheda'];
 export type StatoDellaVariazione = components['schemas']['StatoDellaVariazione'];
 export type StoriaDelNodo = components['schemas']['StoriaDelNodo'];
@@ -201,6 +223,7 @@ export type Utente = components['schemas']['Utente'];
 export type ValoreDelPeriodo = components['schemas']['ValoreDelPeriodo'];
 export type ValoreProposto = components['schemas']['ValoreProposto'];
 export type ValoreScelta = components['schemas']['ValoreScelta'];
+export type ValutazioneDelRischio = components['schemas']['ValutazioneDelRischio'];
 export type VariazioneDelPiano = components['schemas']['VariazioneDelPiano'];
 export type VariazioneFatta = components['schemas']['VariazioneFatta'];
 export type Versione = components['schemas']['Versione'];
@@ -708,6 +731,47 @@ interno che portano indicatori e non hanno già un indicatore con lo stesso codi
   /** Respinge la variazione, col motivo: il piano resta com'è. — POST /api/piano/variazioni/{id}/respingi */
   pianoVariazioneRespingi: (params: operations['pianoVariazioneRespingi']['parameters']['path'] & { body: NonNullable<operations['pianoVariazioneRespingi']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
     request<operations['pianoVariazioneRespingi']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/piano/variazioni/{id}/respingi', params), body: params.body }, options),
+};
+
+export const rischiApi = {
+  /** I rischi che chi legge vede: con `leggere` su `_rischi` tutti, se no quelli di cui è responsabile (del rischio o di
+una sua misura). In ordine di codice. — GET /api/rischi */
+  rischiElenco: (params: NonNullable<operations['rischiElenco']['parameters']['query']> = {}, options?: RequestOptions) =>
+    request<operations['rischiElenco']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/rischi', query: { 'esercizio': params['esercizio'], 'albero': params['albero'], 'nodo': params['nodo'], 'lingua': params['lingua'] } }, options),
+  /** Un rischio nuovo su un nodo aperto: dell'esercizio del nodo, col codice che segue. — POST /api/rischi */
+  rischiCrea: (params: { body: NonNullable<operations['rischiCrea']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['rischiCrea']['responses'][200]['content']['application/json']>({ method: 'POST', path: '/api/rischi', body: params.body }, options),
+  /** La mappa dei rischi aperti di un esercizio (o di un suo albero): chi ha `leggere` su `_rischi`. — GET /api/rischi/mappa */
+  rischiMappa: (params: NonNullable<operations['rischiMappa']['parameters']['query']>, options?: RequestOptions) =>
+    request<operations['rischiMappa']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/rischi/mappa', query: { 'esercizio': params['esercizio'], 'albero': params['albero'] } }, options),
+  /** La matrice dei rischi; con `lingua`, le etichette in quella lingua. — GET /api/rischi/matrice */
+  rischiMatrice: (params: NonNullable<operations['rischiMatrice']['parameters']['query']> = {}, options?: RequestOptions) =>
+    request<operations['rischiMatrice']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/rischi/matrice', query: { 'lingua': params['lingua'] } }, options),
+  /** Scrive la matrice dei rischi (gli amministratori). — PUT /api/rischi/matrice */
+  rischiMatriceScrivi: (params: { body: NonNullable<operations['rischiMatriceScrivi']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['rischiMatriceScrivi']['responses'][200]['content']['application/json']>({ method: 'PUT', path: '/api/rischi/matrice', body: params.body }, options),
+  /** Cambia una misura: chi gestisce il rischio tutto, il responsabile della misura solo lo stato. Fatta, prende la data
+di oggi; tornata indietro, la perde. — PATCH /api/rischi/misure/{id} */
+  rischiMisuraModifica: (params: operations['rischiMisuraModifica']['parameters']['path'] & { body: NonNullable<operations['rischiMisuraModifica']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['rischiMisuraModifica']['responses'][200]['content']['application/json']>({ method: 'PATCH', path: fillPath('/api/rischi/misure/{id}', params), body: params.body }, options),
+  /** Un rischio intero, con le misure e i riesami; con `lingua`, il titolo del nodo in quella lingua. — GET /api/rischi/{id} */
+  rischiLeggi: (params: operations['rischiLeggi']['parameters']['path'] & NonNullable<operations['rischiLeggi']['parameters']['query']>, options?: RequestOptions) =>
+    request<operations['rischiLeggi']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/rischi/{id}', params), query: { 'lingua': params['lingua'] } }, options),
+  /** Cambia un rischio aperto: titolo, descrizione, categoria, la valutazione inerente, il responsabile. — PATCH /api/rischi/{id} */
+  rischiModifica: (params: operations['rischiModifica']['parameters']['path'] & { body: NonNullable<operations['rischiModifica']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['rischiModifica']['responses'][200]['content']['application/json']>({ method: 'PATCH', path: fillPath('/api/rischi/{id}', params), body: params.body }, options),
+  /** Chiude un rischio, col motivo. — POST /api/rischi/{id}/chiudi */
+  rischiChiudi: (params: operations['rischiChiudi']['parameters']['path'] & { body: NonNullable<operations['rischiChiudi']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['rischiChiudi']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/rischi/{id}/chiudi', params), body: params.body }, options),
+  /** Una misura di trattamento nuova, da fare. — POST /api/rischi/{id}/misure */
+  rischiMisuraCrea: (params: operations['rischiMisuraCrea']['parameters']['path'] & { body: NonNullable<operations['rischiMisuraCrea']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['rischiMisuraCrea']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/rischi/{id}/misure', params), body: params.body }, options),
+  /** Riapre un rischio chiuso, col motivo. — POST /api/rischi/{id}/riapri */
+  rischiRiapri: (params: operations['rischiRiapri']['parameters']['path'] & { body: NonNullable<operations['rischiRiapri']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['rischiRiapri']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/rischi/{id}/riapri', params), body: params.body }, options),
+  /** Un riesame: la valutazione residua, con la nota. Resta nella serie dei riesami. — POST /api/rischi/{id}/riesame */
+  rischiRiesame: (params: operations['rischiRiesame']['parameters']['path'] & { body: NonNullable<operations['rischiRiesame']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['rischiRiesame']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/rischi/{id}/riesame', params), body: params.body }, options),
 };
 
 export const sdiApi = {

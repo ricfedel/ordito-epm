@@ -7,7 +7,8 @@
 // spostate per il giro (prima la programmazione aperta, poi chiusa con le variazioni e il monitoraggio aperti);
 // l'organigramma e il piano con indicatori e target; i consuntivi proposti, validati e respinti; un target diretto a
 // programmazione chiusa (409); una variazione approvata in una revisione col nome e l'atto; una forzatura validata;
-// la relazione, la storia e il confronto; con `scenario.valutazione`, la scheda del referente valutata e vista. Con
+// la relazione, la storia e il confronto; con `scenario.valutazione`, la scheda del referente valutata e vista; con
+// `scenario.rischi`, un rischio del referente riesaminato, trattato e chiuso. Con
 // `scenario.inglese`, anche il modello e un obiettivo in inglese (le traduzioni seguono il calendario come i dati: si
 // scrivono a programmazione aperta).
 
@@ -205,6 +206,23 @@ export async function giro(sc) {
     await r('PUT', `/valutazione/schede/${scheda.id}/voci`, [], [403, 422]);
     const vista = await r('POST', `/valutazione/schede/${scheda.id}/chiudi`, { commento: 'Presa visione' });
     verifica(vista.stato === 'chiusa', `presa visione: ${vista.stato}`);
+  }
+
+  // R8: un rischio sull'obiettivo operativo, col referente responsabile: la misura, il riesame, la mappa, la chiusura.
+  if (sc.rischi) {
+    passo = 'il registro dei rischi';
+    let rischio = await v('POST', '/rischi', { nodo: operativo.id, titolo: 'Ritardi nelle forniture', categoria: sc.rischi.categoria, probabilita: 4, impatto: 4, responsabile: referente.persona });
+    verifica(rischio.codice === 'R-001' && rischio.inerente.punteggio === 16, `il rischio: ${rischio.codice} ${rischio.inerente.punteggio}`);
+    rischio = await r('POST', `/rischi/${rischio.id}/misure`, { descrizione: 'Un secondo fornitore qualificato', scadenza: giorno(30) });
+    rischio = await r('POST', `/rischi/${rischio.id}/riesame`, { probabilita: 2, impatto: 3, nota: 'Il secondo fornitore riduce la dipendenza' });
+    verifica(rischio.residuo?.punteggio === 6 && rischio.riesami.length === 1, `il riesame: ${JSON.stringify(rischio.residuo)}`);
+    rischio = await r('PATCH', `/rischi/misure/${rischio.misure[0].id}`, { stato: 'fatta' });
+    verifica(rischio.misure[0].stato === 'fatta' && rischio.misure[0].fattaIl, 'la misura fatta');
+    const mappaRischi = await a('GET', `/rischi/mappa?esercizio=${es}`);
+    verifica(mappaRischi.aperti === 1 && mappaRischi.celle.find((c) => c.probabilita === 2 && c.impatto === 3)?.attuali === 1, `la mappa: ${mappaRischi.aperti}`);
+    await r('POST', `/rischi/${rischio.id}/chiudi`, {}, [400]);
+    const chiuso = await v('POST', `/rischi/${rischio.id}/chiudi`, { motivo: 'Il secondo fornitore è operativo' });
+    verifica(chiuso.stato === 'chiuso', `chiuso: ${chiuso.stato}`);
   }
 
   console.log(`${sc.nome}: giro end-to-end verde in ${((Date.now() - t0) / 1000).toFixed(1)} s (${letto.nodi.length + 1} nodi, ${indicatori.length} indicatori, revisione ${approvata.revisione}); il piano: /piano/${piano}`);

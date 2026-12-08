@@ -1550,6 +1550,168 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/rischi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * I rischi che chi legge vede: con `leggere` su `_rischi` tutti, se no quelli di cui è responsabile (del rischio o di
+         *     una sua misura). In ordine di codice.
+         */
+        get: operations["rischiElenco"];
+        put?: never;
+        /** Un rischio nuovo su un nodo aperto: dell'esercizio del nodo, col codice che segue. */
+        post: operations["rischiCrea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rischi/mappa": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** La mappa dei rischi aperti di un esercizio (o di un suo albero): chi ha `leggere` su `_rischi`. */
+        get: operations["rischiMappa"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rischi/matrice": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** La matrice dei rischi; con `lingua`, le etichette in quella lingua. */
+        get: operations["rischiMatrice"];
+        /** Scrive la matrice dei rischi (gli amministratori). */
+        put: operations["rischiMatriceScrivi"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rischi/misure/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Cambia una misura: chi gestisce il rischio tutto, il responsabile della misura solo lo stato. Fatta, prende la data
+         *     di oggi; tornata indietro, la perde.
+         */
+        patch: operations["rischiMisuraModifica"];
+        trace?: never;
+    };
+    "/api/rischi/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Un rischio intero, con le misure e i riesami; con `lingua`, il titolo del nodo in quella lingua. */
+        get: operations["rischiLeggi"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Cambia un rischio aperto: titolo, descrizione, categoria, la valutazione inerente, il responsabile. */
+        patch: operations["rischiModifica"];
+        trace?: never;
+    };
+    "/api/rischi/{id}/chiudi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chiude un rischio, col motivo. */
+        post: operations["rischiChiudi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rischi/{id}/misure": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Una misura di trattamento nuova, da fare. */
+        post: operations["rischiMisuraCrea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rischi/{id}/riapri": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Riapre un rischio chiuso, col motivo. */
+        post: operations["rischiRiapri"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/rischi/{id}/riesame": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Un riesame: la valutazione residua, con la nota. Resta nella serie dei riesami. */
+        post: operations["rischiRiesame"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/ruoli": {
         parameters: {
             query?: never;
@@ -2538,6 +2700,14 @@ export interface components {
             valuta: boolean;
             voci: boolean;
         };
+        /** @description Che cosa può fare chi legge (fuori dal calendario, che decide alla scrittura). */
+        AzioniSulRischio: {
+            chiudi: boolean;
+            misure: boolean;
+            modificare: boolean;
+            riapri: boolean;
+            riesame: boolean;
+        };
         /**
          * Format: binary
          * @description Il contenuto di un file.
@@ -2680,6 +2850,26 @@ export interface components {
             nome: string;
             /** Format: int32 */
             ordine: number;
+        };
+        CategoriaDiRischio: {
+            codice: string;
+            etichetta: string;
+            traduzioni?: {
+                [key: string]: string;
+            };
+        };
+        CellaDellaMappa: {
+            /** Format: int64 */
+            attuali: number;
+            /** Format: int32 */
+            impatto: number;
+            /** Format: int64 */
+            inerenti: number;
+            livello: string;
+            /** Format: int32 */
+            probabilita: number;
+            /** Format: int32 */
+            punteggio: number;
         };
         /** @description Chi è entrato, col ruolo e i suoi permessi: l'interfaccia accende e spegne i comandi da qui. */
         ChiSono: {
@@ -2916,6 +3106,13 @@ export interface components {
             altrimenti: string;
             campo: string;
             collezione: string;
+        };
+        ContoPerLivello: {
+            /** Format: int64 */
+            attuali: number;
+            /** Format: int64 */
+            inerenti: number;
+            livello: string;
         };
         CorpoDellaTransizione: {
             /** @description Per chiudere: il commento del valutato. */
@@ -3360,6 +3557,49 @@ export interface components {
             gruppi?: string[];
             nome: string;
         };
+        LivelloDellaScala: {
+            descrizione?: string | null;
+            etichetta: string;
+            traduzioni?: {
+                [key: string]: string;
+            };
+        };
+        /** @description La mappa dei rischi aperti di un esercizio (o di un albero). */
+        MappaDeiRischi: {
+            /** Format: int64 */
+            aperti: number;
+            /** @description Tutte le celle, per probabilità e impatto crescenti. */
+            celle: components["schemas"]["CellaDellaMappa"][];
+            /** Format: int64 */
+            chiusi: number;
+            /** @description Per soglia, nell'ordine della matrice. */
+            livelli: components["schemas"]["ContoPerLivello"][];
+            /** Format: int64 */
+            misureScadute: number;
+        };
+        /** @description La matrice dei rischi. */
+        MatriceDeiRischi: {
+            categorie?: components["schemas"]["CategoriaDiRischio"][];
+            /** @description I livelli dell'impatto, dal più basso. */
+            impatto: components["schemas"]["LivelloDellaScala"][];
+            /** @description I livelli della probabilità, dal più basso: il valore è la posizione, da 1. */
+            probabilita: components["schemas"]["LivelloDellaScala"][];
+            /** @description Le soglie dei livelli di rischio sul prodotto P×I, in ordine: la prima da 1. */
+            soglie: components["schemas"]["SogliaDiRischio"][];
+        };
+        MisuraDelRischio: {
+            descrizione: string;
+            fattaIl?: string | null;
+            /** Format: uuid */
+            id: string;
+            /** @description Chi legge può cambiarne lo stato. */
+            puoiAggiornare: boolean;
+            responsabile?: components["schemas"]["PersonaDelRischio"] | null;
+            /** @description `AAAA-MM-GG`. */
+            scadenza?: string | null;
+            scaduta: boolean;
+            stato: components["schemas"]["StatoDellaMisura"];
+        };
         /** @description Una misura sugli elementi: come gli aggregati, con un'etichetta. */
         MisuraRiquadro: {
             campo?: string | null;
@@ -3468,6 +3708,26 @@ export interface components {
             tolleranza?: number | null;
             unita?: string | null;
         };
+        /** @description I campi della misura da cambiare; il responsabile della misura cambia solo lo stato. */
+        ModificaMisura: {
+            descrizione?: string | null;
+            /** Format: uuid */
+            responsabile?: string | null;
+            scadenza?: string | null;
+            stato?: components["schemas"]["StatoDellaMisura"] | null;
+        };
+        /** @description I campi da cambiare; un campo assente resta com'è, `null` lo vuota (dove si può). */
+        ModificaRischio: {
+            categoria?: string | null;
+            descrizione?: string | null;
+            /** Format: int32 */
+            impatto?: number | null;
+            /** Format: int32 */
+            probabilita?: number | null;
+            /** Format: uuid */
+            responsabile?: string | null;
+            titolo?: string | null;
+        };
         /** @description I campi indicati cambiano; la password solo se c'è. Un cognome o un'email vuoti si tolgono. */
         ModificaUtente: {
             cognome?: string | null;
@@ -3523,6 +3783,9 @@ export interface components {
             richiede: string[];
             versione: string;
         };
+        MotivoDelRischio: {
+            motivo?: string | null;
+        };
         /** @description Un nodo come si legge: la gerarchia e il titolo del suo elemento. */
         NodoAlbero: {
             chiusoIl?: string | null;
@@ -3572,6 +3835,17 @@ export interface components {
             /** @description Senza, se chi legge non vede la collezione. */
             titolo?: string | null;
         };
+        /** @description Il nodo di un rischio, come lo si mostra. */
+        NodoDelRischio: {
+            /** Format: uuid */
+            albero: string;
+            codice: string;
+            /** Format: uuid */
+            id: string;
+            posizione: string;
+            /** @description Chi legge il rischio vede il titolo del suo nodo. */
+            titolo?: string | null;
+        };
         NodoNelConfronto: {
             cambio: components["schemas"]["CambioNelPiano"];
             /** @description I campi cambiati; per un nodo nato, vuoto. */
@@ -3597,6 +3871,13 @@ export interface components {
              * @description In percentuale, da 0 a 100.
              */
             raggiungimento: number;
+        };
+        NuovaMisura: {
+            descrizione: string;
+            /** Format: uuid */
+            responsabile?: string | null;
+            /** @description `AAAA-MM-GG`. */
+            scadenza?: string | null;
         };
         NuovaScheda: {
             /** Format: uuid */
@@ -3704,6 +3985,19 @@ export interface components {
         NuovoOrdine: {
             /** @description Gli elementi nell'ordine nuovo; quelli non indicati vanno in fondo. */
             ids: string[];
+        };
+        NuovoRischio: {
+            categoria?: string | null;
+            descrizione?: string | null;
+            /** Format: int32 */
+            impatto: number;
+            /** Format: uuid */
+            nodo: string;
+            /** Format: int32 */
+            probabilita: number;
+            /** Format: uuid */
+            responsabile?: string | null;
+            titolo: string;
         };
         NuovoToken: {
             nome: string;
@@ -3885,6 +4179,11 @@ export interface components {
         };
         /** @description Una persona a cui si può assegnare qualcosa: chiunque sia entrato vede chi sono, non i loro ruoli. */
         Persona: {
+            /** Format: uuid */
+            id: string;
+            nome: string;
+        };
+        PersonaDelRischio: {
             /** Format: uuid */
             id: string;
             nome: string;
@@ -4160,6 +4459,19 @@ export interface components {
             /** @description Il file CSV, con la riga delle intestazioni. */
             testo: string;
         };
+        RiesameDelRischio: {
+            autore: string;
+            nota?: string | null;
+            quando: string;
+            valutazione: components["schemas"]["ValutazioneDelRischio"];
+        };
+        RiesameNuovo: {
+            /** Format: int32 */
+            impatto: number;
+            nota?: string | null;
+            /** Format: int32 */
+            probabilita: number;
+        };
         RifiutoDellaForzatura: {
             motivo?: string | null;
         };
@@ -4245,6 +4557,49 @@ export interface components {
             tipo: components["schemas"]["TipoRiquadro"];
             /** @description `elenco` e `tabella`: la vista della collezione. */
             vista?: string | null;
+        };
+        /** @description Un rischio intero. */
+        RischioDelRegistro: {
+            categoria?: string | null;
+            codice: string;
+            descrizione?: string | null;
+            /** Format: uuid */
+            esercizio: string;
+            /** Format: uuid */
+            id: string;
+            inerente: components["schemas"]["ValutazioneDelRischio"];
+            misure: components["schemas"]["MisuraDelRischio"][];
+            motivo?: string | null;
+            nodo: components["schemas"]["NodoDelRischio"];
+            puoi: components["schemas"]["AzioniSulRischio"];
+            residuo?: components["schemas"]["ValutazioneDelRischio"] | null;
+            responsabile?: components["schemas"]["PersonaDelRischio"] | null;
+            /** @description Dal più recente. */
+            riesami: components["schemas"]["RiesameDelRischio"][];
+            stato: components["schemas"]["StatoDelRischio"];
+            titolo: string;
+        };
+        /** @description Un rischio nell'elenco. */
+        RischioInElenco: {
+            categoria?: string | null;
+            codice: string;
+            /** Format: uuid */
+            esercizio: string;
+            /** Format: uuid */
+            id: string;
+            inerente: components["schemas"]["ValutazioneDelRischio"];
+            /**
+             * Format: int64
+             * @description Le misure da fare o in corso, e quelle scadute fra queste.
+             */
+            misureAperte: number;
+            /** Format: int64 */
+            misureScadute: number;
+            nodo: components["schemas"]["NodoDelRischio"];
+            residuo?: components["schemas"]["ValutazioneDelRischio"] | null;
+            responsabile?: components["schemas"]["PersonaDelRischio"] | null;
+            stato: components["schemas"]["StatoDelRischio"];
+            titolo: string;
         };
         /** @description I risultati di una collezione. */
         RisultatiDellaCollezione: {
@@ -4366,6 +4721,18 @@ export interface components {
             statoLiquidazione?: string | null;
             telefono?: string | null;
         };
+        SogliaDiRischio: {
+            /**
+             * Format: int32
+             * @description Il prodotto P×I da cui comincia.
+             */
+            da: number;
+            etichetta: string;
+            nome: string;
+            traduzioni?: {
+                [key: string]: string;
+            };
+        };
         Sorgente: {
             attiva: boolean;
             /** Format: date-time */
@@ -4421,9 +4788,13 @@ export interface components {
             pubblico?: boolean;
         };
         /** @enum {string} */
+        StatoDelRischio: "aperto" | "chiuso";
+        /** @enum {string} */
         StatoDelValore: "in_lavorazione" | "proposto" | "validato" | "respinto";
         /** @enum {string} */
         StatoDellaForzatura: "proposta" | "validata" | "respinta" | "superata";
+        /** @enum {string} */
+        StatoDellaMisura: "da_fare" | "in_corso" | "fatta" | "annullata";
         /** @enum {string} */
         StatoDellaScheda: "bozza" | "assegnata" | "valutata" | "chiusa";
         /** @enum {string} */
@@ -4625,6 +4996,17 @@ export interface components {
             valore: string;
         };
         ValoreScelta: number | string;
+        /** @description Una valutazione: probabilità, impatto, il loro prodotto e il livello. */
+        ValutazioneDelRischio: {
+            /** Format: int32 */
+            impatto: number;
+            /** @description Il nome della soglia. */
+            livello: string;
+            /** Format: int32 */
+            probabilita: number;
+            /** Format: int32 */
+            punteggio: number;
+        };
         /** @description Una variazione del piano di un albero, con le sue proposte. */
         VariazioneDelPiano: {
             /** Format: uuid */
@@ -9253,6 +9635,663 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    rischiElenco: {
+        parameters: {
+            query?: {
+                esercizio?: string;
+                albero?: string;
+                nodo?: string;
+                /** @description Una delle lingue del modello dei dati, per i titoli dei nodi. */
+                lingua?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RischioInElenco"][];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rischiCrea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NuovoRischio"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RischioDelRegistro"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rischiMappa: {
+        parameters: {
+            query: {
+                esercizio: string;
+                albero?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MappaDeiRischi"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rischiMatrice: {
+        parameters: {
+            query?: {
+                /** @description Una delle lingue del modello; senza, la principale. */
+                lingua?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatriceDeiRischi"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rischiMatriceScrivi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MatriceDeiRischi"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatriceDeiRischi"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rischiMisuraModifica: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModificaMisura"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RischioDelRegistro"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rischiLeggi: {
+        parameters: {
+            query?: {
+                /** @description Una delle lingue del modello; senza, la principale. */
+                lingua?: string;
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RischioDelRegistro"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rischiModifica: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModificaRischio"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RischioDelRegistro"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rischiChiudi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MotivoDelRischio"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RischioDelRegistro"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rischiMisuraCrea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NuovaMisura"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RischioDelRegistro"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rischiRiapri: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MotivoDelRischio"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RischioDelRegistro"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    rischiRiesame: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RiesameNuovo"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RischioDelRegistro"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
             };
         };
     };
