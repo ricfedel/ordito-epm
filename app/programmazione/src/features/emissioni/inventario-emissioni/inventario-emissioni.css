@@ -1,0 +1,35 @@
+inventario-emissioni { display: block; }
+inventario-emissioni .pagina { --pagina-larghezza: 72rem; }
+inventario-emissioni .intestazione { flex-wrap: wrap; }
+inventario-emissioni .esercizio { min-width: 8rem; }
+inventario-emissioni h2 { margin: 0 0 0.5rem; font-size: 1.15rem; }
+inventario-emissioni h3 { margin: 0; font-size: 1rem; }
+inventario-emissioni .carta { display: grid; gap: 0.6rem; margin-bottom: 1rem; align-content: start; }
+inventario-emissioni .carta p { margin: 0; }
+inventario-emissioni .totale { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 1rem; }
+inventario-emissioni .totale strong { font-size: 1.75rem; font-variant-numeric: tabular-nums; }
+inventario-emissioni .scope { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem; }
+inventario-emissioni .scope li { display: grid; grid-template-columns: 5rem minmax(0, 1fr) auto; gap: 0.75rem; align-items: center; }
+inventario-emissioni .barra { height: 0.75rem; border-radius: 999px; background: var(--bordo-lieve, var(--bordo)); overflow: hidden; }
+inventario-emissioni .riempita { display: block; height: 100%; width: var(--quota, 0); border-radius: 999px; }
+inventario-emissioni .scope-1 { background: var(--pericolo); }
+inventario-emissioni .scope-2 { background: var(--attenzione); }
+inventario-emissioni .scope-3 { background: var(--successo); }
+inventario-emissioni .valore { font-variant-numeric: tabular-nums; white-space: nowrap; }
+inventario-emissioni .riapri { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: flex-end; }
+inventario-emissioni .riapri .campo { flex: 1 1 16rem; }
+inventario-emissioni .due { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr)); }
+inventario-emissioni .righe { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+inventario-emissioni .righe li { display: flex; justify-content: space-between; gap: 1rem; overflow-wrap: anywhere; }
+inventario-emissioni .righe strong { white-space: nowrap; font-variant-numeric: tabular-nums; }
+inventario-emissioni td small { display: block; color: var(--testo-tenue); }
+inventario-emissioni td input.numero { width: 7rem; max-width: 7rem; min-width: 0; margin-right: 0.25rem; }
+@media (min-width: 48rem) {
+  inventario-emissioni .quantita { white-space: nowrap; }
+}
+inventario-emissioni .nuovo { display: grid; gap: 0.6rem; border-top: 1px solid var(--bordo); padding-top: 0.75rem; }
+inventario-emissioni .griglia { display: grid; gap: 0.75rem; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); }
+inventario-emissioni select, inventario-emissioni input:not(.numero) { max-width: 100%; width: 100%; }
+inventario-emissioni .posizione { color: var(--testo-tenue); font-variant-numeric: tabular-nums; }
+inventario-emissioni .nota { color: var(--testo-tenue); }
+inventario-emissioni .nascosto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }

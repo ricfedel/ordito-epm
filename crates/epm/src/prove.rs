@@ -1046,6 +1046,10 @@ async fn installa_il_pacchetto(db: PgPool, nome: &str, alberi: &[&str], ruolo: &
     // R8: la matrice dei rischi.
     let (stato, m) = b.chiama("GET", "/rischi/matrice", Some(&admin), None).await;
     assert_eq!((stato, m["probabilita"].as_array().map(Vec::len), m["soglie"].as_array().map(Vec::len)), (StatusCode::OK, Some(5), Some(4)), "{nome}: {m}");
+    // R9: il catalogo delle emissioni, con le fonti dei tre scope.
+    let (stato, c) = b.chiama("GET", "/emissioni/catalogo", Some(&admin), None).await;
+    let scope: std::collections::BTreeSet<u64> = c["fonti"].as_array().unwrap().iter().map(|f| f["scope"].as_u64().unwrap()).collect();
+    assert_eq!((stato, scope.into_iter().collect::<Vec<_>>()), (StatusCode::OK, vec![1, 2, 3]), "{nome}: {c}");
     let (_, m) = b.chiama("GET", "/modello", Some(&admin), None).await;
     assert_eq!(m["lingue"].as_array().cloned().unwrap_or_default(), lingue.as_array().unwrap().clone(), "{nome}");
     // Un secondo avvio non cambia niente: né un ente in più, né una revisione nuova.
@@ -1365,4 +1369,107 @@ async fn il_registro_dei_rischi(db: PgPool) {
     assert_eq!(fai("DELETE", format!("/elementi/{mario}"), None).await.0, StatusCode::CONFLICT);
     let righe: i64 = sqlx::query_scalar("select count(*) from base.storia where risorsa = 'rischio' and chiave = $1").bind(&r1).fetch_one(&db).await.unwrap();
     assert!(righe >= 4, "una riga per scrittura: {righe}");
+}
+
+/// R9: l'inventario delle emissioni. Il catalogo coi fattori per anno; i dati di attività con la fonte, la struttura e
+/// il mese; i totali per scope, fonte, struttura e mese; una fonte senza fattore per l'anno che resta fuori e si dice;
+/// l'inventario chiuso che ferma i dati e i fattori del suo anno; il riporto del totale nel consuntivo di un indicatore
+/// annuale; la riapertura col motivo; chi legge e chi scrive.
+#[sqlx::test(migrations = false)]
+async fn l_inventario_delle_emissioni(db: PgPool) {
+    let (b, admin) = banco_col_piano(db.clone()).await;
+    let fai = |metodo: &'static str, percorso: String, corpo: Option<Value>| {
+        let (b, admin) = (&b, &admin);
+        async move { b.chiama(metodo, &percorso, Some(admin), corpo).await }
+    };
+    let (stato, e) = fai("PUT", "/emissioni/catalogo".into(), Some(ordito_emissioni::catalogo_di_prova())).await;
+    assert_eq!(stato, StatusCode::OK, "{e}");
+    let es27 = b.crea(&admin, "esercizi", json!({ "dati": { "anno": 2027 } })).await;
+    let es28 = b.crea(&admin, "esercizi", json!({ "dati": { "anno": 2028 } })).await;
+    let albero = |tipo: &'static str, es: String| {
+        let fai = &fai;
+        async move { fai("POST", "/alberi".into(), Some(json!({ "tipo": tipo, "esercizio": es }))).await.1["id"].as_str().unwrap().to_owned() }
+    };
+    let nodo = |albero: String, c: &'static str, campo: &'static str, titolo: &'static str, es: String| {
+        let (b, admin, fai) = (&b, &admin, &fai);
+        async move {
+            let e = b.crea(admin, c, json!({ "dati": { campo: titolo, "esercizio": es } })).await;
+            fai("POST", format!("/alberi/{albero}/nodi"), Some(json!({ "elemento": e }))).await.1["id"].as_str().unwrap().to_owned()
+        }
+    };
+    let sede = nodo(albero("organigramma", es27.clone()).await, "settori", "nome", "Sede centrale", es27.clone()).await;
+    let altrove = nodo(albero("organigramma", es28.clone()).await, "settori", "nome", "Sede 2028", es28.clone()).await;
+    let azione = nodo(albero("piano", es27.clone()).await, "azioni", "titolo", "Meno emissioni", es27.clone()).await;
+    let indicatore = |periodicita: &'static str| {
+        let (fai, azione) = (&fai, &azione);
+        async move {
+            let (_, i) = fai("POST", format!("/piano/nodi/{azione}/indicatori"), Some(json!({ "nome": "Emissioni", "unita": "t CO2e", "andamento": "decrescente", "periodicita": periodicita, "decimali": 1 }))).await;
+            i["id"].as_str().unwrap().to_owned()
+        }
+    };
+    let (annuale, semestrale) = (indicatore("annuale").await, indicatore("semestrale").await);
+
+    // Chi non ha `_emissioni` non legge.
+    let anna = b.entra("anna").await;
+    assert_eq!(b.chiama("GET", &format!("/emissioni/inventari/{es27}"), Some(&anna), None).await.0, StatusCode::FORBIDDEN);
+
+    // I dati del 2027: gas per la sede, elettricità in due mesi, il treno che nel 2027 non ha fattore.
+    let dato = |x: Value| fai("POST", format!("/emissioni/inventari/{es27}/dati"), Some(x));
+    for x in [
+        json!({ "fonte": "GAS", "struttura": sede, "quantita": 1000 }),
+        json!({ "fonte": "ELE", "struttura": sede, "mese": 1, "quantita": 5000 }),
+        json!({ "fonte": "ELE", "mese": 2, "quantita": 2000 }),
+        json!({ "fonte": "TRENO", "quantita": 800, "nota": "Trasferte" }),
+    ] {
+        let (stato, e) = dato(x).await;
+        assert_eq!(stato, StatusCode::OK, "{e}");
+    }
+    assert_eq!(dato(json!({ "fonte": "AEREO", "quantita": 1 })).await.0, StatusCode::BAD_REQUEST, "la fonte");
+    assert_eq!(dato(json!({ "fonte": "GAS", "mese": 13, "quantita": 1 })).await.0, StatusCode::BAD_REQUEST, "il mese");
+    assert_eq!(dato(json!({ "fonte": "GAS", "quantita": -1 })).await.0, StatusCode::BAD_REQUEST, "la quantità");
+    assert_eq!(dato(json!({ "fonte": "GAS", "struttura": altrove, "quantita": 1 })).await.0, StatusCode::UNPROCESSABLE_ENTITY, "la struttura del 2028");
+    let (_, inv) = fai("GET", format!("/emissioni/inventari/{es27}"), None).await;
+    // Gas 1000 · 2 = 2 t; elettricità 7000 · 0,4 = 2,8 t; il treno fuori.
+    let scope = |inv: &Value, s: u64| inv["perScope"].as_array().unwrap().iter().find(|x| x["scope"] == json!(s)).unwrap()["tCo2e"].as_f64();
+    assert_eq!((inv["tCo2e"].as_f64(), scope(&inv, 1), scope(&inv, 2), inv["senzaFattore"].clone()), (Some(4.8), Some(2.0), Some(2.8), json!(["TRENO"])), "{inv}");
+    assert_eq!((inv["perStruttura"][0]["titolo"].as_str(), inv["perStruttura"][0]["tCo2e"].as_f64()), (Some("Sede centrale"), Some(4.0)), "{inv}");
+    assert_eq!(inv["perMese"].as_array().map(Vec::len), Some(3), "l'anno intero, gennaio, febbraio: {inv}");
+
+    // Correggere ed eliminare; il riporto vuole l'inventario chiuso.
+    let id = |inv: &Value, fonte: &str| inv["dati"].as_array().unwrap().iter().find(|d| d["fonte"] == json!(fonte)).unwrap()["id"].as_str().unwrap().to_owned();
+    let (stato, x) = fai("PATCH", format!("/emissioni/dati/{}", id(&inv, "GAS")), Some(json!({ "quantita": 1500 }))).await;
+    assert_eq!((stato, x["tCo2e"].as_f64()), (StatusCode::OK, Some(5.8)), "{x}");
+    let (stato, x) = fai("DELETE", format!("/emissioni/dati/{}", id(&inv, "TRENO")), None).await;
+    assert_eq!((stato, x["senzaFattore"].clone()), (StatusCode::OK, json!([])));
+    let riporto = |indicatore: &str, misura: &str| fai("POST", format!("/emissioni/inventari/{es27}/riporta"), Some(json!({ "indicatore": indicatore, "misura": misura })));
+    assert_eq!(riporto(&annuale, "totale").await.0, StatusCode::UNPROCESSABLE_ENTITY, "l'inventario è aperto");
+
+    // Chiuso: i dati non cambiano, il fattore del 2027 nemmeno; uno per gli anni dopo sì.
+    let (stato, x) = fai("POST", format!("/emissioni/inventari/{es27}/chiudi"), None).await;
+    assert_eq!((stato, x["stato"].as_str(), x["puoi"]["riportare"].as_bool()), (StatusCode::OK, Some("chiuso"), Some(true)), "{x}");
+    assert_eq!(dato(json!({ "fonte": "GAS", "quantita": 1 })).await.0, StatusCode::CONFLICT);
+    let mut catalogo = ordito_emissioni::catalogo_di_prova();
+    catalogo["fonti"][1]["fattori"][0]["kgCo2e"] = json!(0.5);
+    assert_eq!(fai("PUT", "/emissioni/catalogo".into(), Some(catalogo)).await.0, StatusCode::CONFLICT, "il fattore che il 2027 chiuso usa");
+    let mut catalogo = ordito_emissioni::catalogo_di_prova();
+    catalogo["fonti"][0]["fattori"].as_array_mut().unwrap().push(json!({ "dalAnno": 2029, "kgCo2e": 1.9 }));
+    assert_eq!(fai("PUT", "/emissioni/catalogo".into(), Some(catalogo)).await.0, StatusCode::OK, "un fattore per gli anni dopo");
+
+    // Il riporto: un indicatore annuale dell'esercizio, il totale come consuntivo.
+    assert_eq!(riporto(&semestrale, "totale").await.0, StatusCode::UNPROCESSABLE_ENTITY, "semestrale");
+    let (stato, x) = riporto(&annuale, "totale").await;
+    assert_eq!((stato, x["consuntivo"].as_f64()), (StatusCode::OK, Some(5.8)), "{x}");
+    let (stato, x) = riporto(&annuale, "scope2").await;
+    assert_eq!((stato, x["consuntivo"].as_f64()), (StatusCode::OK, Some(2.8)), "{x}");
+    let (_, ii) = fai("GET", format!("/piano/nodi/{azione}/indicatori"), None).await;
+    let v = &ii.as_array().unwrap().iter().find(|i| i["id"] == json!(annuale)).unwrap()["valori"][0];
+    assert_eq!((v["consuntivo"].as_f64(), v["stato"].as_str()), (Some(2.8), Some("validato")), "{v}");
+
+    // Riaprire vuole il motivo; l'esercizio coi dati non si elimina; la storia c'è.
+    assert_eq!(fai("POST", format!("/emissioni/inventari/{es27}/riapri"), Some(json!({}))).await.0, StatusCode::BAD_REQUEST);
+    let (stato, x) = fai("POST", format!("/emissioni/inventari/{es27}/riapri"), Some(json!({ "motivo": "Una bolletta in ritardo" }))).await;
+    assert_eq!((stato, x["stato"].as_str(), x["motivo"].as_str()), (StatusCode::OK, Some("aperto"), Some("Una bolletta in ritardo")));
+    assert_eq!(fai("DELETE", format!("/elementi/{es27}"), None).await.0, StatusCode::CONFLICT);
+    let righe: i64 = sqlx::query_scalar("select count(*) from base.storia where risorsa in ('emissioni_dato', 'emissioni_inventario')").fetch_one(&db).await.unwrap();
+    assert!(righe >= 8, "una riga per scrittura: {righe}");
 }

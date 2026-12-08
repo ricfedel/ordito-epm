@@ -1,0 +1,90 @@
+{
+  "fonti": [
+    {
+      "codice": "GAS",
+      "etichetta": "Gas naturale per il riscaldamento degli edifici",
+      "scope": 1,
+      "unita": "m³",
+      "fattori": [
+        {
+          "dalAnno": 2020,
+          "kgCo2e": 2.0,
+          "fonte": "Valore dimostrativo del pacchetto d'esempio, non un fattore ufficiale"
+        }
+      ]
+    },
+    {
+      "codice": "GASOLIO",
+      "etichetta": "Gasolio dei mezzi comunali",
+      "scope": 1,
+      "unita": "l",
+      "fattori": [
+        {
+          "dalAnno": 2020,
+          "kgCo2e": 2.65,
+          "fonte": "Valore dimostrativo del pacchetto d'esempio, non un fattore ufficiale"
+        }
+      ]
+    },
+    {
+      "codice": "ELE",
+      "etichetta": "Energia elettrica comprata",
+      "scope": 2,
+      "unita": "kWh",
+      "fattori": [
+        {
+          "dalAnno": 2020,
+          "kgCo2e": 0.35,
+          "fonte": "Valore dimostrativo del pacchetto d'esempio, non un fattore ufficiale"
+        },
+        {
+          "dalAnno": 2026,
+          "kgCo2e": 0.3,
+          "fonte": "Valore dimostrativo del pacchetto d'esempio, non un fattore ufficiale"
+        }
+      ]
+    },
+    {
+      "codice": "AUTO",
+      "etichetta": "Trasferte in auto propria",
+      "scope": 3,
+      "categoria": "Viaggi di lavoro",
+      "unita": "km",
+      "fattori": [
+        {
+          "dalAnno": 2020,
+          "kgCo2e": 0.17,
+          "fonte": "Valore dimostrativo del pacchetto d'esempio, non un fattore ufficiale"
+        }
+      ]
+    },
+    {
+      "codice": "TRENO",
+      "etichetta": "Trasferte in treno",
+      "scope": 3,
+      "categoria": "Viaggi di lavoro",
+      "unita": "km",
+      "fattori": [
+        {
+          "dalAnno": 2020,
+          "kgCo2e": 0.03,
+          "fonte": "Valore dimostrativo del pacchetto d'esempio, non un fattore ufficiale"
+        }
+      ]
+    },
+    {
+      "codice": "CARTA",
+      "etichetta": "Carta acquistata",
+      "scope": 3,
+      "categoria": "Beni acquistati",
+      "unita": "kg",
+      "fattori": [
+        {
+          "dalAnno": 2020,
+          "kgCo2e": 1.1,
+          "fonte": "Valore dimostrativo del pacchetto d'esempio, non un fattore ufficiale"
+        }
+      ]
+    }
+  ]
+}

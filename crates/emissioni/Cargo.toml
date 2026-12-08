@@ -1,0 +1,21 @@
+# La carbon footprint di EPM (R9): il catalogo delle fonti coi fattori di emissione per anno, i dati di attività per
+# esercizio, l'inventario coi totali per scope, e il riporto di un totale nel piano.
+[package]
+name = "ordito-emissioni"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+ordito-base.workspace = true
+ordito-dati.workspace = true
+ordito-albero.workspace = true
+ordito-ente.workspace = true
+ordito-piano.workspace = true
+axum.workspace = true
+chrono.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sqlx.workspace = true
+utoipa.workspace = true
+utoipa-axum.workspace = true
+uuid.workspace = true

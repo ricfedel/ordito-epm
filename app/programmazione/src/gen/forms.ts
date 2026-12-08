@@ -121,6 +121,16 @@ export const schema = {
       'riesame': { type: 'boolean', required: true },
     },
   } as FormSchema<T.AzioniSulRischio>,
+  'AzioniSullInventario': {
+    name: 'AzioniSullInventario',
+    fields: {
+      'chiudere': { type: 'boolean', required: true },
+      'correggere': { type: 'boolean', required: true },
+      'riaprire': { type: 'boolean', required: true },
+      'riportare': { type: 'boolean', required: true },
+      'scrivere': { type: 'boolean', required: true },
+    },
+  } as FormSchema<T.AzioniSullInventario>,
   'CambioDelNodo': {
     name: 'CambioDelNodo',
     fields: {
@@ -205,6 +215,12 @@ export const schema = {
       'ordine': { type: 'integer', required: true },
     },
   } as FormSchema<T.Cartella>,
+  'CatalogoDelleEmissioni': {
+    name: 'CatalogoDelleEmissioni',
+    fields: {
+      'fonti': { type: 'array', required: true },
+    },
+  } as FormSchema<T.CatalogoDelleEmissioni>,
   'CategoriaDiRischio': {
     name: 'CategoriaDiRischio',
     fields: {
@@ -449,6 +465,19 @@ export const schema = {
       'url': { type: 'string', required: true },
     },
   } as FormSchema<T.DatiWebhook>,
+  'DatoDiAttivita': {
+    name: 'DatoDiAttivita',
+    fields: {
+      'fattore': { type: 'number' },
+      'fonte': { type: 'string', required: true },
+      'id': { type: 'string', required: true },
+      'kgCo2e': { type: 'number' },
+      'mese': { type: 'integer' },
+      'nota': { type: 'string' },
+      'quantita': { type: 'number', required: true },
+      'struttura': { type: 'string' },
+    },
+  } as FormSchema<T.DatoDiAttivita>,
   'EffettiDelModulo': {
     name: 'EffettiDelModulo',
     fields: {
@@ -597,6 +626,14 @@ export const schema = {
       'ricevutoIl': { type: 'string', required: true },
     },
   } as FormSchema<T.EventoRicevuto>,
+  'FattoreDiEmissione': {
+    name: 'FattoreDiEmissione',
+    fields: {
+      'dalAnno': { type: 'integer', required: true },
+      'fonte': { type: 'string' },
+      'kgCo2e': { type: 'number', required: true },
+    },
+  } as FormSchema<T.FattoreDiEmissione>,
   'FattureImportate': {
     name: 'FattureImportate',
     fields: {
@@ -640,6 +677,18 @@ export const schema = {
       'transizioni': { type: 'array' },
     },
   } as FormSchema<T.Flusso>,
+  'FonteDiEmissione': {
+    name: 'FonteDiEmissione',
+    fields: {
+      'categoria': { type: 'string' },
+      'codice': { type: 'string', required: true },
+      'etichetta': { type: 'string', required: true },
+      'fattori': { type: 'array', required: true },
+      'scope': { type: 'integer', required: true, minimum: 0 },
+      'traduzioni': { type: 'object' },
+      'unita': { type: 'string', required: true },
+    },
+  } as FormSchema<T.FonteDiEmissione>,
   'ForzaturaDelPiano': {
     name: 'ForzaturaDelPiano',
     fields: {
@@ -706,6 +755,23 @@ export const schema = {
       'nome': { type: 'string', required: true },
     },
   } as FormSchema<T.IndicatoreNelConfronto>,
+  'InventarioDelleEmissioni': {
+    name: 'InventarioDelleEmissioni',
+    fields: {
+      'anno': { type: 'integer' },
+      'dati': { type: 'array', required: true },
+      'esercizio': { type: 'string', required: true },
+      'motivo': { type: 'string' },
+      'perFonte': { type: 'array', required: true },
+      'perMese': { type: 'array', required: true },
+      'perScope': { type: 'array', required: true },
+      'perStruttura': { type: 'array', required: true },
+      'puoi': { type: 'object', required: true },
+      'senzaFattore': { type: 'array', required: true },
+      'stato': { type: 'object', required: true },
+      'tCo2e': { type: 'number', required: true },
+    },
+  } as FormSchema<T.InventarioDelleEmissioni>,
   'InvioSdi': {
     name: 'InvioSdi',
     fields: {
@@ -828,6 +894,16 @@ export const schema = {
       'segreti': { type: 'object' },
     },
   } as FormSchema<T.ModificaConfigurazioneSdi>,
+  'ModificaDato': {
+    name: 'ModificaDato',
+    fields: {
+      'fonte': { type: 'string' },
+      'mese': { type: 'integer' },
+      'nota': { type: 'string' },
+      'quantita': { type: 'number' },
+      'struttura': { type: 'string' },
+    },
+  } as FormSchema<T.ModificaDato>,
   'ModificaElemento': {
     name: 'ModificaElemento',
     fields: {
@@ -939,6 +1015,12 @@ export const schema = {
       'motivo': { type: 'string' },
     },
   } as FormSchema<T.MotivoDelRischio>,
+  'MotivoDellInventario': {
+    name: 'MotivoDellInventario',
+    fields: {
+      'motivo': { type: 'string' },
+    },
+  } as FormSchema<T.MotivoDellInventario>,
   'NodoAlbero': {
     name: 'NodoAlbero',
     fields: {
@@ -1059,6 +1141,16 @@ export const schema = {
       'tipo': { type: 'string', required: true },
     },
   } as FormSchema<T.NuovoAlbero>,
+  'NuovoDato': {
+    name: 'NuovoDato',
+    fields: {
+      'fonte': { type: 'string', required: true },
+      'mese': { type: 'integer' },
+      'nota': { type: 'string' },
+      'quantita': { type: 'number', required: true },
+      'struttura': { type: 'string' },
+    },
+  } as FormSchema<T.NuovoDato>,
   'NuovoElemento': {
     name: 'NuovoElemento',
     fields: {
@@ -1560,6 +1652,21 @@ export const schema = {
       'esercizio': { type: 'string', required: true },
     },
   } as FormSchema<T.RiportoAlbero>,
+  'RiportoFatto': {
+    name: 'RiportoFatto',
+    fields: {
+      'consuntivo': { type: 'number', required: true },
+      'indicatore': { type: 'string', required: true },
+    },
+  } as FormSchema<T.RiportoFatto>,
+  'RiportoNelPiano': {
+    name: 'RiportoNelPiano',
+    fields: {
+      'indicatore': { type: 'string', required: true },
+      'misura': { type: 'object', required: true },
+      'motivazione': { type: 'string' },
+    },
+  } as FormSchema<T.RiportoNelPiano>,
   'RiportoPiano': {
     name: 'RiportoPiano',
     fields: {
@@ -1868,6 +1975,41 @@ export const schema = {
       'token': { type: 'object', required: true },
     },
   } as FormSchema<T.TokenCreato>,
+  'TotalePerFonte': {
+    name: 'TotalePerFonte',
+    fields: {
+      'etichetta': { type: 'string', required: true },
+      'fattore': { type: 'number' },
+      'fonte': { type: 'string', required: true },
+      'quantita': { type: 'number', required: true },
+      'scope': { type: 'integer', required: true, minimum: 0 },
+      'tCo2e': { type: 'number', required: true },
+      'unita': { type: 'string', required: true },
+    },
+  } as FormSchema<T.TotalePerFonte>,
+  'TotalePerMese': {
+    name: 'TotalePerMese',
+    fields: {
+      'mese': { type: 'integer' },
+      'tCo2e': { type: 'number', required: true },
+    },
+  } as FormSchema<T.TotalePerMese>,
+  'TotalePerScope': {
+    name: 'TotalePerScope',
+    fields: {
+      'scope': { type: 'integer', required: true, minimum: 0 },
+      'tCo2e': { type: 'number', required: true },
+    },
+  } as FormSchema<T.TotalePerScope>,
+  'TotalePerStruttura': {
+    name: 'TotalePerStruttura',
+    fields: {
+      'posizione': { type: 'string' },
+      'struttura': { type: 'string' },
+      'tCo2e': { type: 'number', required: true },
+      'titolo': { type: 'string' },
+    },
+  } as FormSchema<T.TotalePerStruttura>,
   'TraduzioniDaScrivere': {
     name: 'TraduzioniDaScrivere',
     fields: {

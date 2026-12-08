@@ -12,6 +12,7 @@ ordito-albero.workspace = true
 ordito-piano.workspace = true
 ordito-valutazione.workspace = true
 ordito-rischi.workspace = true
+ordito-emissioni.workspace = true
 anyhow.workspace = true
 axum.workspace = true
 rust-embed.workspace = true

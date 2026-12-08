@@ -21,6 +21,7 @@ export type Attraverso = components['schemas']['Attraverso'];
 export type AzioneDellaCollezione = components['schemas']['AzioneDellaCollezione'];
 export type AzioniPossibili = components['schemas']['AzioniPossibili'];
 export type AzioniSulRischio = components['schemas']['AzioniSulRischio'];
+export type AzioniSullInventario = components['schemas']['AzioniSullInventario'];
 export type Binario = components['schemas']['Binario'];
 export type CalcoloIndicatore = components['schemas']['CalcoloIndicatore'];
 export type CambioDelNodo = components['schemas']['CambioDelNodo'];
@@ -30,6 +31,7 @@ export type Campo = components['schemas']['Campo'];
 export type CampoDelPiano = components['schemas']['CampoDelPiano'];
 export type CampoTolto = components['schemas']['CampoTolto'];
 export type Cartella = components['schemas']['Cartella'];
+export type CatalogoDelleEmissioni = components['schemas']['CatalogoDelleEmissioni'];
 export type CategoriaDiRischio = components['schemas']['CategoriaDiRischio'];
 export type CellaDellaMappa = components['schemas']['CellaDellaMappa'];
 export type ChiSono = components['schemas']['ChiSono'];
@@ -54,6 +56,7 @@ export type Credenziali = components['schemas']['Credenziali'];
 export type Cruscotto = components['schemas']['Cruscotto'];
 export type DatiSorgente = components['schemas']['DatiSorgente'];
 export type DatiWebhook = components['schemas']['DatiWebhook'];
+export type DatoDiAttivita = components['schemas']['DatoDiAttivita'];
 export type Duplicati = components['schemas']['Duplicati'];
 export type EffettiDelModulo = components['schemas']['EffettiDelModulo'];
 export type EffettiModifica = components['schemas']['EffettiModifica'];
@@ -69,10 +72,12 @@ export type EsitoImportazione = components['schemas']['EsitoImportazione'];
 export type EsitoRicezione = components['schemas']['EsitoRicezione'];
 export type EstensioneDellaCollezione = components['schemas']['EstensioneDellaCollezione'];
 export type EventoRicevuto = components['schemas']['EventoRicevuto'];
+export type FattoreDiEmissione = components['schemas']['FattoreDiEmissione'];
 export type FattureImportate = components['schemas']['FattureImportate'];
 export type FileDaCaricare = components['schemas']['FileDaCaricare'];
 export type FileLetto = components['schemas']['FileLetto'];
 export type Flusso = components['schemas']['Flusso'];
+export type FonteDiEmissione = components['schemas']['FonteDiEmissione'];
 export type FormatoIndicatore = components['schemas']['FormatoIndicatore'];
 export type FormatoRiquadro = components['schemas']['FormatoRiquadro'];
 export type ForzaturaDelPiano = components['schemas']['ForzaturaDelPiano'];
@@ -80,6 +85,7 @@ export type Gruppo = components['schemas']['Gruppo'];
 export type Indicatore = components['schemas']['Indicatore'];
 export type IndicatoreDelPiano = components['schemas']['IndicatoreDelPiano'];
 export type IndicatoreNelConfronto = components['schemas']['IndicatoreNelConfronto'];
+export type InventarioDelleEmissioni = components['schemas']['InventarioDelleEmissioni'];
 export type InvioSdi = components['schemas']['InvioSdi'];
 export type Larghezza = components['schemas']['Larghezza'];
 export type LingueDelModello = components['schemas']['LingueDelModello'];
@@ -87,12 +93,14 @@ export type Linguetta = components['schemas']['Linguetta'];
 export type LivelloDellaScala = components['schemas']['LivelloDellaScala'];
 export type MappaDeiRischi = components['schemas']['MappaDeiRischi'];
 export type MatriceDeiRischi = components['schemas']['MatriceDeiRischi'];
+export type MisuraDaRiportare = components['schemas']['MisuraDaRiportare'];
 export type MisuraDelRischio = components['schemas']['MisuraDelRischio'];
 export type MisuraRiquadro = components['schemas']['MisuraRiquadro'];
 export type Modello = components['schemas']['Modello'];
 export type ModelloDelModulo = components['schemas']['ModelloDelModulo'];
 export type ModelloDiScheda = components['schemas']['ModelloDiScheda'];
 export type ModificaConfigurazioneSdi = components['schemas']['ModificaConfigurazioneSdi'];
+export type ModificaDato = components['schemas']['ModificaDato'];
 export type ModificaElemento = components['schemas']['ModificaElemento'];
 export type ModificaFile = components['schemas']['ModificaFile'];
 export type ModificaIndicatore = components['schemas']['ModificaIndicatore'];
@@ -104,6 +112,7 @@ export type ModificaVersione = components['schemas']['ModificaVersione'];
 export type ModoAccesso = components['schemas']['ModoAccesso'];
 export type ModuloInstallato = components['schemas']['ModuloInstallato'];
 export type MotivoDelRischio = components['schemas']['MotivoDelRischio'];
+export type MotivoDellInventario = components['schemas']['MotivoDellInventario'];
 export type NodoAlbero = components['schemas']['NodoAlbero'];
 export type NodoAllaRevisione = components['schemas']['NodoAllaRevisione'];
 export type NodoDelRischio = components['schemas']['NodoDelRischio'];
@@ -116,6 +125,7 @@ export type NuovaVariazioneDelPiano = components['schemas']['NuovaVariazioneDelP
 export type NuovaVersione = components['schemas']['NuovaVersione'];
 export type NuovaVista = components['schemas']['NuovaVista'];
 export type NuovoAlbero = components['schemas']['NuovoAlbero'];
+export type NuovoDato = components['schemas']['NuovoDato'];
 export type NuovoElemento = components['schemas']['NuovoElemento'];
 export type NuovoIndicatore = components['schemas']['NuovoIndicatore'];
 export type NuovoMioToken = components['schemas']['NuovoMioToken'];
@@ -174,6 +184,8 @@ export type RifiutoDellaVariazione = components['schemas']['RifiutoDellaVariazio
 export type RigaDelDocumento = components['schemas']['RigaDelDocumento'];
 export type RigaDiRevisione = components['schemas']['RigaDiRevisione'];
 export type RiportoAlbero = components['schemas']['RiportoAlbero'];
+export type RiportoFatto = components['schemas']['RiportoFatto'];
+export type RiportoNelPiano = components['schemas']['RiportoNelPiano'];
 export type RiportoPiano = components['schemas']['RiportoPiano'];
 export type Riquadro = components['schemas']['Riquadro'];
 export type RischioDelRegistro = components['schemas']['RischioDelRegistro'];
@@ -196,6 +208,7 @@ export type StatoCambiato = components['schemas']['StatoCambiato'];
 export type StatoDelFlusso = components['schemas']['StatoDelFlusso'];
 export type StatoDelRischio = components['schemas']['StatoDelRischio'];
 export type StatoDelValore = components['schemas']['StatoDelValore'];
+export type StatoDellInventario = components['schemas']['StatoDellInventario'];
 export type StatoDellaForzatura = components['schemas']['StatoDellaForzatura'];
 export type StatoDellaMisura = components['schemas']['StatoDellaMisura'];
 export type StatoDellaScheda = components['schemas']['StatoDellaScheda'];
@@ -214,6 +227,10 @@ export type Titolo = components['schemas']['Titolo'];
 export type Token = components['schemas']['Token'];
 export type TokenCreato = components['schemas']['TokenCreato'];
 export type TonoMisura = components['schemas']['TonoMisura'];
+export type TotalePerFonte = components['schemas']['TotalePerFonte'];
+export type TotalePerMese = components['schemas']['TotalePerMese'];
+export type TotalePerScope = components['schemas']['TotalePerScope'];
+export type TotalePerStruttura = components['schemas']['TotalePerStruttura'];
 export type TraduzioniDaScrivere = components['schemas']['TraduzioniDaScrivere'];
 export type TraduzioniDiElemento = components['schemas']['TraduzioniDiElemento'];
 export type Transizione = components['schemas']['Transizione'];
@@ -512,6 +529,36 @@ nessuna; il permesso di promuovere vale per la collezione di ciascuna. — POST 
 dell'elemento. Serve il permesso di promuovere. — POST /api/versioni/{id}/promuovi */
   promuovi: (params: operations['promuovi']['parameters']['path'], options?: RequestOptions) =>
     request<operations['promuovi']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/versioni/{id}/promuovi', params) }, options),
+};
+
+export const emissioniApi = {
+  /** Il catalogo delle fonti; con `lingua`, le etichette in quella lingua. — GET /api/emissioni/catalogo */
+  emissioniCatalogo: (params: NonNullable<operations['emissioniCatalogo']['parameters']['query']> = {}, options?: RequestOptions) =>
+    request<operations['emissioniCatalogo']['responses'][200]['content']['application/json']>({ method: 'GET', path: '/api/emissioni/catalogo', query: { 'lingua': params['lingua'] } }, options),
+  /** Scrive il catalogo (gli amministratori). — PUT /api/emissioni/catalogo */
+  emissioniCatalogoScrivi: (params: { body: NonNullable<operations['emissioniCatalogoScrivi']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['emissioniCatalogoScrivi']['responses'][200]['content']['application/json']>({ method: 'PUT', path: '/api/emissioni/catalogo', body: params.body }, options),
+  /** Corregge un dato, a inventario aperto. — PATCH /api/emissioni/dati/{id} */
+  emissioniDatoModifica: (params: operations['emissioniDatoModifica']['parameters']['path'] & { body: NonNullable<operations['emissioniDatoModifica']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['emissioniDatoModifica']['responses'][200]['content']['application/json']>({ method: 'PATCH', path: fillPath('/api/emissioni/dati/{id}', params), body: params.body }, options),
+  /** Elimina un dato, a inventario aperto. — DELETE /api/emissioni/dati/{id} */
+  emissioniDatoElimina: (params: operations['emissioniDatoElimina']['parameters']['path'], options?: RequestOptions) =>
+    request<operations['emissioniDatoElimina']['responses'][200]['content']['application/json']>({ method: 'DELETE', path: fillPath('/api/emissioni/dati/{id}', params) }, options),
+  /** L'inventario delle emissioni di un esercizio: i dati e i totali; con `lingua`, le etichette e i titoli tradotti. — GET /api/emissioni/inventari/{esercizio} */
+  emissioniInventario: (params: operations['emissioniInventario']['parameters']['path'] & NonNullable<operations['emissioniInventario']['parameters']['query']>, options?: RequestOptions) =>
+    request<operations['emissioniInventario']['responses'][200]['content']['application/json']>({ method: 'GET', path: fillPath('/api/emissioni/inventari/{esercizio}', params), query: { 'lingua': params['lingua'] } }, options),
+  /** Chiude l'inventario: i suoi dati non cambiano più, e i suoi totali si possono riportare nel piano. — POST /api/emissioni/inventari/{esercizio}/chiudi */
+  emissioniChiudi: (params: operations['emissioniChiudi']['parameters']['path'], options?: RequestOptions) =>
+    request<operations['emissioniChiudi']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/emissioni/inventari/{esercizio}/chiudi', params) }, options),
+  /** Un dato di attività nuovo, a inventario aperto. — POST /api/emissioni/inventari/{esercizio}/dati */
+  emissioniDatoCrea: (params: operations['emissioniDatoCrea']['parameters']['path'] & { body: NonNullable<operations['emissioniDatoCrea']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['emissioniDatoCrea']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/emissioni/inventari/{esercizio}/dati', params), body: params.body }, options),
+  /** Riapre l'inventario, col motivo. — POST /api/emissioni/inventari/{esercizio}/riapri */
+  emissioniRiapri: (params: operations['emissioniRiapri']['parameters']['path'] & { body: NonNullable<operations['emissioniRiapri']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['emissioniRiapri']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/emissioni/inventari/{esercizio}/riapri', params), body: params.body }, options),
+  /** Riporta un totale dell'inventario chiuso nel piano: il consuntivo dell'indicatore annuale, in t CO2e. — POST /api/emissioni/inventari/{esercizio}/riporta */
+  emissioniRiporta: (params: operations['emissioniRiporta']['parameters']['path'] & { body: NonNullable<operations['emissioniRiporta']['requestBody']>['content']['application/json'] }, options?: RequestOptions) =>
+    request<operations['emissioniRiporta']['responses'][200]['content']['application/json']>({ method: 'POST', path: fillPath('/api/emissioni/inventari/{esercizio}/riporta', params), body: params.body }, options),
 };
 
 export const integrazioniApi = {
