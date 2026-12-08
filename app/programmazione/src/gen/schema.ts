@@ -769,6 +769,127 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/emissioni/catalogo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Il catalogo delle fonti; con `lingua`, le etichette in quella lingua. */
+        get: operations["emissioniCatalogo"];
+        /** Scrive il catalogo (gli amministratori). */
+        put: operations["emissioniCatalogoScrivi"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/emissioni/dati/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Elimina un dato, a inventario aperto. */
+        delete: operations["emissioniDatoElimina"];
+        options?: never;
+        head?: never;
+        /** Corregge un dato, a inventario aperto. */
+        patch: operations["emissioniDatoModifica"];
+        trace?: never;
+    };
+    "/api/emissioni/inventari/{esercizio}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** L'inventario delle emissioni di un esercizio: i dati e i totali; con `lingua`, le etichette e i titoli tradotti. */
+        get: operations["emissioniInventario"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/emissioni/inventari/{esercizio}/chiudi": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Chiude l'inventario: i suoi dati non cambiano più, e i suoi totali si possono riportare nel piano. */
+        post: operations["emissioniChiudi"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/emissioni/inventari/{esercizio}/dati": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Un dato di attività nuovo, a inventario aperto. */
+        post: operations["emissioniDatoCrea"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/emissioni/inventari/{esercizio}/riapri": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Riapre l'inventario, col motivo. */
+        post: operations["emissioniRiapri"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/emissioni/inventari/{esercizio}/riporta": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Riporta un totale dell'inventario chiuso nel piano: il consuntivo dell'indicatore annuale, in t CO2e. */
+        post: operations["emissioniRiporta"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/estensioni": {
         parameters: {
             query?: never;
@@ -2708,6 +2829,13 @@ export interface components {
             riapri: boolean;
             riesame: boolean;
         };
+        AzioniSullInventario: {
+            chiudere: boolean;
+            correggere: boolean;
+            riaprire: boolean;
+            riportare: boolean;
+            scrivere: boolean;
+        };
         /**
          * Format: binary
          * @description Il contenuto di un file.
@@ -2850,6 +2978,10 @@ export interface components {
             nome: string;
             /** Format: int32 */
             ordine: number;
+        };
+        /** @description Il catalogo delle fonti di emissione. */
+        CatalogoDelleEmissioni: {
+            fonti: components["schemas"]["FonteDiEmissione"][];
         };
         CategoriaDiRischio: {
             codice: string;
@@ -3163,6 +3295,29 @@ export interface components {
             /** @description `http://` o `https://`. */
             url: string;
         };
+        /** @description Un dato di attività con le sue emissioni. */
+        DatoDiAttivita: {
+            /**
+             * Format: double
+             * @description Il fattore dell'anno; senza, se la fonte non ne ha uno per quell'anno.
+             */
+            fattore?: number | null;
+            fonte: string;
+            /** Format: uuid */
+            id: string;
+            /**
+             * Format: double
+             * @description kg CO2e.
+             */
+            kgCo2e?: number | null;
+            /** Format: int32 */
+            mese?: number | null;
+            nota?: string | null;
+            /** Format: double */
+            quantita: number;
+            /** Format: uuid */
+            struttura?: string | null;
+        };
         /**
          * @description Che fare di una riga il cui elemento c'è già.
          * @enum {string}
@@ -3383,6 +3538,20 @@ export interface components {
             /** Format: date-time */
             ricevutoIl: string;
         };
+        FattoreDiEmissione: {
+            /**
+             * Format: int32
+             * @description Il primo anno in cui vale.
+             */
+            dalAnno: number;
+            /** @description Da dove viene. */
+            fonte?: string | null;
+            /**
+             * Format: double
+             * @description kg CO2e per unità di attività.
+             */
+            kgCo2e: number;
+        };
         /** @description Quello che il file ha fatto nascere. */
         FattureImportate: {
             /** @description Le fatture, una per corpo del file. */
@@ -3432,6 +3601,24 @@ export interface components {
             stati: components["schemas"]["StatoDelFlusso"][];
             /** @description Senza transizioni si passa da uno stato a qualunque altro. */
             transizioni?: components["schemas"]["Transizione"][];
+        };
+        FonteDiEmissione: {
+            /** @description Per lo scope 3, la categoria (per esempio «viaggi di lavoro»). */
+            categoria?: string | null;
+            codice: string;
+            etichetta: string;
+            /** @description I fattori, dal più vecchio. */
+            fattori: components["schemas"]["FattoreDiEmissione"][];
+            /**
+             * Format: int32
+             * @description 1 le dirette, 2 l'energia comprata, 3 le altre indirette.
+             */
+            scope: number;
+            traduzioni?: {
+                [key: string]: string;
+            };
+            /** @description L'unità del dato di attività: kWh, l, km, kg… */
+            unita: string;
         };
         /** @enum {string} */
         FormatoIndicatore: "migliaia";
@@ -3516,6 +3703,25 @@ export interface components {
             nodo: string;
             nome: string;
         };
+        /** @description L'inventario delle emissioni di un esercizio. */
+        InventarioDelleEmissioni: {
+            /** Format: int32 */
+            anno?: number | null;
+            dati: components["schemas"]["DatoDiAttivita"][];
+            /** Format: uuid */
+            esercizio: string;
+            motivo?: string | null;
+            perFonte: components["schemas"]["TotalePerFonte"][];
+            perMese: components["schemas"]["TotalePerMese"][];
+            perScope: components["schemas"]["TotalePerScope"][];
+            perStruttura: components["schemas"]["TotalePerStruttura"][];
+            puoi: components["schemas"]["AzioniSullInventario"];
+            /** @description Le fonti dei dati che non hanno un fattore per l'anno: le loro emissioni mancano dai totali. */
+            senzaFattore: string[];
+            stato: components["schemas"]["StatoDellInventario"];
+            /** Format: double */
+            tCo2e: number;
+        };
         /** @description Un invio allo SDI. */
         InvioSdi: {
             /** Format: date-time */
@@ -3587,6 +3793,11 @@ export interface components {
             /** @description Le soglie dei livelli di rischio sul prodotto P×I, in ordine: la prima da 1. */
             soglie: components["schemas"]["SogliaDiRischio"][];
         };
+        /**
+         * @description Che cosa del totale si riporta nel piano.
+         * @enum {string}
+         */
+        MisuraDaRiportare: "totale" | "scope1" | "scope2" | "scope3";
         MisuraDelRischio: {
             descrizione: string;
             fattaIl?: string | null;
@@ -3669,6 +3880,17 @@ export interface components {
             segreti?: {
                 [key: string]: string;
             };
+        };
+        /** @description I campi da cambiare; un campo assente resta com'è, `null` lo vuota. */
+        ModificaDato: {
+            fonte?: string | null;
+            /** Format: int32 */
+            mese?: number | null;
+            nota?: string | null;
+            /** Format: double */
+            quantita?: number | null;
+            /** Format: uuid */
+            struttura?: string | null;
         };
         /** @description I campi in `dati` sostituiscono quelli dell'elemento; gli altri restano. */
         ModificaElemento: {
@@ -3784,6 +4006,9 @@ export interface components {
             versione: string;
         };
         MotivoDelRischio: {
+            motivo?: string | null;
+        };
+        MotivoDellInventario: {
             motivo?: string | null;
         };
         /** @description Un nodo come si legge: la gerarchia e il titolo del suo elemento. */
@@ -3920,6 +4145,16 @@ export interface components {
             /** Format: uuid */
             esercizio: string;
             tipo: string;
+        };
+        NuovoDato: {
+            fonte: string;
+            /** Format: int32 */
+            mese?: number | null;
+            nota?: string | null;
+            /** Format: double */
+            quantita: number;
+            /** Format: uuid */
+            struttura?: string | null;
         };
         NuovoElemento: {
             dati: {
@@ -4503,6 +4738,25 @@ export interface components {
              */
             esercizio: string;
         };
+        RiportoFatto: {
+            /**
+             * Format: double
+             * @description Il consuntivo scritto, in t CO2e, coi decimali dell'indicatore.
+             */
+            consuntivo: number;
+            /** Format: uuid */
+            indicatore: string;
+        };
+        RiportoNelPiano: {
+            /**
+             * Format: uuid
+             * @description Un indicatore annuale di un nodo dell'esercizio.
+             */
+            indicatore: string;
+            misura: components["schemas"]["MisuraDaRiportare"];
+            /** @description Se il consuntivo esce dal target dove non c'è validazione, il piano la vuole. */
+            motivazione?: string | null;
+        };
         RiportoPiano: {
             /**
              * Format: uuid
@@ -4792,6 +5046,8 @@ export interface components {
         /** @enum {string} */
         StatoDelValore: "in_lavorazione" | "proposto" | "validato" | "respinto";
         /** @enum {string} */
+        StatoDellInventario: "aperto" | "chiuso";
+        /** @enum {string} */
         StatoDellaForzatura: "proposta" | "validata" | "respinta" | "superata";
         /** @enum {string} */
         StatoDellaMisura: "da_fare" | "in_corso" | "fatta" | "annullata";
@@ -4901,6 +5157,45 @@ export interface components {
          * @enum {string}
          */
         TonoMisura: "pericolo";
+        TotalePerFonte: {
+            etichetta: string;
+            /** Format: double */
+            fattore?: number | null;
+            fonte: string;
+            /** Format: double */
+            quantita: number;
+            /** Format: int32 */
+            scope: number;
+            /** Format: double */
+            tCo2e: number;
+            unita: string;
+        };
+        TotalePerMese: {
+            /**
+             * Format: int32
+             * @description Senza, i dati dell'anno intero.
+             */
+            mese?: number | null;
+            /** Format: double */
+            tCo2e: number;
+        };
+        TotalePerScope: {
+            /** Format: int32 */
+            scope: number;
+            /** Format: double */
+            tCo2e: number;
+        };
+        TotalePerStruttura: {
+            posizione?: string | null;
+            /**
+             * Format: uuid
+             * @description Senza, i dati che non dicono la struttura.
+             */
+            struttura?: string | null;
+            /** Format: double */
+            tCo2e: number;
+            titolo?: string | null;
+        };
         /**
          * @description Le traduzioni da scrivere, per lingua: ogni lingua che compare si riscrive per intero (un campo che manca o è vuoto
          *     si toglie); quelle che non compaiono restano come sono. La principale si scrive con la modifica dell'elemento.
@@ -7265,6 +7560,505 @@ export interface operations {
                 };
             };
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    emissioniCatalogo: {
+        parameters: {
+            query?: {
+                /** @description Una delle lingue del modello; senza, la principale. */
+                lingua?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogoDelleEmissioni"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    emissioniCatalogoScrivi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CatalogoDelleEmissioni"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogoDelleEmissioni"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    emissioniDatoElimina: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventarioDelleEmissioni"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    emissioniDatoModifica: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ModificaDato"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventarioDelleEmissioni"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    emissioniInventario: {
+        parameters: {
+            query?: {
+                /** @description Una delle lingue del modello; senza, la principale. */
+                lingua?: string;
+            };
+            header?: never;
+            path: {
+                esercizio: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventarioDelleEmissioni"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    emissioniChiudi: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                esercizio: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventarioDelleEmissioni"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    emissioniDatoCrea: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                esercizio: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NuovoDato"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventarioDelleEmissioni"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    emissioniRiapri: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                esercizio: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MotivoDellInventario"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventarioDelleEmissioni"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+        };
+    };
+    emissioniRiporta: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                esercizio: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RiportoNelPiano"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RiportoFatto"];
+                };
+            };
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProblemDetail"];
+                };
+            };
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

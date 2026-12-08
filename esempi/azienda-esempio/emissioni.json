@@ -1,0 +1,108 @@
+{
+  "fonti": [
+    {
+      "codice": "GAS",
+      "etichetta": "Gas naturale per le caldaie della tintoria",
+      "traduzioni": {
+        "en": "Natural gas for the dyeing plant boilers"
+      },
+      "scope": 1,
+      "unita": "m³",
+      "fattori": [
+        {
+          "dalAnno": 2020,
+          "kgCo2e": 2.0,
+          "fonte": "Valore dimostrativo del pacchetto d'esempio, non un fattore ufficiale"
+        }
+      ]
+    },
+    {
+      "codice": "GASOLIO",
+      "etichetta": "Gasolio dei carrelli e dei mezzi",
+      "traduzioni": {
+        "en": "Diesel for forklifts and vehicles"
+      },
+      "scope": 1,
+      "unita": "l",
+      "fattori": [
+        {
+          "dalAnno": 2020,
+          "kgCo2e": 2.65,
+          "fonte": "Valore dimostrativo del pacchetto d'esempio, non un fattore ufficiale"
+        }
+      ]
+    },
+    {
+      "codice": "ELE",
+      "etichetta": "Energia elettrica comprata",
+      "traduzioni": {
+        "en": "Purchased electricity"
+      },
+      "scope": 2,
+      "unita": "kWh",
+      "fattori": [
+        {
+          "dalAnno": 2020,
+          "kgCo2e": 0.35,
+          "fonte": "Valore dimostrativo del pacchetto d'esempio, non un fattore ufficiale"
+        },
+        {
+          "dalAnno": 2026,
+          "kgCo2e": 0.3,
+          "fonte": "Valore dimostrativo del pacchetto d'esempio, non un fattore ufficiale"
+        }
+      ]
+    },
+    {
+      "codice": "TRASPORTI",
+      "etichetta": "Trasporto delle merci",
+      "traduzioni": {
+        "en": "Freight transport"
+      },
+      "scope": 3,
+      "categoria": "Trasporto a monte",
+      "unita": "t·km",
+      "fattori": [
+        {
+          "dalAnno": 2020,
+          "kgCo2e": 0.1,
+          "fonte": "Valore dimostrativo del pacchetto d'esempio, non un fattore ufficiale"
+        }
+      ]
+    },
+    {
+      "codice": "VOLI",
+      "etichetta": "Viaggi di lavoro in aereo",
+      "traduzioni": {
+        "en": "Business air travel"
+      },
+      "scope": 3,
+      "categoria": "Viaggi di lavoro",
+      "unita": "km",
+      "fattori": [
+        {
+          "dalAnno": 2020,
+          "kgCo2e": 0.15,
+          "fonte": "Valore dimostrativo del pacchetto d'esempio, non un fattore ufficiale"
+        }
+      ]
+    },
+    {
+      "codice": "FIBRE",
+      "etichetta": "Fibre tessili acquistate",
+      "traduzioni": {
+        "en": "Purchased textile fibres"
+      },
+      "scope": 3,
+      "categoria": "Beni acquistati",
+      "unita": "kg",
+      "fattori": [
+        {
+          "dalAnno": 2020,
+          "kgCo2e": 5.5,
+          "fonte": "Valore dimostrativo del pacchetto d'esempio, non un fattore ufficiale"
+        }
+      ]
+    }
+  ]
+}

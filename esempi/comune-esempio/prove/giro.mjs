@@ -8,6 +8,7 @@ await giro({
   ente: 'Comune di Valdoria',
   atto: 'Delibera di Giunta n. 45',
   titoli: {},
+  emissioni: [['GAS', 42000], ['ELE', 310000], ['AUTO', 12000]],
   rischi: { categoria: 'OPE' },
   valutazione: { modello: 'dirigenti' },
   validatore: { username: 'segretario', nome: 'Elena', cognome: 'Fabbri', ruolo: 'segretario' },

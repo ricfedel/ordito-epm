@@ -91,6 +91,12 @@
         "leggere": true,
         "creare": true,
         "modificare": true
+      },
+      {
+        "collezione": "_emissioni",
+        "leggere": true,
+        "creare": true,
+        "modificare": true
       }
     ]
   },
@@ -173,6 +179,11 @@
         "leggere": true,
         "creare": true,
         "modificare": true
+      },
+      {
+        "collezione": "_emissioni",
+        "leggere": true,
+        "creare": true
       }
     ]
   },
@@ -248,6 +259,11 @@
       {
         "collezione": "_rischi",
         "leggere": true
+      },
+      {
+        "collezione": "_emissioni",
+        "leggere": true,
+        "creare": true
       }
     ]
   }

@@ -8,7 +8,8 @@
 // l'organigramma e il piano con indicatori e target; i consuntivi proposti, validati e respinti; un target diretto a
 // programmazione chiusa (409); una variazione approvata in una revisione col nome e l'atto; una forzatura validata;
 // la relazione, la storia e il confronto; con `scenario.valutazione`, la scheda del referente valutata e vista; con
-// `scenario.rischi`, un rischio del referente riesaminato, trattato e chiuso. Con
+// `scenario.rischi`, un rischio del referente riesaminato, trattato e chiuso; con `scenario.emissioni`, l'inventario
+// dell'anno chiuso e il totale riportato nel piano. Con
 // `scenario.inglese`, anche il modello e un obiettivo in inglese (le traduzioni seguono il calendario come i dati: si
 // scrivono a programmazione aperta).
 
@@ -223,6 +224,27 @@ export async function giro(sc) {
     await r('POST', `/rischi/${rischio.id}/chiudi`, {}, [400]);
     const chiuso = await v('POST', `/rischi/${rischio.id}/chiudi`, { motivo: 'Il secondo fornitore è operativo' });
     verifica(chiuso.stato === 'chiuso', `chiuso: ${chiuso.stato}`);
+  }
+
+  // R9: l'inventario delle emissioni dell'anno, chiuso, col totale riportato nel consuntivo di un'azione annuale.
+  if (sc.emissioni) {
+    passo = 'l\'inventario delle emissioni';
+    const catalogo = await a('GET', '/emissioni/catalogo');
+    let inv;
+    for (const [fonte, quantita] of sc.emissioni) {
+      verifica(catalogo.fonti.some((f) => f.codice === fonte), `manca la fonte ${fonte}`);
+      inv = await r('POST', `/emissioni/inventari/${es}/dati`, { fonte, quantita, struttura: strutture[0].id });
+    }
+    verifica(inv.tCo2e > 0 && inv.senzaFattore.length === 0 && inv.dati.length === sc.emissioni.length, `l'inventario: ${inv.tCo2e} t`);
+    const atteso = Math.round(sc.emissioni.reduce((t, [fonte, q]) => t + q * catalogo.fonti.find((f) => f.codice === fonte).fattori.filter((x) => x.dalAnno <= anno).at(-1).kgCo2e, 0)) / 1000;
+    verifica(Math.abs(inv.tCo2e - atteso) < 0.001, `il totale: ${inv.tCo2e}, atteso ${atteso}`);
+    await r('POST', `/emissioni/inventari/${es}/chiudi`, undefined, [403]);
+    inv = await v('POST', `/emissioni/inventari/${es}/chiudi`);
+    verifica(inv.stato === 'chiuso', `chiuso: ${inv.stato}`);
+    await r('POST', `/emissioni/inventari/${es}/dati`, { fonte: sc.emissioni[0][0], quantita: 1 }, [409]);
+    const annuale = senza[1];
+    const riportato = await v('POST', `/emissioni/inventari/${es}/riporta`, { indicatore: annuale.id, misura: 'totale', motivazione: 'Il totale dell\'inventario delle emissioni' });
+    verifica(riportato.consuntivo === Math.round(inv.tCo2e), `il riporto: ${riportato.consuntivo}`);
   }
 
   console.log(`${sc.nome}: giro end-to-end verde in ${((Date.now() - t0) / 1000).toFixed(1)} s (${letto.nodi.length + 1} nodi, ${indicatori.length} indicatori, revisione ${approvata.revisione}); il piano: /piano/${piano}`);

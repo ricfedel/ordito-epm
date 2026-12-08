@@ -747,8 +747,8 @@ async fn scrivi_valore(State(stato): State<Stato>, chi: Chi, Path((id, periodo))
 
 /// La scrittura di un valore nel lavoro di chi la chiede. Senza `target` (`None`), il target resta com'è: così lo
 /// lascia una variazione che cambia altro; col target e niente consuntivo, consuntivo e motivazione restano com'erano
-/// solo se `consuntivo` e `motivazione` lo ripetono.
-pub(crate) async fn scrivi_valore_in(
+/// solo se `consuntivo` e `motivazione` lo ripetono. La usano anche le emissioni, per riportare un totale nel piano.
+pub async fn scrivi_valore_in(
     lavoro: &mut Lavoro<'_>,
     chi: &Chi,
     id: Uuid,

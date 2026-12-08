@@ -8,6 +8,7 @@ await giro({
   ente: 'Tessiture Lavagnino S.p.A.',
   atto: 'Delibera del Consiglio di amministrazione del 12 marzo',
   titoli: {},
+  emissioni: [['GAS', 180000], ['ELE', 2400000], ['TRASPORTI', 350000]],
   rischi: { categoria: 'FOR' },
   valutazione: { modello: 'responsabili' },
   validatore: { username: 'giulia', nome: 'Giulia', cognome: 'Lavagnino', ruolo: 'sostenibilita' },

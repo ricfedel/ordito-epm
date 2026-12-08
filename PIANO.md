@@ -36,6 +36,7 @@ ordito-epm/
 │   ├── ente/           ente, esercizio, persone, profili, calendario
 │   ├── albero/         l'albero generico per esercizio (organigramma, piano, …)
 │   ├── piano/          indicatori, valori, consuntivi
+│   ├── emissioni/      l'inventario delle emissioni (R9)
 │   ├── rischi/         il registro dei rischi (R8)
 │   ├── valutazione/    le schede della valutazione individuale (R7)
 │   └── epm/            il binario del prodotto (come crates/cms di Ordito)
@@ -108,6 +109,7 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
 | **R6** | Le lacune di R3 e R4: la storia del singolo nodo; gli alberi in più lingue (`?lingua` sui titoli dei nodi, le etichette dei tipi d'albero e del modulo dell'ente) | le prove in `make test` e i giri di `make prove-esempi` verdi; le pagine guardate in italiano e in inglese, desktop e telefono |
 | **R7** | La valutazione individuale (§9): il modello di scheda nel pacchetto (`valutazione.json`), la scheda di una persona per esercizio col valutatore, gli obiettivi presi dal piano e i comportamenti su una scala, il flusso e il punteggio | `la_valutazione_individuale` in `make test` e la scheda nei giri di `make prove-esempi` verdi; le pagine guardate in italiano e in inglese, desktop e telefono |
 | **R8** | Il registro dei rischi (§9): la matrice nel pacchetto (`rischi.json`), i rischi sui nodi degli alberi con la valutazione inerente e i riesami, le misure di trattamento, la mappa | `il_registro_dei_rischi` in `make test` e il rischio nei giri di `make prove-esempi` verdi; le pagine guardate in italiano e in inglese, desktop e telefono |
+| **R9** | La carbon footprint (§9): il catalogo delle fonti coi fattori per anno nel pacchetto (`emissioni.json`), i dati di attività per esercizio, l'inventario coi totali per scope, la chiusura, il riporto di un totale nel piano | `l_inventario_delle_emissioni` in `make test` e l'inventario nei giri di `make prove-esempi` verdi; la pagina guardata in italiano e in inglese, desktop e telefono |
 
 ## Stato
 
@@ -282,6 +284,22 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
   I pacchetti d'esempio hanno una matrice 5×5 a quattro livelli con le loro categorie, e `_rischi` nei ruoli. Le
   pagine: `/rischi` (la mappa, l'elenco, il rischio nuovo) e `/rischi/:rischio`.
 
+- **R9 fatta** (8 dicembre 2026). Crate `emissioni` (`ordito-emissioni`, tabelle `emissioni_catalogo`,
+  `emissioni_inventario`, `emissioni_dato`). **Il catalogo** viene dal pacchetto (`emissioni.json`, allineato a ogni
+  avvio; etichette tradotte): le fonti con lo scope (1, 2, 3), la categoria per lo scope 3, l'unità del dato di
+  attività e i **fattori per anno** (kg CO2e per unità, dall'anno in cui valgono, con la loro fonte). Un esercizio usa
+  il fattore del suo anno; un catalogo nuovo non toglie una fonte coi dati e non cambia il fattore che un inventario
+  chiuso usa (409). **I dati di attività**: fonte, quantità, struttura (un nodo aperto dell'esercizio) e mese se si
+  sanno, nota. **L'inventario** dà i totali in t CO2e per scope, fonte, struttura e mese; una fonte senza fattore per
+  l'anno resta fuori e si dice. Aperto si scrive; **chiuso** i dati sono fermi; si **riapre** col motivo. **Il
+  riporto**: a inventario chiuso e completo, il totale o uno scope diventa il consuntivo (periodo 1) di un indicatore
+  annuale dell'esercizio, con `ordito_piano::scrivi_valore_in` e quindi con tutte le regole del piano (calendario dei
+  consuntivi, profilo, motivazione fuori target, stato del valore, arrotondamento ai decimali). **Chi**: la risorsa
+  `_emissioni` (leggere, creare i dati, modificare per correggere, eliminare, chiudere, riaprire e riportare), col
+  calendario (le fasi che aprono `_emissioni`) e il profilo. Un esercizio coi dati non si elimina. Ogni scrittura è un
+  `Lavoro`. I pacchetti d'esempio hanno sei fonti ciascuno, coi fattori segnati come **valori dimostrativi** (non
+  fattori ufficiali: un cliente mette i suoi). La pagina: `/emissioni`.
+
 ## 8. Le prove che non si saltano
 
 1. Ogni scrittura del prodotto passa da un `Lavoro` e lascia la sua revisione.
@@ -295,5 +313,5 @@ completo, revisione con nome e atto, contratto `/api/storia/…`. In più, qui:
 
 ## 9. Fuori da questo piano
 
-Standard ESG, carbon footprint, assistente AI: moduli successivi, da progettare qui senza riprendere nulla dal
-codice di Perform+. La valutazione individuale è R7, i rischi R8.
+Standard ESG, assistente AI: moduli successivi, da progettare qui senza riprendere nulla dal codice di Perform+.
+La valutazione individuale è R7, i rischi R8, la carbon footprint R9.

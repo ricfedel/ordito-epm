@@ -55,6 +55,7 @@ declare global {
     'importa-elementi': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/dati-ui/src/contenuti/importa-elementi/importa-elementi').props>;
     'importa-fattura': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/dati-ui/src/contenuti/importa-fattura/importa-fattura').props>;
     'indicatori-nodo': import('nucleo').ElementOf<typeof import('../features/piano/indicatori-nodo/indicatori-nodo').props>;
+    'inventario-emissioni': import('nucleo').ElementOf<typeof import('../features/emissioni/inventario-emissioni/inventario-emissioni').props>;
     'kanban-elementi': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/dati-ui/src/contenuti/kanban-elementi/kanban-elementi').props>;
     'lingue-modello': import('nucleo').ElementOf<typeof import('../../../../../AI/NUCLEO/ordito/app/dati-ui/src/modello/lingue-modello/lingue-modello').props>;
     'nuovo-nodo': import('nucleo').ElementOf<typeof import('../features/piano/nuovo-nodo/nuovo-nodo').props>;

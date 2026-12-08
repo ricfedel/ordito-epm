@@ -2870,6 +2870,653 @@
         }
       }
     },
+    "/api/emissioni/catalogo": {
+      "get": {
+        "tags": [
+          "emissioni"
+        ],
+        "summary": "Il catalogo delle fonti; con `lingua`, le etichette in quella lingua.",
+        "operationId": "emissioniCatalogo",
+        "parameters": [
+          {
+            "name": "lingua",
+            "in": "query",
+            "description": "Una delle lingue del modello; senza, la principale.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogoDelleEmissioni"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "emissioni"
+        ],
+        "summary": "Scrive il catalogo (gli amministratori).",
+        "operationId": "emissioniCatalogoScrivi",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CatalogoDelleEmissioni"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CatalogoDelleEmissioni"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/emissioni/dati/{id}": {
+      "delete": {
+        "tags": [
+          "emissioni"
+        ],
+        "summary": "Elimina un dato, a inventario aperto.",
+        "operationId": "emissioniDatoElimina",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventarioDelleEmissioni"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "emissioni"
+        ],
+        "summary": "Corregge un dato, a inventario aperto.",
+        "operationId": "emissioniDatoModifica",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ModificaDato"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventarioDelleEmissioni"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/emissioni/inventari/{esercizio}": {
+      "get": {
+        "tags": [
+          "emissioni"
+        ],
+        "summary": "L'inventario delle emissioni di un esercizio: i dati e i totali; con `lingua`, le etichette e i titoli tradotti.",
+        "operationId": "emissioniInventario",
+        "parameters": [
+          {
+            "name": "esercizio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "lingua",
+            "in": "query",
+            "description": "Una delle lingue del modello; senza, la principale.",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventarioDelleEmissioni"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/emissioni/inventari/{esercizio}/chiudi": {
+      "post": {
+        "tags": [
+          "emissioni"
+        ],
+        "summary": "Chiude l'inventario: i suoi dati non cambiano più, e i suoi totali si possono riportare nel piano.",
+        "operationId": "emissioniChiudi",
+        "parameters": [
+          {
+            "name": "esercizio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventarioDelleEmissioni"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/emissioni/inventari/{esercizio}/dati": {
+      "post": {
+        "tags": [
+          "emissioni"
+        ],
+        "summary": "Un dato di attività nuovo, a inventario aperto.",
+        "operationId": "emissioniDatoCrea",
+        "parameters": [
+          {
+            "name": "esercizio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NuovoDato"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventarioDelleEmissioni"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/emissioni/inventari/{esercizio}/riapri": {
+      "post": {
+        "tags": [
+          "emissioni"
+        ],
+        "summary": "Riapre l'inventario, col motivo.",
+        "operationId": "emissioniRiapri",
+        "parameters": [
+          {
+            "name": "esercizio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MotivoDellInventario"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InventarioDelleEmissioni"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/emissioni/inventari/{esercizio}/riporta": {
+      "post": {
+        "tags": [
+          "emissioni"
+        ],
+        "summary": "Riporta un totale dell'inventario chiuso nel piano: il consuntivo dell'indicatore annuale, in t CO2e.",
+        "operationId": "emissioniRiporta",
+        "parameters": [
+          {
+            "name": "esercizio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RiportoNelPiano"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RiportoFatto"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetail"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/estensioni": {
       "get": {
         "tags": [
@@ -9881,6 +10528,33 @@
           }
         }
       },
+      "AzioniSullInventario": {
+        "type": "object",
+        "required": [
+          "scrivere",
+          "correggere",
+          "chiudere",
+          "riaprire",
+          "riportare"
+        ],
+        "properties": {
+          "chiudere": {
+            "type": "boolean"
+          },
+          "correggere": {
+            "type": "boolean"
+          },
+          "riaprire": {
+            "type": "boolean"
+          },
+          "riportare": {
+            "type": "boolean"
+          },
+          "scrivere": {
+            "type": "boolean"
+          }
+        }
+      },
       "Binario": {
         "type": "string",
         "format": "binary",
@@ -10240,6 +10914,21 @@
           }
         },
         "additionalProperties": false
+      },
+      "CatalogoDelleEmissioni": {
+        "type": "object",
+        "description": "Il catalogo delle fonti di emissione.",
+        "required": [
+          "fonti"
+        ],
+        "properties": {
+          "fonti": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FonteDiEmissione"
+            }
+          }
+        }
       },
       "CategoriaDiRischio": {
         "type": "object",
@@ -11141,6 +11830,64 @@
         },
         "additionalProperties": false
       },
+      "DatoDiAttivita": {
+        "type": "object",
+        "description": "Un dato di attività con le sue emissioni.",
+        "required": [
+          "id",
+          "fonte",
+          "quantita"
+        ],
+        "properties": {
+          "fattore": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "Il fattore dell'anno; senza, se la fonte non ne ha uno per quell'anno."
+          },
+          "fonte": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kgCo2e": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double",
+            "description": "kg CO2e."
+          },
+          "mese": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "nota": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantita": {
+            "type": "number",
+            "format": "double"
+          },
+          "struttura": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "Duplicati": {
         "type": "string",
         "description": "Che fare di una riga il cui elemento c'è già.",
@@ -11723,6 +12470,32 @@
           }
         }
       },
+      "FattoreDiEmissione": {
+        "type": "object",
+        "required": [
+          "dalAnno",
+          "kgCo2e"
+        ],
+        "properties": {
+          "dalAnno": {
+            "type": "integer",
+            "format": "int32",
+            "description": "Il primo anno in cui vale."
+          },
+          "fonte": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Da dove viene."
+          },
+          "kgCo2e": {
+            "type": "number",
+            "format": "double",
+            "description": "kg CO2e per unità di attività."
+          }
+        }
+      },
       "FattureImportate": {
         "type": "object",
         "description": "Quello che il file ha fatto nascere.",
@@ -11885,6 +12658,57 @@
           }
         },
         "additionalProperties": false
+      },
+      "FonteDiEmissione": {
+        "type": "object",
+        "required": [
+          "codice",
+          "etichetta",
+          "scope",
+          "unita",
+          "fattori"
+        ],
+        "properties": {
+          "categoria": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Per lo scope 3, la categoria (per esempio «viaggi di lavoro»)."
+          },
+          "codice": {
+            "type": "string"
+          },
+          "etichetta": {
+            "type": "string"
+          },
+          "fattori": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FattoreDiEmissione"
+            },
+            "description": "I fattori, dal più vecchio."
+          },
+          "scope": {
+            "type": "integer",
+            "format": "int32",
+            "description": "1 le dirette, 2 l'energia comprata, 3 le altre indirette.",
+            "minimum": 0
+          },
+          "traduzioni": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "propertyNames": {
+              "type": "string"
+            }
+          },
+          "unita": {
+            "type": "string",
+            "description": "L'unità del dato di attività: kWh, l, km, kg…"
+          }
+        }
       },
       "FormatoIndicatore": {
         "type": "string",
@@ -12168,6 +12992,88 @@
           }
         }
       },
+      "InventarioDelleEmissioni": {
+        "type": "object",
+        "description": "L'inventario delle emissioni di un esercizio.",
+        "required": [
+          "esercizio",
+          "stato",
+          "tCo2e",
+          "perScope",
+          "perFonte",
+          "perStruttura",
+          "perMese",
+          "senzaFattore",
+          "dati",
+          "puoi"
+        ],
+        "properties": {
+          "anno": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "dati": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DatoDiAttivita"
+            }
+          },
+          "esercizio": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "perFonte": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TotalePerFonte"
+            }
+          },
+          "perMese": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TotalePerMese"
+            }
+          },
+          "perScope": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TotalePerScope"
+            }
+          },
+          "perStruttura": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TotalePerStruttura"
+            }
+          },
+          "puoi": {
+            "$ref": "#/components/schemas/AzioniSullInventario"
+          },
+          "senzaFattore": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Le fonti dei dati che non hanno un fattore per l'anno: le loro emissioni mancano dai totali."
+          },
+          "stato": {
+            "$ref": "#/components/schemas/StatoDellInventario"
+          },
+          "tCo2e": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
       "InvioSdi": {
         "type": "object",
         "description": "Un invio allo SDI.",
@@ -12396,6 +13302,16 @@
             "description": "Le soglie dei livelli di rischio sul prodotto P×I, in ordine: la prima da 1."
           }
         }
+      },
+      "MisuraDaRiportare": {
+        "type": "string",
+        "description": "Che cosa del totale si riporta nel piano.",
+        "enum": [
+          "totale",
+          "scope1",
+          "scope2",
+          "scope3"
+        ]
       },
       "MisuraDelRischio": {
         "type": "object",
@@ -12681,6 +13597,46 @@
             "propertyNames": {
               "type": "string"
             }
+          }
+        },
+        "additionalProperties": false
+      },
+      "ModificaDato": {
+        "type": "object",
+        "description": "I campi da cambiare; un campo assente resta com'è, `null` lo vuota.",
+        "properties": {
+          "fonte": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "mese": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "nota": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantita": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "struttura": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
           }
         },
         "additionalProperties": false
@@ -13152,6 +14108,18 @@
         },
         "additionalProperties": false
       },
+      "MotivoDellInventario": {
+        "type": "object",
+        "properties": {
+          "motivo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "additionalProperties": false
+      },
       "NodoAlbero": {
         "type": "object",
         "description": "Un nodo come si legge: la gerarchia e il titolo del suo elemento.",
@@ -13588,6 +14556,43 @@
             "type": "string"
           }
         }
+      },
+      "NuovoDato": {
+        "type": "object",
+        "required": [
+          "fonte",
+          "quantita"
+        ],
+        "properties": {
+          "fonte": {
+            "type": "string"
+          },
+          "mese": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32"
+          },
+          "nota": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "quantita": {
+            "type": "number",
+            "format": "double"
+          },
+          "struttura": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid"
+          }
+        },
+        "additionalProperties": false
       },
       "NuovoElemento": {
         "type": "object",
@@ -15424,6 +16429,49 @@
           }
         }
       },
+      "RiportoFatto": {
+        "type": "object",
+        "required": [
+          "indicatore",
+          "consuntivo"
+        ],
+        "properties": {
+          "consuntivo": {
+            "type": "number",
+            "format": "double",
+            "description": "Il consuntivo scritto, in t CO2e, coi decimali dell'indicatore."
+          },
+          "indicatore": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "RiportoNelPiano": {
+        "type": "object",
+        "required": [
+          "indicatore",
+          "misura"
+        ],
+        "properties": {
+          "indicatore": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Un indicatore annuale di un nodo dell'esercizio."
+          },
+          "misura": {
+            "$ref": "#/components/schemas/MisuraDaRiportare"
+          },
+          "motivazione": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Se il consuntivo esce dal target dove non c'è validazione, il piano la vuole."
+          }
+        },
+        "additionalProperties": false
+      },
       "RiportoPiano": {
         "type": "object",
         "required": [
@@ -16376,6 +17424,13 @@
           "respinto"
         ]
       },
+      "StatoDellInventario": {
+        "type": "string",
+        "enum": [
+          "aperto",
+          "chiuso"
+        ]
+      },
       "StatoDellaForzatura": {
         "type": "string",
         "enum": [
@@ -16747,6 +17802,118 @@
         "enum": [
           "pericolo"
         ]
+      },
+      "TotalePerFonte": {
+        "type": "object",
+        "required": [
+          "fonte",
+          "etichetta",
+          "scope",
+          "unita",
+          "quantita",
+          "tCo2e"
+        ],
+        "properties": {
+          "etichetta": {
+            "type": "string"
+          },
+          "fattore": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "format": "double"
+          },
+          "fonte": {
+            "type": "string"
+          },
+          "quantita": {
+            "type": "number",
+            "format": "double"
+          },
+          "scope": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "tCo2e": {
+            "type": "number",
+            "format": "double"
+          },
+          "unita": {
+            "type": "string"
+          }
+        }
+      },
+      "TotalePerMese": {
+        "type": "object",
+        "required": [
+          "tCo2e"
+        ],
+        "properties": {
+          "mese": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "format": "int32",
+            "description": "Senza, i dati dell'anno intero."
+          },
+          "tCo2e": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "TotalePerScope": {
+        "type": "object",
+        "required": [
+          "scope",
+          "tCo2e"
+        ],
+        "properties": {
+          "scope": {
+            "type": "integer",
+            "format": "int32",
+            "minimum": 0
+          },
+          "tCo2e": {
+            "type": "number",
+            "format": "double"
+          }
+        }
+      },
+      "TotalePerStruttura": {
+        "type": "object",
+        "required": [
+          "tCo2e"
+        ],
+        "properties": {
+          "posizione": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "struttura": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uuid",
+            "description": "Senza, i dati che non dicono la struttura."
+          },
+          "tCo2e": {
+            "type": "number",
+            "format": "double"
+          },
+          "titolo": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
       },
       "TraduzioniDaScrivere": {
         "type": "object",
